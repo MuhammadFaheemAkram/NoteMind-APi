@@ -3,10 +3,12 @@
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
 **Next phase:** 2
-**Handoff note:** phase 1 is finished, see `docs/PHASE_1_SUMMARY.md`.
-- **Works:** `POST /api/v1/ai/stream` for the summary, stop on disconnect, a log line with tokens and cost per call, daily limit (`DAILY_LIMIT_USD`, $0.25). Port 8018.
-- **Decisions:** problems before the stream starts are HTTP errors, later ones are an `error` line. The daily limit is in memory until phase 4. Thinking level is `minimal`: `high` was 3 times slower to the first piece and cost 12 times more.
-- **For phase 2:** the OrderDesk check was OK on 25 December 2026, but look again for newer commits. Summaries dropped "kal", and sometimes start with filler like "Client se baat hui hai".
+**Handoff note:** phase 1 is finished. Phase 2 has started, with the summary only.
+- **Works:** 15 made-up notes and a trick note (`evals/notes.md`), the old engine's summaries, code checks, `python -m evals.run`, and blind marking with `python -m evals.mark`.
+- **Left:** the first real run and my marks, then prompts and evals for the other four tools. For those, mark 5 notes each.
+- **Decisions:** a flag from code means "look at this", not "wrong". The run shows totals only, so I can mark blind.
+- **Old engine:** `/Users/chai/BitFuse/Flutter/Open Source/NoteMind`. Its answers are saved, and are only exported again when `notes.md` changes.
+- **OrderDesk:** its scoring script was checked and is ready.
 - **To learn:** streaming is in "Come back to this" (`docs/LEARNING_NOTES.md`).
 
 Update both lines at the end of every session. Keep the note under 10 lines: what works, what is left, any decision made.

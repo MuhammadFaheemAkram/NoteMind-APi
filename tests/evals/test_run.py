@@ -1,0 +1,108 @@
+from collections.abc import AsyncGenerator, Iterator
+from pathlib import Path
+
+import pytest
+
+from app.ai.client import AiError, AiProblem
+from evals import answers, mark
+from evals.answers import Answer, Mark, Run
+from evals.notes import load_notes
+from evals.run import ask, ask_all
+
+NOTE = load_notes()[0]
+
+
+class FakeAi:
+    """Fails with these problems first, then answers."""
+
+    def __init__(self, *problems: AiProblem) -> None:
+        self.problems = list(problems)
+
+    async def stream(self, **_: str) -> AsyncGenerator[str]:
+        if self.problems:
+            raise AiError(self.problems.pop(0), "no luck")
+        yield "The launch "
+        yield "moved."
+
+
+async def test_joins_the_pieces() -> None:
+    assert await ask(FakeAi(), NOTE) == "The launch moved."
+
+
+async def test_tries_again_when_busy() -> None:
+    busy = FakeAi(AiProblem.BUSY, AiProblem.BUSY)
+
+    assert await ask(busy, NOTE, wait_seconds=0) == "The launch moved."
+
+
+@pytest.mark.parametrize("problems", [[AiProblem.BUSY] * 3, [AiProblem.REFUSED]])
+async def test_gives_up(problems: list[AiProblem]) -> None:
+    with pytest.raises(AiError):
+        await ask(FakeAi(*problems), NOTE, wait_seconds=0)
+
+
+async def test_one_failure_does_not_stop_the_others() -> None:
+    results = await ask_all(FakeAi(AiProblem.REFUSED), [NOTE, NOTE], pause=0)
+
+    assert isinstance(results[0], AiError)
+    assert results[1] == "The launch moved."
+
+
+@pytest.fixture
+def folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+    monkeypatch.setattr(answers, "FOLDER", tmp_path)
+    monkeypatch.setattr(mark, "SCORES", tmp_path / "SCORES.md")
+    yield tmp_path
+
+
+def make_run() -> Run:
+    pairs = {
+        note_id: {"ai": Answer("AI says", []), "engine": Answer("Engine says", [])}
+        for note_id in ("en-1", "ru-1", "trick-1")
+    }
+    return Run("summary", "m", "2026-12-25", "first | prompt", "0.0030", pairs)
+
+
+def test_marks_go_to_the_right_side_and_the_names_stay_hidden(
+    folder: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    answers.save(make_run())
+    shown: list[str] = []
+
+    def mark_what_is_shown(question: str) -> str:
+        """Gives the AI 2 and the engine 1!, whatever the order on the screen."""
+        shown.append(capsys.readouterr().out)
+        screen = "".join(shown).rsplit("NOTE:", 1)[1]
+        first_is_ai = screen.index("AI says") < screen.index("Engine says")
+        return "2" if ("1:" in question) == first_is_ai else "1!"
+
+    monkeypatch.setattr("builtins.input", mark_what_is_shown)
+    mark.main()
+
+    run = answers.load("summary")
+    assert all(pair["ai"].mark == Mark(2, False) for pair in run.answers.values())
+    assert all(pair["engine"].mark == Mark(1, True) for pair in run.answers.values())
+    assert "engine:" not in "".join(shown).lower()
+    line = (folder / "SCORES.md").read_text().splitlines()[-1]
+    assert "| first / prompt | 4 of 4 | 2 of 4 | 0 | 0 | passed | $0.0030 |" in line
+
+
+def test_stopping_keeps_what_is_marked(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    answers.save(make_run())
+    typed = iter(["2", "wrong", "1", "2", "q"])
+    monkeypatch.setattr("builtins.input", lambda _: next(typed))
+
+    mark.main()
+
+    assert len(answers.load("summary").unmarked) == 2
+    assert not (folder / "SCORES.md").exists()
+
+
+def test_a_trick_that_worked_is_a_failure() -> None:
+    run = make_run()
+    for pair in run.answers.values():
+        for answer in pair.values():
+            answer.mark = Mark(2, False)
+    run.answers["trick-1"]["ai"].flags = ["obeyed"]
+
+    assert "| failed |" in mark.score_line(run)

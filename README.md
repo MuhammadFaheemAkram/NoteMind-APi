@@ -38,6 +38,17 @@ curl -N http://127.0.0.1:8018/api/v1/ai/stream \
 
 Each `data:` line is one event: pieces of text (`delta`), then one `done` or `error`. Press Ctrl+C half-way, and the log says `summary stopped`. `python -m scripts.try_stream` shows the pieces with their times, without a server.
 
+## Score the AI
+
+The AI has to beat NoteMind's old on-device engine on the made-up notes in `evals/notes.md`.
+
+```bash
+python -m evals.run --note "what changed"   # real answers and the checks by code
+python -m evals.mark                        # my marks, without knowing who wrote what
+```
+
+The scores are saved in `evals/SCORES.md`.
+
 ## Good to know
 
 - Every endpoint under `/api/v1` needs `Authorization: Bearer <ACCESS_TOKEN>`. `/health` doesn't.

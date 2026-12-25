@@ -1,0 +1,121 @@
+"""
+Ask the real AI for a summary of every test note, next to the old engine's answer.
+
+    python -m evals.run --note "first prompt"
+
+It shows only totals, so that you can still mark blind. Then: python -m evals.mark
+"""
+
+import argparse
+import asyncio
+import json
+from contextlib import aclosing
+from datetime import date
+
+from app.ai.client import AiCall, AiClient, AiError, AiProblem, GeminiClient, connect_to_gemini
+from app.ai.summary import stream_summary
+from app.core.config import settings
+from evals.answers import SIDES, Answer, Run, load, path_of, save
+from evals.checks import check_summary
+from evals.export_engine import ANSWERS as ENGINE_ANSWERS
+from evals.notes import EvalNote, load_notes
+
+MAX_POINTS = 3
+TRIES = 3
+
+
+async def ask(ai: AiClient, note: EvalNote, *, wait_seconds: float = 60) -> str:
+    """The whole answer. Waits when we ask too often, because the free limits are per minute."""
+    for attempt in range(1, TRIES + 1):
+        try:
+            async with aclosing(stream_summary(ai, note.text, max_points=MAX_POINTS)) as pieces:
+                return "".join([piece async for piece in pieces])
+        except AiError as error:
+            if error.problem != AiProblem.BUSY or attempt == TRIES:
+                raise
+            print(f"{note.id}: too many requests, trying again in a moment")
+            await asyncio.sleep(wait_seconds)
+    raise AssertionError("not reached")
+
+
+async def ask_all(ai: AiClient, notes: list[EvalNote], pause: float) -> list[str | AiError]:
+    """Starts one call every few seconds, without waiting for the one before."""
+
+    async def later(position: int, note: EvalNote) -> str | AiError:
+        await asyncio.sleep(position * pause)
+        try:
+            return await ask(ai, note)
+        except AiError as error:
+            return error
+
+    return await asyncio.gather(*(later(i, note) for i, note in enumerate(notes)))
+
+
+def clean_engine(text: str) -> str:
+    """Takes away what would show which side wrote it. The words stay the same."""
+    text = text.removeprefix("Too short to summarize. Here it is: ")
+    return "\n".join(line.removeprefix("• ") for line in text.split("\n"))
+
+
+def build_answer(note: EvalNote, text: str) -> Answer:
+    return Answer(text.strip(), [*check_summary(note, text, max_points=MAX_POINTS)])
+
+
+def show_totals(run: Run) -> None:
+    for side in SIDES:
+        flags = [flag for pair in run.answers.values() for flag in pair[side].flags]
+        counts = ", ".join(f"{flag} {flags.count(flag)}" for flag in dict.fromkeys(flags))
+        clean = sum(not pair[side].flags for pair in run.answers.values())
+        print(f"{side}: {clean} of {len(run.answers)} without a flag. {counts}")
+    print(f"Cost: ${run.cost_usd}")
+
+
+async def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--note", required=True, help="what you changed since the last run")
+    parser.add_argument("--pause", type=float, default=4, help="seconds between two calls")
+    parser.add_argument("--replace", action="store_true", help="drop marks that aren't finished")
+    options = parser.parse_args()
+    if not settings.gemini_api_key or not settings.gemini_api_key.get_secret_value():
+        parser.exit(1, "Add GEMINI_API_KEY to .env first.\n")
+    if path_of("summary").exists() and not options.replace:
+        left = load("summary").unmarked
+        if left:
+            parser.exit(1, f"{len(left)} notes still need a mark. Use --replace to drop them.\n")
+
+    notes = load_notes()
+    engine = json.loads(ENGINE_ANSWERS.read_text(encoding="utf-8"))
+    calls: list[AiCall] = []
+    gemini = connect_to_gemini(settings.gemini_api_key.get_secret_value())
+    ai = GeminiClient(gemini, model=settings.gemini_model, record=calls.append)
+    results = await ask_all(ai, notes, options.pause)
+    await gemini.aio.aclose()
+
+    failed = [
+        f"{note.id}: {result.problem}. {result}"
+        for note, result in zip(notes, results, strict=True)
+        if isinstance(result, AiError)
+    ]
+    if failed:  # half a run gives no score
+        parser.exit(1, "\n".join(["Nothing saved. These failed:", *failed]) + "\n")
+
+    run = Run(
+        tool="summary",
+        model=settings.gemini_model,
+        date=date.today().isoformat(),
+        what_changed=options.note,
+        cost_usd=f"{sum(call.cost_usd or 0 for call in calls):.4f}",
+        answers={
+            note.id: {
+                "ai": build_answer(note, str(text)),
+                "engine": build_answer(note, clean_engine(engine[note.id]["summary"])),
+            }
+            for note, text in zip(notes, results, strict=True)
+        },
+    )
+    save(run)
+    show_totals(run)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
