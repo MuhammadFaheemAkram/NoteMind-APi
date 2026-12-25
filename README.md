@@ -26,6 +26,12 @@ ruff format --check .
 
 Tests never call a real AI service, and they don't need a `.env`.
 
+To see one real answer arrive in pieces, add `GEMINI_API_KEY` to `.env` and run:
+
+```bash
+python -m scripts.try_stream
+```
+
 ## Good to know
 
 - Every endpoint under `/api/v1` needs `Authorization: Bearer <ACCESS_TOKEN>`. `/health` doesn't.

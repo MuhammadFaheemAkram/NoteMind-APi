@@ -4,11 +4,11 @@ The backend that gives the NoteMind apps a real AI assistant. Order of work: bac
 
 **Next phase:** 1
 **Handoff note:** phase 1 is half done.
-- **Works:** the base. Config, logging, error format, `/health`, token check on `/api/v1`, tests. Port 8018.
+- **Works:** the base (errors, logging, `/health`, token check, port 8018), and `app/ai/client.py` with streaming, stopping early and a log line per call. Tested with a pretend Gemini only.
 - **OrderDesk check:** done and approved for phases 1 and 2. Copy its last committed `client.py`, not the uncommitted edits.
-- **Left:** `app/ai/client.py` with streaming, `POST /api/v1/ai/stream` for the summary, stop on disconnect, token and cost log, daily limit.
-- **Decision:** the middleware is plain ASGI, because `app.middleware("http")` gets in the way of stopping a stream.
-- **Next step:** the AI part, from step 1 "Explain first".
+- **Left:** a first real call (needs the key in `.env`), `POST /api/v1/ai/stream`, stop on disconnect, daily limit.
+- **Decisions:** the middleware is plain ASGI, because `app.middleware("http")` gets in the way of stopping a stream. Gemini sends token counts only at the end, so a stopped call has no cost: the daily limit must estimate it.
+- **Next step:** streaming, step 3 "Walk me through it": I guess the output, then run `python -m scripts.try_stream`.
 
 Update both lines at the end of every session. Keep the note under 10 lines: what works, what is left, any decision made.
 

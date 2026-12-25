@@ -1,0 +1,210 @@
+"""The only file that talks to the chat model. To change provider, change this file."""
+
+import asyncio
+import logging
+import time
+from collections.abc import AsyncGenerator, Callable
+from dataclasses import dataclass
+from decimal import Decimal
+from enum import StrEnum
+from typing import Protocol
+
+from google import genai
+from google.genai import interactions, types
+
+# The SDK has no public name for its errors yet. The version is fixed in requirements.txt, and
+# tests/ai/test_client.py fails if an update moves them.
+from google.genai._interactions import APIError
+
+logger = logging.getLogger(__name__)
+
+TIMEOUT_SECONDS = 20  # the longest silence we accept, not the length of the whole answer
+TRIES = 2  # only for starting. Once a piece has arrived, we never start again
+# Not 429, too many requests: the SDK would wait up to a minute while the user looks at a
+# loading screen. "Busy, try again" right away is better.
+RETRY_STATUS_CODES = [408, 500, 502, 503, 504]
+MAX_OUTPUT_TOKENS = 2000  # stops an answer that never ends
+
+# USD for one million tokens: input, output. On the free tier nothing is charged, and this is
+# what the call would cost. From ai.google.dev/gemini-api/docs/pricing, 25 December 2026.
+PRICES = {
+    "gemini-3.5-flash-lite": (Decimal("0.30"), Decimal("2.50")),
+    "gemini-3.1-flash-lite": (Decimal("0.25"), Decimal("1.50")),
+}
+
+
+class AiProblem(StrEnum):
+    BUSY = "busy"  # too many calls, or the free calls of today are used up
+    UNAVAILABLE = "unavailable"  # no connection, too slow, or it stopped half-way
+    REFUSED = "refused"  # the provider doesn't accept the call: a wrong key, model or request
+    BAD_ANSWER = "bad_answer"  # cut off, blocked or empty
+
+
+class AiError(Exception):
+    """An AI call failed. The text is safe to log: it never has the words of a note."""
+
+    def __init__(self, problem: AiProblem, detail: str) -> None:
+        super().__init__(detail)
+        self.problem = problem
+
+
+class CallEnd(StrEnum):
+    DONE = "done"
+    STOPPED = "stopped"  # the caller left before the end. Not a failure
+    FAILED = "failed"
+
+
+@dataclass(frozen=True, kw_only=True)
+class AiCall:
+    """What we log about every call, however it ended. Never what was said."""
+
+    purpose: str
+    model: str
+    end: CallEnd
+    output_chars: int  # all we know about the size of a stopped answer
+    input_tokens: int | None  # Gemini counts at the very end, so None when we didn't get there
+    output_tokens: int | None
+    cost_usd: Decimal | None  # None without tokens, or for a model that is not in PRICES
+    first_piece_ms: int | None  # what the user feels as "waiting"
+    duration_ms: int
+
+
+class AiClient(Protocol):
+    def stream(self, *, purpose: str, instructions: str, content: str) -> AsyncGenerator[str]:
+        """
+        Give the answer piece by piece, or raise AiError, also half-way.
+
+        Use it inside `async with aclosing(...)`. Leaving a plain `async for` early does not
+        close the generator at once, so the model would keep writing.
+        """
+        ...
+
+
+def http_options() -> types.HttpOptions:
+    return types.HttpOptions(
+        timeout=TIMEOUT_SECONDS * 1000,
+        retry_options=types.HttpRetryOptions(attempts=TRIES, http_status_codes=RETRY_STATUS_CODES),
+    )
+
+
+def connect_to_gemini(api_key: str) -> genai.Client:
+    return genai.Client(api_key=api_key, http_options=http_options())
+
+
+class GeminiClient:
+    def __init__(
+        self, gemini: genai.Client, *, model: str, record: Callable[[AiCall], None]
+    ) -> None:
+        self._gemini = gemini
+        self._model = model
+        self._record = record
+
+    async def stream(self, *, purpose: str, instructions: str, content: str) -> AsyncGenerator[str]:
+        started = time.perf_counter()
+        first_piece_ms: int | None = None
+        output_chars = 0
+        usage: interactions.Usage | None = None
+        end = CallEnd.FAILED
+        try:
+            events = await self._start(instructions, content)
+            async with events:  # leaving this block closes the connection to Gemini
+                async for event in events:
+                    match event:
+                        case interactions.StepDelta(delta=interactions.TextDelta(text=text)):
+                            if first_piece_ms is None:
+                                first_piece_ms = _ms_since(started)
+                            output_chars += len(text)
+                            yield text
+                        case interactions.InteractionCompletedEvent(interaction=result):
+                            usage = result.usage
+                            _check_finished(result.status, output_chars)
+                            end = CallEnd.DONE
+                        case interactions.ErrorEvent():
+                            raise AiError(AiProblem.UNAVAILABLE, "Gemini sent an error half-way")
+            if end is not CallEnd.DONE:
+                raise AiError(AiProblem.UNAVAILABLE, "The stream ended without a last event")
+        except APIError as error:
+            raise _explain(error) from error
+        except (GeneratorExit, asyncio.CancelledError):  # the two ways a caller can leave
+            if end is not CallEnd.DONE:
+                end = CallEnd.STOPPED
+            raise
+        finally:  # runs in every case, so every call is logged
+            self._log(purpose, end, output_chars, usage, first_piece_ms, _ms_since(started))
+
+    async def _start(
+        self, instructions: str, content: str
+    ) -> interactions.AsyncStream[interactions.InteractionSSEEvent]:
+        return await self._gemini.aio.interactions.create(
+            model=self._model,
+            system_instruction=instructions,
+            input=content,
+            generation_config={
+                "max_output_tokens": MAX_OUTPUT_TOKENS,
+                "thinking_level": "minimal",  # thinking comes first, so it delays the first piece
+            },
+            store=False,  # Google should not keep the note for later calls
+            stream=True,
+        )
+
+    def _log(
+        self,
+        purpose: str,
+        end: CallEnd,
+        output_chars: int,
+        usage: interactions.Usage | None,
+        first_piece_ms: int | None,
+        duration_ms: int,
+    ) -> None:
+        input_tokens = output_tokens = None
+        if usage is not None:
+            input_tokens = usage.total_input_tokens or 0
+            # Thinking is billed as output.
+            output_tokens = (usage.total_output_tokens or 0) + (usage.total_thought_tokens or 0)
+        call = AiCall(
+            purpose=purpose,
+            model=self._model,
+            end=end,
+            output_chars=output_chars,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            cost_usd=calculate_cost(self._model, input_tokens, output_tokens),
+            first_piece_ms=first_piece_ms,
+            duration_ms=duration_ms,
+        )
+        try:
+            self._record(call)
+        except Exception:  # a log that can't be saved must not cost the user the answer
+            logger.exception("An AI call was not logged")
+
+
+def calculate_cost(
+    model: str, input_tokens: int | None, output_tokens: int | None
+) -> Decimal | None:
+    if input_tokens is None or output_tokens is None or model not in PRICES:
+        return None
+    input_price, output_price = PRICES[model]
+    return (input_tokens * input_price + output_tokens * output_price) / 1_000_000
+
+
+def _ms_since(started: float) -> int:
+    return round((time.perf_counter() - started) * 1000)
+
+
+def _check_finished(status: str, output_chars: int) -> None:
+    if status != "completed":  # such as "incomplete", when it was cut off
+        raise AiError(AiProblem.BAD_ANSWER, f"The answer was {status}")
+    if output_chars == 0:
+        raise AiError(AiProblem.BAD_ANSWER, "The answer was empty")
+
+
+def _explain(error: APIError) -> AiError:
+    status = error.status_code
+    if status is not None and status < 400:
+        return AiError(AiProblem.BAD_ANSWER, "Gemini's reply could not be read")
+    if status == 429:
+        return AiError(AiProblem.BUSY, "Gemini answered 429")
+    if status is not None and status < 500 and status != 408:
+        return AiError(AiProblem.REFUSED, f"Gemini answered {status}")
+    detail = f"Gemini answered {status}" if status else type(error).__name__
+    return AiError(AiProblem.UNAVAILABLE, detail)
