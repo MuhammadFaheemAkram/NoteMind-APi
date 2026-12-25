@@ -2,13 +2,12 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
-**Next phase:** 1
-**Handoff note:** everything in phase 1 is built and tried with the real Gemini. Say "Finish the phase" to close it.
+**Next phase:** 2
+**Handoff note:** phase 1 is finished, see `docs/PHASE_1_SUMMARY.md`.
 - **Works:** `POST /api/v1/ai/stream` for the summary, stop on disconnect, a log line with tokens and cost per call, daily limit (`DAILY_LIMIT_USD`, $0.25). Port 8018.
-- **Left:** `docs/PHASE_1_SUMMARY.md`, the boxes in `PLAN.md`, and streaming in "Come back to this" (`docs/LEARNING_NOTES.md`).
-- **Decisions:** problems before the stream starts are HTTP errors, later ones are an `error` line. Error codes: `AI_BUSY`, `AI_UNAVAILABLE`, `AI_BAD_ANSWER`, `INTERNAL_ERROR`. The daily limit is in memory until phase 4, and estimates stopped calls, because Gemini sends token counts last.
-- **Thinking level:** `minimal`. `high` made the first piece 3 times slower and cost 12 times more.
-- **For phase 2:** summaries dropped "kal", and sometimes start with filler like "Client se baat hui hai".
+- **Decisions:** problems before the stream starts are HTTP errors, later ones are an `error` line. The daily limit is in memory until phase 4. Thinking level is `minimal`: `high` was 3 times slower to the first piece and cost 12 times more.
+- **For phase 2:** the OrderDesk check was OK on 25 December 2026, but look again for newer commits. Summaries dropped "kal", and sometimes start with filler like "Client se baat hui hai".
+- **To learn:** streaming is in "Come back to this" (`docs/LEARNING_NOTES.md`).
 
 Update both lines at the end of every session. Keep the note under 10 lines: what works, what is left, any decision made.
 

@@ -2,7 +2,7 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Built with FastAPI, in small phases: see [PLAN.md](PLAN.md).
 
-**Status:** Phase 1. A note goes in, and its summary is streamed back.
+**Status:** Phase 1 is finished: a note goes in, and its summary is streamed back. See [the summary](docs/PHASE_1_SUMMARY.md).
 
 ## Run it
 

@@ -258,12 +258,12 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 **You learn:** server-sent events, async generators, stopping work early.
 
-- [ ] Create the repo with your usual layers, error format, logging, tests and `/health`. No database yet.
-- [ ] Check the access token on every `/api/v1` endpoint
-- [ ] Find `client.py` in the OrderDesk folder (section 3), make an adapted copy in `app/ai/client.py`, and add streaming
-- [ ] `POST /api/v1/ai/stream` for the summary tool only
-- [ ] Stop the model call when the caller disconnects
-- [ ] Log tokens and cost, and set a daily limit
+- [x] Create the repo with your usual layers, error format, logging, tests and `/health`. No database yet.
+- [x] Check the access token on every `/api/v1` endpoint
+- [x] Find `client.py` in the OrderDesk folder (section 3), make an adapted copy in `app/ai/client.py`, and add streaming
+- [x] `POST /api/v1/ai/stream` for the summary tool only
+- [x] Stop the model call when the caller disconnects
+- [x] Log tokens and cost, and set a daily limit
 
 **Done when:** `curl -N` shows the answer arriving in pieces, and pressing Ctrl+C stops the model call in the log.
 
