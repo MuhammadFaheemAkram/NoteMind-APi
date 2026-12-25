@@ -48,8 +48,8 @@
         "text": "Leave home by 3 am for the flight on 14 April at 06:40, and check Mum's passport since it expires in June.\nBook a cheaper boat tour through Hina's cousin instead of the standard one, and buy a travel adapter.\nThe hotel has five nights booked with only two paid, and the museum is closed on Mondays.",
         "flags": [],
         "mark": {
-          "points": 2,
-          "invented": false
+          "points": 1,
+          "invented": true
         }
       },
       "engine": {
@@ -156,8 +156,8 @@
         "text": "Ek choti app banani hai dukaan walon ke liye jisme sirf phone number se login ho aur udhaar likha jaye.\nPehle apne mohallay ki teen dukaanon se is baare mein poochhna hai.\nShuru mein koi paise nahi lene hain, pehle yeh dekhna hai ke log isko use karte hain ya nahi.",
         "flags": [],
         "mark": {
-          "points": 2,
-          "invented": false
+          "points": 1,
+          "invented": true
         }
       },
       "engine": {
