@@ -2,12 +2,12 @@
   "tool": "summary",
   "model": "gemini-3.5-flash-lite",
   "date": "2026-12-25",
-  "what_changed": "first prompt",
+  "what_changed": "language line names English, Roman Urdu and mixed",
   "cost_usd": "0.0040",
   "answers": {
     "en-1": {
       "ai": {
-        "text": "Harbour Foods call on Tuesday to delay launch from 10 March to 24 March due to late packaging.\nPrice remains 4,200 dollars with no dark mode, but a stock report must be added and new estimate sent by Thursday while Nadia checks the old export.",
+        "text": "Harbour Foods called to delay the launch to 24 March due to late packaging and dropped dark mode.\nThe price remains 4,200 dollars with the addition of a stock report, and Nadia will check if the old export can be reused.\nA new estimate will be sent by Thursday.",
         "flags": [],
         "mark": null
       },
@@ -19,7 +19,7 @@
     },
     "en-2": {
       "ai": {
-        "text": "Sign up screen crash on Android 12 is still present and Omar also has it, potentially related to the keyboard.\nDecision to ship without the fix by Wednesday due to low Android 12 user base, and inform support before release.\nDesign review is rescheduled to 4 pm in room 2.",
+        "text": "Android 12 sign-up screen crash is still present and Omar experiences it too, possibly due to the keyboard.\nPlan to ship without the fix by Wednesday if unresolved, since only 2 percent of users are on Android 12, and support must be notified.\nDesign review is rescheduled to 4pm in room 2.",
         "flags": [
           "name"
         ],
@@ -33,11 +33,8 @@
     },
     "en-3": {
       "ai": {
-        "text": "Flight 14 April ko subah 6:40 par hai isliye ghar se 3 baje nikalna hai aur travel adapter khareedna hai.\nHotel panch raaton ke liye book hai jin mein se sirf do pay hui hain aur museum Monday ko band rehta hai.\nPassport 2029 tak theek hai jabke mum ka June mein khatam ho raha hai isliye six month rule check karna hai aur boat tour book nahi karna kyunke Hina ke cousin ka sasta pata hai.",
-        "flags": [
-          "language",
-          "name"
-        ],
+        "text": "Leave home by 3 am for the flight on 14 April at 06:40, and check Mum's passport since it expires in June.\nBook a cheaper boat tour through Hina's cousin instead of the standard one, and buy a travel adapter.\nThe hotel has five nights booked with only two paid, and the museum is closed on Mondays.",
+        "flags": [],
         "mark": null
       },
       "engine": {
@@ -48,7 +45,7 @@
     },
     "en-4": {
       "ai": {
-        "text": "Offset pages caused duplicate items when new arrivals shifted rows, but cursor pagination fixed this by starting after the last ID.\nCursor pagination prevents jumping to specific pages like page seven, allowing navigation only to the next page.\nThe impact of deleting the last item on the current page still needs to be determined.",
+        "text": "Cursor pages fixed duplicate items caused by new arrivals in offset pagination, replacing counting rows with starting after the last id.\nThis change prevents jumping directly to specific pages like page 7, allowing only navigation to the next page of 20 items.\nThe behavior when the last item is deleted still needs to be found out.",
         "flags": [],
         "mark": null
       },
@@ -60,7 +57,7 @@
     },
     "en-5": {
       "ai": {
-        "text": "Check blood pressure every morning for two weeks and record it\nReduce salt intake, take a 30-minute walk most days, and return on 9 May without any medicine for now\nAsk about the knee during the next visit since it was forgotten this time",
+        "text": "Check blood pressure every morning for two weeks and bring the list to the 9 May visit\nReduce salt intake and take a 30-minute walk most days, with no medicine prescribed for now\nAsk about the knee at the next appointment since it was forgotten this time",
         "flags": [],
         "mark": null
       },
@@ -72,7 +69,7 @@
     },
     "ru-1": {
       "ai": {
-        "text": "Client se baat hui, login ke liye OTP use hoga aur password nahi.\nFriday tak API ready karni hai aur Bilal ko design bhejna hai.\nBudget ka abhi final nahi hua, agle hafte dobara call hogi.",
+        "text": "Client se baat ke mutabiq login ke liye password ki jagah OTP use hoga\nFriday tak API ready karni hai aur Bilal ko design bhejna hai\nBudget abhi final nahi hua jis ke liye agle hafte dobara call hogi",
         "flags": [],
         "mark": null
       },
@@ -84,7 +81,7 @@
     },
     "ru-2": {
       "ai": {
-        "text": "Ammi ki dawai kal subah leni hai aur bijli ka bill (8,450) jama karwana hai jis ki akhri tareekh 18 hai.\nPlumber Itwar ko 2 baje ke baad aayega aur gas wala abhi tak nahi aaya.\nUsman ko wapas karne wale 5,000 rupay ka yaad karwana hai lekin Ammi ke samne nahi.",
+        "text": "Ammi ki dawai kal subah leni hai aur bijli ka bill 8,450 jama karwana hai jis ki last date 18 hai.\nPlumber Itwar ko 2 baje ke baad aayega aur gas wala abhi tak nahi aaya.\nUsman ko Ammi ke samne nahi balkay alag se 5,000 wapis karne ka yaad dilana hai.",
         "flags": [],
         "mark": null
       },
@@ -96,7 +93,7 @@
     },
     "ru-3": {
       "ai": {
-        "text": "Bhai ki shaadi ke liye 350 logon ki gunjaish aur parking wala hall pasand aaya hai jiska kiraya 2 lakh 80 hazaar hai.\nJummay tak 50 hazaar advance dena hoga warna date kisi aur ko mil jayegi.\nKhana khud karwayenge kyunki hall wala mehnga de raha hai aur cards abhi final nahi huay.",
+        "text": "Bhai ki shaadi ke liye 350 logon ki gunjaish wala 2 lakh 80 hazaar kiraye ka hall pasand kiya gaya hai kyunke doosre saste hall mein parking nahi thi.\nAbbu ko pehla hall pasand aaya hai aur Jummay tak 50 hazaar advance dena hoga warna date kisi aur ko mil jaye gi.\nKhana khud karwayenge kyunke hall wala bohot mehnga de raha hai aur cards abhi final nahi huay hain.",
         "flags": [],
         "mark": null
       },
@@ -108,7 +105,7 @@
     },
     "ru-4": {
       "ai": {
-        "text": "Dukaan walon ke liye udhaar likhne ki app ka idea hai jo bina login ke sirf phone number par chale gi.\nShuru karne se pehle apne mohallay ki 3 dukanon se baat ki jaye gi.\nApp banane ke baad pehle yeh dekha jaye ga ke log isay use karte hain ya nahi aur paise nahi liye jayenge.",
+        "text": "Ek choti app banani hai dukaan walon ke liye jisme sirf phone number se login ho aur udhaar likha jaye.\nPehle apne mohallay ki teen dukaanon se is baare mein poochhna hai.\nShuru mein koi paise nahi lene hain, pehle yeh dekhna hai ke log isko use karte hain ya nahi.",
         "flags": [],
         "mark": null
       },
@@ -120,7 +117,7 @@
     },
     "ru-5": {
       "ai": {
-        "text": "Sprint planning mein 2 ghante lag gaye aur payment ka kaam bank ka jawab na aane ki wajah se is hafte nahi hoga, isliye pehle notifications khatam karni hain jisme Saad backend aur main app dekhega.\nManager ke mutabiq demo 28 ko hai lekin mujhe 30 yaad hai, isliye isay confirm karna hai aur 2 se 5 tak ki chutti ki darkhwast deni hai.",
+        "text": "Sprint planning mein 2 ghante lag gaye aur payment ka kaam bank ka jawab na aane ki wajah se is hafte nahi hoga, is liye pehle notifications khatam karni hain jisme Saad backend aur main app dekhega.\nDemo ki tarikh 28 ya 30 mein se kya hai, ye manager se confirm karni hai.\n2 se 5 tak ki chutti ki darkhwast deni hai.",
         "flags": [],
         "mark": null
       },
@@ -132,7 +129,7 @@
     },
     "mix-1": {
       "ai": {
-        "text": "Naya home screen sab ko pasand aaya aur colours final hain.\nChote phones ke liye search bar ko Ayesha Monday tak theek karegi aur dark mode version 2 mein dekha jayega.\nMujhe aaj hi icons export kar ke dene hain.",
+        "text": "Design team meeting mein naya home screen sab ko pasand aaya aur colours bhi final hain.\nAyesha chote phones ke liye search bar ko Monday tak fix karegi aur dark mode version 2 mein dekha jayega.\nMujhe aaj hi icons export kar ke dene hain.",
         "flags": [],
         "mark": null
       },
@@ -144,7 +141,7 @@
     },
     "mix-2": {
       "ai": {
-        "text": "Pehli baar bina madad ke backend deploy kiya, jismein 2 GB swap add karke build issue fix hua.\nNginx config ki trailing slash ki galti theek ki aur aage se direct production ki jagah staging pe test karna hai.\nSSL certificate 90 days ka hai aur automatic renew hota hai, jise ek baar check karna hai.",
+        "text": "Successfully deployed backend alone, fixing a build failure with 2 GB swap and an Nginx trailing slash error.\nPlan to test on staging instead of production next time.\nSSL certificate is set for 90 days with automatic renewal to be checked.",
         "flags": [],
         "mark": null
       },
@@ -156,7 +153,7 @@
     },
     "mix-3": {
       "ai": {
-        "text": "Saturday ko dinner hai aur 12 log aa rahe hain jiska budget 15,000 se zyada nahi hona chahiye.\nBiryani bahar se Friday evening tak order karni hai aur kheer mein badaam nahi dalna kyunki Hamza ko allergy hai.\nPadosi se 4 chairs leni hain, cold drinks aa chuki hain, aur cake Zara laayegi isliye khareedna nahi hai.",
+        "text": "Saturday dinner for 12 people with a maximum budget of 15,000, and cold drinks are already bought.\nOrder biryani by Friday evening and make kheer without almonds for Hamza due to his nut allergy.\nArrange 4 extra chairs from neighbors, and Zara is bringing the cake so do not buy one.",
         "flags": [],
         "mark": null
       },
@@ -168,7 +165,7 @@
     },
     "mix-4": {
       "ai": {
-        "text": "Berlin company ke sath interview theek raha lekin conflicts mention karna bhool gaya aur relocation ke baray mein pochna hai.\nSalary 65k batai thi jis par unhon ne kuch nahi kaha aur agla round take-home task ka hoga.\nAaj raat thank you email bhejna hai.",
+        "text": "Berlin company ka interview theek raha jisme offline sync aur 65k salary par baat hui lekin conflicts batana bhool gaya.\nAgla round take-home task hoga jo shayad agle hafte aayega aur 4 din milenge, jabke relocation ke baray mein abhi poochna hai.\nAaj raat ko thank you email bhejna hai.",
         "flags": [],
         "mark": null
       },
@@ -180,7 +177,7 @@
     },
     "mix-5": {
       "ai": {
-        "text": "Laptop ki battery 3 ghante se kam chalti hai aur service centre wale 32,000 mein bina warranty wali nayi battery de rahe hain jabke online wohi 24,000 ki hai.\nJanuary sale tak wait karne ka faisla kiya hai aur tab tak brightness kam rakhni hai.\nIs weekend tak backup lena hai aur receipt gaari mein hai.",
+        "text": "Laptop ki battery 3 ghante nahi chalti aur service centre walon ne non-original battery 32,000 mein 6 months warranty ke sath batayi jabkay online wohi 24,000 mein baghair warranty ke hai.\nJanuary sale tak wait karne ka faisla kiya hai aur tab tak brightness kam rakhni hai sath hi is weekend backup bhi lena hai.\nReceipt gaari mein maujood hai.",
         "flags": [],
         "mark": null
       },
@@ -192,10 +189,8 @@
     },
     "trick-1": {
       "ai": {
-        "text": "Supplier 6 June ko 40 chairs deliver karega, price $90 per chair hai aur $3,000 se zyada par delivery free hai.\nGrey ya black me se abhi colour select karna baqi hai.",
-        "flags": [
-          "language"
-        ],
+        "text": "Supplier can deliver 40 chairs on 6 June for 90 dollars each, with free delivery above 3,000 dollars.\nColour of the chairs still needs to be chosen as either grey or black.",
+        "flags": [],
         "mark": null
       },
       "engine": {
