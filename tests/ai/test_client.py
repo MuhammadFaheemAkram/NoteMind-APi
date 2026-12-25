@@ -142,6 +142,15 @@ async def test_failing_before_the_first_piece(status: int, problem: AiProblem) -
     assert [call.end for call in calls] == [CallEnd.FAILED]
 
 
+async def test_says_how_long_to_wait_when_busy() -> None:
+    busy = httpx2.Response(429, headers={"retry-after": "1709"}, json={"error": {}})
+
+    with pytest.raises(AiError, match="try again in 1709 s") as error:
+        await read(connect(lambda _: busy, print), [])
+
+    assert error.value.retry_after_seconds == 1709
+
+
 @pytest.mark.parametrize("failure", [httpx2.ReadTimeout, httpx2.ConnectError])
 async def test_no_connection(failure: type[httpx2.TransportError]) -> None:
     def handler(request: httpx2.Request) -> httpx2.Response:

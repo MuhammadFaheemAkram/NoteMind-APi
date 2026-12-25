@@ -43,9 +43,12 @@ class AiProblem(StrEnum):
 class AiError(Exception):
     """An AI call failed. The text is safe to log: it never has the words of a note."""
 
-    def __init__(self, problem: AiProblem, detail: str) -> None:
+    def __init__(
+        self, problem: AiProblem, detail: str, *, retry_after_seconds: int | None = None
+    ) -> None:
         super().__init__(detail)
         self.problem = problem
+        self.retry_after_seconds = retry_after_seconds  # only for BUSY, when Gemini tells us
 
 
 class CallEnd(StrEnum):
@@ -213,12 +216,23 @@ def _check_finished(status: str, output_chars: int) -> None:
         raise AiError(AiProblem.BAD_ANSWER, "The answer was empty")
 
 
+def _retry_after(error: APIError) -> int | None:
+    """Short for the limit per minute, long for the limit per day."""
+    response = getattr(error, "response", None)
+    value = response.headers.get("retry-after", "") if response is not None else ""
+    return int(value) if value.isdigit() else None
+
+
 def _explain(error: APIError) -> AiError:
     status = error.status_code
     if status is not None and status < 400:
         return AiError(AiProblem.BAD_ANSWER, "Gemini's reply could not be read")
     if status == 429:
-        return AiError(AiProblem.BUSY, "Gemini answered 429")
+        seconds = _retry_after(error)
+        detail = (
+            f"Gemini answered 429, try again in {seconds} s" if seconds else "Gemini answered 429"
+        )
+        return AiError(AiProblem.BUSY, detail, retry_after_seconds=seconds)
     if status is not None and status < 500 and status != 408:
         return AiError(AiProblem.REFUSED, f"Gemini answered {status}")
     detail = f"Gemini answered {status}" if status else type(error).__name__

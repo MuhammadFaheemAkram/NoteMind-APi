@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncGenerator, Iterator
 from pathlib import Path
 
@@ -7,7 +8,7 @@ from app.ai.client import AiError, AiProblem
 from evals import answers, mark
 from evals.answers import Answer, Mark, Run
 from evals.notes import load_notes
-from evals.run import ask, ask_all
+from evals.run import NothingLeftToday, ask, ask_all
 
 NOTE = load_notes()[0]
 
@@ -15,12 +16,16 @@ NOTE = load_notes()[0]
 class FakeAi:
     """Fails with these problems first, then answers."""
 
-    def __init__(self, *problems: AiProblem) -> None:
+    def __init__(self, *problems: AiProblem, retry_after: int | None = None) -> None:
         self.problems = list(problems)
+        self.retry_after = retry_after
+        self.asked = 0
 
     async def stream(self, **_: str) -> AsyncGenerator[str]:
+        self.asked += 1
         if self.problems:
-            raise AiError(self.problems.pop(0), "no luck")
+            problem = self.problems.pop(0)
+            raise AiError(problem, "no luck", retry_after_seconds=self.retry_after)
         yield "The launch "
         yield "moved."
 
@@ -32,13 +37,13 @@ async def test_joins_the_pieces() -> None:
 async def test_tries_again_when_busy() -> None:
     busy = FakeAi(AiProblem.BUSY, AiProblem.BUSY)
 
-    assert await ask(busy, NOTE, wait_seconds=0) == "The launch moved."
+    assert await ask(busy, NOTE, usual_wait=0) == "The launch moved."
 
 
 @pytest.mark.parametrize("problems", [[AiProblem.BUSY] * 3, [AiProblem.REFUSED]])
 async def test_gives_up(problems: list[AiProblem]) -> None:
     with pytest.raises(AiError):
-        await ask(FakeAi(*problems), NOTE, wait_seconds=0)
+        await ask(FakeAi(*problems), NOTE, usual_wait=0)
 
 
 async def test_one_failure_does_not_stop_the_others() -> None:
@@ -46,6 +51,16 @@ async def test_one_failure_does_not_stop_the_others() -> None:
 
     assert isinstance(results[0], AiError)
     assert results[1] == "The launch moved."
+
+
+async def test_a_used_up_day_stops_everything_at_once() -> None:
+    ai = FakeAi(AiProblem.BUSY, retry_after=1709)
+
+    async with asyncio.timeout(1):
+        with pytest.raises(NothingLeftToday, match="29 minutes"):
+            await ask_all(ai, [NOTE] * 5, pause=30)
+
+    assert ai.asked == 1
 
 
 @pytest.fixture

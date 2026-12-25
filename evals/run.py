@@ -22,24 +22,34 @@ from evals.notes import EvalNote, load_notes
 
 MAX_POINTS = 3
 TRIES = 3
+LONGEST_WAIT_SECONDS = 90  # a longer one means that the calls of today are used up
 
 
-async def ask(ai: AiClient, note: EvalNote, *, wait_seconds: float = 60) -> str:
-    """The whole answer. Waits when we ask too often, because the free limits are per minute."""
+class NothingLeftToday(Exception):
+    pass
+
+
+async def ask(ai: AiClient, note: EvalNote, *, usual_wait: int = 60) -> str:
+    """The whole answer. Waits when we ask too often, but not until tomorrow."""
     for attempt in range(1, TRIES + 1):
         try:
             async with aclosing(stream_summary(ai, note.text, max_points=MAX_POINTS)) as pieces:
                 return "".join([piece async for piece in pieces])
         except AiError as error:
-            if error.problem != AiProblem.BUSY or attempt == TRIES:
+            if error.problem != AiProblem.BUSY:
                 raise
-            print(f"{note.id}: too many requests, trying again in a moment")
-            await asyncio.sleep(wait_seconds)
+            seconds = error.retry_after_seconds or usual_wait
+            if seconds > LONGEST_WAIT_SECONDS:
+                raise NothingLeftToday(f"Try again in {seconds // 60 + 1} minutes") from error
+            if attempt == TRIES:
+                raise
+            print(f"{note.id}: too many requests, trying again in {seconds} s")
+            await asyncio.sleep(seconds)
     raise AssertionError("not reached")
 
 
 async def ask_all(ai: AiClient, notes: list[EvalNote], pause: float) -> list[str | AiError]:
-    """Starts one call every few seconds, without waiting for the one before."""
+    """Starts one call every few seconds. NothingLeftToday stops all of them at once."""
 
     async def later(position: int, note: EvalNote) -> str | AiError:
         await asyncio.sleep(position * pause)
@@ -73,7 +83,7 @@ def show_totals(run: Run) -> None:
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--note", required=True, help="what you changed since the last run")
-    # The free tier refused the 16th call within a minute, so stay a little slower than that.
+    # The free tier has a limit per minute, and one per day that is shared with my other projects.
     parser.add_argument("--pause", type=float, default=4.5, help="seconds between two calls")
     parser.add_argument("--replace", action="store_true", help="drop marks that aren't finished")
     options = parser.parse_args()
@@ -89,8 +99,12 @@ async def main() -> None:
     calls: list[AiCall] = []
     gemini = connect_to_gemini(settings.gemini_api_key.get_secret_value())
     ai = GeminiClient(gemini, model=settings.gemini_model, record=calls.append)
-    results = await ask_all(ai, notes, options.pause)
-    await gemini.aio.aclose()
+    try:
+        results = await ask_all(ai, notes, options.pause)
+    except NothingLeftToday as error:
+        parser.exit(1, f"Nothing saved: the calls of today are used up. {error}.\n")
+    finally:
+        await gemini.aio.aclose()
 
     failed = [
         f"{note.id}: {result.problem}. {result}"
