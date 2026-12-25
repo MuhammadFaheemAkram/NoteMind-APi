@@ -5,8 +5,8 @@ The backend that gives the NoteMind apps a real AI assistant. Order of work: bac
 **Next phase:** 2
 **Handoff note:** phase 1 is finished. Phase 2 has started, with the summary only.
 - **Works:** 15 made-up notes and a trick note (`evals/notes.md`), the old engine's summaries, code checks, `python -m evals.run`, and blind marking with `python -m evals.mark`.
-- **Now:** the summary run in `evals/answers/summary.json` waits for my marks. The new language line fixed English notes (wrong in 2 of 6 before, 0 of 18 after), but 2 of 5 mixed notes now get an English summary (0 of 5 before).
-- **Left:** my marks, then prompts and evals for the other four tools. For those, mark 5 notes each.
+- **Now:** first marks for the summary: AI 27 of 30 with 2 false statements, engine 13. The new prompt fixed those two (0 of 12 tries, before 3 of 20), but about 2 of 20 Roman Urdu notes now get an English summary (0 of 20 before). `low` thinking was worse. Idea: code finds the language and tells the model.
+- **Left:** fix the language, mark the summaries again, then prompts and evals for the other four tools. For those, mark 5 notes each.
 - **Free tier:** 500 calls a day for this model, probably shared with OrderDesk.
 - **Decisions:** a flag from code means "look at this", not "wrong". The run shows totals only, so I can mark blind.
 - **Old engine:** `/Users/chai/BitFuse/Flutter/Open Source/NoteMind`. Its answers are saved, and are only exported again when `notes.md` changes.
