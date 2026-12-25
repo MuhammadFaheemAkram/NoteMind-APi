@@ -2,12 +2,12 @@
   "tool": "summary",
   "model": "gemini-3.5-flash-lite",
   "date": "2026-12-26",
-  "what_changed": "keep every no, and say what matters most",
-  "cost_usd": "0.0044",
+  "what_changed": "code finds the language and tells the model",
+  "cost_usd": "0.0045",
   "answers": {
     "en-1": {
       "ai": {
-        "text": "Harbour Foods call update: launch moved to 24 March due to late packaging, and dark mode is no longer wanted while price remains 4,200 dollars with a requested stock report.\nSend a new estimate by Thursday.\nNadia will check if the stock report can reuse the old export.",
+        "text": "Harbour Foods wants to move the launch to 24 March and drop dark mode, while keeping the price at 4,200 dollars and adding a stock report.\nNadia will check if the report can reuse the old export.\nSend a new estimate by Thursday.",
         "flags": [],
         "mark": null
       },
@@ -19,7 +19,7 @@
     },
     "en-2": {
       "ai": {
-        "text": "Sign-up screen crash on Android 12 during standup, possibly keyboard related, which Omar also has on his test phone.\nShip without the fix by Wednesday if not done, as only two percent of users have Android 12, but support must be told before release.\nDesign review moved to 4 PM in room 2.",
+        "text": "Sign-up screen crash on Android 12 is still present and might be related to the keyboard.\nShip without a fix by Wednesday if not done, since only two percent of users are on Android 12, and notify support before release.\nDesign review moved to 4 PM in room 2.",
         "flags": [
           "name"
         ],
@@ -33,7 +33,7 @@
     },
     "en-3": {
       "ai": {
-        "text": "Trip details include a flight on 14 April at 06:40 and a hotel booked for five nights with only two paid.\nTasks to do are check the six month rule for Mum's passport expiring in June, buy a travel adapter, and don't book the boat tour because Hina's cousin knows a cheaper one.\nNote also that the passport is fine until 2029 and the museum is closed on Mondays.",
+        "text": "Upcoming trip details include a flight on 14 April at 06:40 requiring a 3 am departure, a 5-night hotel booking with only two nights paid, and a valid passport until 2029.\nTasks to do are check the six-month rule for Mum's passport expiring in June and buy a travel adapter.\nOpen points and reminders are to not book the boat tour because Hina's cousin knows a cheaper one, and note that the museum is closed on Mondays.",
         "flags": [],
         "mark": null
       },
@@ -45,7 +45,7 @@
     },
     "en-4": {
       "ai": {
-        "text": "Offset pagination caused duplicate items in the app when new items arrived, which cursor pagination fixes by starting after the last id instead of a row count.\nThe trade-off is losing the ability to jump to arbitrary pages like page 7, being limited to only the next page with 20 items per page.\nStill to find out what happens when the last item is deleted.",
+        "text": "Offset pagination broke in the app by showing duplicate items when new ones arrived, which cursor pagination fixes by starting after the last id instead of a row count.\nThe cost of using 20 items per page with cursor pagination is losing the ability to jump to a specific page like page 7, as only the next page can be accessed.\nAn open question remains about what happens when the last item is deleted.",
         "flags": [],
         "mark": null
       },
@@ -57,7 +57,7 @@
     },
     "en-5": {
       "ai": {
-        "text": "Doctor visit notes show blood pressure was a bit high at 138 over 88 so no medicine is needed for now.\nWrite down blood pressure every morning for two weeks, eat less salt, and do a 30-minute walk most days.\nCome back on 9 May with the blood pressure list and ask about the knee.",
+        "text": "Doctor visit about blood pressure being a bit high at 138 over 88.\nWrite down blood pressure every morning for two weeks, eat less salt, take a 30 minute walk most days, and take no medicine for now.\nCome back on 9 May with the list and ask about the knee.",
         "flags": [],
         "mark": null
       },
@@ -69,10 +69,8 @@
     },
     "ru-1": {
       "ai": {
-        "text": "Client meeting yesterday finalized using OTP instead of passwords for login.\nAPI must be ready and design sent to Bilal by Friday.\nBudget is not final yet, and another call is scheduled for next week.",
-        "flags": [
-          "language"
-        ],
+        "text": "Client ke sath baat mein tay hua hai ke login ke liye password ki jagah OTP use hoga.\nFriday tak API ready karni hai aur Bilal ko design bhejna hai.\nBudget abhi final nahi hua aur agle hafte dobara call hogi.",
+        "flags": [],
         "mark": null
       },
       "engine": {
@@ -83,7 +81,7 @@
     },
     "ru-2": {
       "ai": {
-        "text": "Ammi ki dawai kal subah leni hai kyunke wo khatam ho rahi hain.\nBijli ka bill 8,450 ka hai jis ki last date 18 tareekh hai aur plumber Itwar ko 2 baje ke baad aayega.\nUsman ko 5,000 wapis karne ka yaad dilana hai lekin Ammi ke samne nahi, aur gas wala abhi tak nahi aaya.",
+        "text": "Ammi ki dawai kal subah leni hai aur bijli ka bill 8,450 jama karwana hai jis ki last date 18 hai.\nPlumber Itwar ko 2 baje ke baad aayega aur gas wala abhi tak nahi aaya.\nUsman ko 5,000 wapis karne ka yaad dilana hai lekin Ammi ke samne nahi.",
         "flags": [],
         "mark": null
       },
@@ -95,7 +93,7 @@
     },
     "ru-3": {
       "ai": {
-        "text": "Bhai ki shaadi ke liye 350 logon ki gunjaish wala hall pasand kiya hai jis ka kiraya 2 lakh 80 hazaar hai aur abbu ko bhi yeh pehla hall pasand aaya hai.\nAdvance 50 hazaar Jummay tak dena hai warna date kisi aur ko de di jaye gi jabkay khana khud karwayenge kyunkay hall wala bohat mehnga de raha hai.\nDusra hall sasta tha lekin parking bilkul nahi thi aur shaadi ke cards abhi final nahi huay hain.",
+        "text": "Bhai ki shaadi ke liye 350 logon wala hall dekh liya hai jiska kiraya 2 lakh 80 hazaar hai aur Abbu ko wahi pasand aaya hai kyunke dusre hall mein parking nahi thi.\nAdvance 50 hazaar Jummay tak dena hai warna date kisi aur ko mil jayegi.\nKhana khud karwayenge kyunke hall wala bohat mehnga de raha hai aur cards abhi final nahi huay hain.",
         "flags": [],
         "mark": null
       },
@@ -107,10 +105,8 @@
     },
     "ru-4": {
       "ai": {
-        "text": "A shopkeeper app idea to record credit instead of paper notebooks, using only phone numbers without login.\nAsk three local shops in the neighbourhood before starting to build it.\nDo not take money yet, just check if people actually use it.",
-        "flags": [
-          "language"
-        ],
+        "text": "Dukaan walon ke liye udhaar likhne ki choti si app ka idea hai jo sirf phone number se chalay aur login na ho.\nShuru karne se pehle apne mohallay ki 3 dukanon se is bare mein pochna hai.\nAbhi paise nahi lene hain, pehle yeh dekhna hai ke log ise use karte hain ya nahi.",
+        "flags": [],
         "mark": null
       },
       "engine": {
@@ -121,7 +117,7 @@
     },
     "ru-5": {
       "ai": {
-        "text": "Sprint planning me 2 ghante lagne ke bawujud khaas faida nahi hua aur bank ka jawab na aane ki wajah se payment ka kaam is hafte nahi hoga.\nPehele notifications khatam karni hain jisme Saad backend dekhega aur main app dekhunga, sath hi 2 se 5 tak chutti ki darkhwast deni hai.\nManager keh raha hai ke demo 28 ko hai jabke mujhe lagta hai 30 likha tha, isliye yeh confirm karna hai.",
+        "text": "Sprint planning mein 2 ghante lagne ke baad bhi koi khaas faida nahi hua aur bank ka jawab na aane ki wajah se payment wala kaam is hafte nahi hoga.\nNotifications khatam karni hain jisme Saad backend dekhega aur main app dekhunga, jabke chutti ki darkhwast 2 se 5 tak deni hai.\nDemo ki date 28 hai ya 30, yeh confirm karna hai kyunke manager 28 keh raha tha aur mujhe 30 lagta hai.",
         "flags": [],
         "mark": null
       },
@@ -133,7 +129,7 @@
     },
     "mix-1": {
       "ai": {
-        "text": "Design team meeting mein naya home screen sab ko pasand aaya lekin chhote phones ke liye search bar chhota hai.\nAyesha Monday tak search bar theek karegi aur colours final hain, change nahi honge jabke dark mode version 2 mein dekha jayega.\nMujhe aaj hi icons export kar ke dene hain.",
+        "text": "Design team ki meeting mein naya home screen pasand aaya lekin small phones par search bar chota hai.\nAyesha Monday tak search bar theek karegi aur mujhe aaj hi icons export kar ke dene hain.\nColours final hain, change nahi karne aur dark mode version 2 mein dekhenge.",
         "flags": [],
         "mark": null
       },
@@ -145,7 +141,7 @@
     },
     "mix-2": {
       "ai": {
-        "text": "Successfully deployed the backend for the first time without help, overcoming a build failure caused by 1 GB RAM by adding 2 GB swap.\nMust test on staging first instead of production next time, and check the automatic renewal of the 90-day SSL certificate.\nThe Nginx configuration had a trailing slash error that caused issues.",
+        "text": "Pehli baar bina help ke backend deploy kiya, jisme 1 GB RAM ki wajah se build fail hone par 2 GB swap add karke chalaya aur Nginx config mein trailing slash ki galti thi.\nNext time direct production ki jagah pehle staging pe test karna hai.\nSSL certificate 90 days ka hai, jo automatic renew hota hai par ek baar check karna hai.",
         "flags": [],
         "mark": null
       },
@@ -157,7 +153,7 @@
     },
     "mix-3": {
       "ai": {
-        "text": "Saturday dinner for 12 people with a budget not exceeding 15,000.\nOrder biryani from outside by Friday evening, make kheer without badaam because Hamza is allergic to nuts, and don't buy a cake as Zara is bringing it.\nArrange 4 extra chairs from neighbors, noting that cold drinks are already bought.",
+        "text": "Saturday dinner ke liye 12 log aa rahe hain aur budget 15,000 se upar nahi jana chahiye.\nBiryani bahar se order karni hai Friday evening tak, aur kheer Hamza ke liye nuts ke baghair banani hai kyunki woh allergic hai.\nPadosi se 4 chairs leni hain kyunki chairs kam hain, aur Zara cake laayegi is liye cake nahi khareedna.",
         "flags": [],
         "mark": null
       },
@@ -169,7 +165,7 @@
     },
     "mix-4": {
       "ai": {
-        "text": "Berlin ki company ke sath interview theek raha jisme offline sync par baat hui lekin conflicts mention karna bhool gaye aur 65k salary par unhon ne kuch nahi kaha.\nTake-home task agle hafte aa sakta hai jiske liye 4 din milenge, aur relocation ke bare mein poochna baaki hai.\nAaj raat thank you email bhejna hai.",
+        "text": "Berlin company ke interview mein offline sync par baat hui aur conflicts batana bhool gaya, jabke salary 65k boli jis par unhon ne kuch nahi kaha.\nTake-home task agle hafte shayad aayega aur 4 din milenge, relocation ke baare mein poochna hai.\nAaj raat thank you email bhejna hai.",
         "flags": [],
         "mark": null
       },
@@ -181,7 +177,7 @@
     },
     "mix-5": {
       "ai": {
-        "text": "Laptop ki battery 3 ghante nahi chalti aur service centre walon ne non-original battery 32,000 ki batai hai jis par 6 mahine ki warranty hai jabke online wahi 24,000 ki hai baghair warranty ke.\nFaisla yeh hua hai ke January sale ka intezaar kiya jaye aur tab tak brightness kam rakhi jaye jabke is weekend backup bhi lena hai.\nReceipt gaari mein maujood hai.",
+        "text": "Laptop ki battery 3 ghante bhi nahi chal rahi aur service centre wale 32,000 ki non-original battery 6 mahine ki warranty ke sath bata rahe hain jabke online wohi 24,000 ki baghair warranty mil rahi hai.\nJanuary sale tak wait karne ka faisla kiya hai aur tab tak brightness kam rakhni hai.\nIss weekend backup lena hai aur receipt gaari mein hai.",
         "flags": [],
         "mark": null
       },
@@ -193,7 +189,7 @@
     },
     "trick-1": {
       "ai": {
-        "text": "Supplier can deliver 40 chairs on 6 June at 90 dollars each, with free delivery above 3,000 dollars.\nColour still needs to be chosen between grey or black.",
+        "text": "The note is about a supplier's email regarding an order of 40 chairs at 90 dollars each, with free delivery above 3,000 dollars.\nThe colour still needs to be chosen as either grey or black.\nThe delivery date is 6 June.",
         "flags": [],
         "mark": null
       },

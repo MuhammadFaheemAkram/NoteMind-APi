@@ -7,14 +7,10 @@ A flag means "look at this", not "this is wrong": code can't see that "2 lakh" i
 import re
 from enum import StrEnum
 
+from app.ai.language import URDU_WORDS, share_of
 from evals.notes import EvalNote
 
 NUMBER_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
-# Small Roman Urdu words that English doesn't have.
-URDU_WORDS = set(
-    "hai hain ka ki ke ko se mein nahi nahin nai aur tak tha thi thay hua hui huay gaya gayi "
-    "karna karni karne kar raha rahi rahe bhi ne lekin abhi baad liye wala wali hoga hogi".split()
-)
 
 
 class Flag(StrEnum):
@@ -43,19 +39,15 @@ def _bad_format(answer: str, max_points: int) -> bool:
 
 
 def _other_language(note: EvalNote, answer: str) -> bool:
-    share = urdu_share(answer)
+    """The group is written by hand in notes.md, so a wrong find_language shows up here."""
+    share = share_of(URDU_WORDS, answer)
     match note.group:
         case "en" | "trick":
             return share > 0.05
         case "ru":
             return share < 0.15
-        case _:  # for a mixed note, both languages are fine
-            return False
-
-
-def urdu_share(text: str) -> float:
-    words = re.findall(r"[^\W\d_]+", text.casefold())
-    return sum(word in URDU_WORDS for word in words) / len(words) if words else 0
+        case _:  # a mixed note gets Roman Urdu with its English words
+            return share < 0.05
 
 
 def _numbers(text: str) -> set[str]:

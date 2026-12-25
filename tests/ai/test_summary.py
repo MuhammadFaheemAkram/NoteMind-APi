@@ -30,6 +30,22 @@ async def test_the_note_is_marked_and_kept_out_of_the_instructions() -> None:
     assert "password" not in ai.sent["instructions"]
 
 
+@pytest.mark.parametrize(
+    ("note", "line"),
+    [
+        ("Call the bank and ask about my card", "- Write in English."),
+        ("Kal bank ko call karna hai", "- Write in Roman Urdu, which is"),
+        ("Buy milk", "- Write in the language and script of the note."),
+    ],
+)
+async def test_tells_the_model_which_language_to_use(note: str, line: str) -> None:
+    ai = FakeAi()
+
+    [_ async for _ in stream_summary(ai, note)]
+
+    assert line in ai.sent["instructions"]
+
+
 def test_the_log_line_has_the_numbers(caplog: pytest.LogCaptureFixture) -> None:
     call = AiCall(
         purpose="summary",
