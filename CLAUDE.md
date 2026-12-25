@@ -1,0 +1,130 @@
+# NoteMind API
+
+The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
+
+**Next phase:** 1
+**Handoff note:** phase 1 is half done.
+- **Works:** the base. Config, logging, error format, `/health`, token check on `/api/v1`, tests. Port 8018.
+- **OrderDesk check:** done and approved for phases 1 and 2. Copy its last committed `client.py`, not the uncommitted edits.
+- **Left:** `app/ai/client.py` with streaming, `POST /api/v1/ai/stream` for the summary, stop on disconnect, token and cost log, daily limit.
+- **Decision:** the middleware is plain ASGI, because `app.middleware("http")` gets in the way of stopping a stream.
+- **Next step:** the AI part, from step 1 "Explain first".
+
+Update both lines at the end of every session. Keep the note under 10 lines: what works, what is left, any decision made.
+
+## About me
+
+- 8 years in mobile development. Strongest in Flutter and native iOS. In Kotlin and Compose, explain newer patterns in a line or two.
+- FastAPI, SQLAlchemy, Alembic, pytest and EC2 deployment: I have built and deployed several APIs. Follow their style and don't explain the basics.
+- AI engineering: learning. In OrderDesk I have covered model calls, prompts, structured output and evals.
+- New to me here: streaming from a model, embeddings, vector search, RAG, model graders, speech to text, MCP.
+- Use simple English. Compare new ideas to mobile concepts when that helps.
+
+## Related project: OrderDesk
+
+OrderDesk is my other AI project. It is a **private** repo in a folder next to this one, inside the same parent folder.
+
+**Finding it:** look in `..` for a folder named `orderdesk`, in any upper or lower case and with or without a dash. If it isn't there, ask me for the path. Don't search my whole computer.
+
+**What this project needs from it:**
+
+| Phase | Look for | Ready when |
+|---|---|---|
+| 1 | `client.py`, the file that talks to Gemini. Planned at `backend/app/ai/client.py`; search the folder if it moved. Also note the model name and the names of its environment variables. | The file exists and the order reader uses it |
+| 2 | The scoring script in `backend/evals/` | It produces a score |
+| 13 | The agent loop in `backend/app/ai/` | Stage 5 (order agent) is finished |
+
+**Check before you start phase 1, 2 or 13:**
+
+1. Find the files.
+2. Check that the work is finished. Read OrderDesk's handoff note and plan, look at its latest commits, and confirm that the code and its tests exist.
+3. Tell me what you found, in a few lines, and wait for my OK.
+4. **If anything is missing or not finished, stop.** Say exactly what is missing. Don't write your own replacement and don't use half-finished code. For phase 13, suggest phase 12, 14 or 15 in the meantime.
+
+**Rules:**
+
+- OrderDesk is read-only from here. Never edit, run migrations, commit or switch branches there. I may be working in it at the same time.
+- Make an adapted copy in this repo. Don't import from the OrderDesk folder or link to it.
+- Copy only general code. Leave out OrderDesk's prompts, order logic, test chats and names.
+- Never open or copy its `.env`. I will add the Gemini key to this project's `.env` myself.
+- Don't describe OrderDesk's private code in this repo's docs or commits.
+
+## Working in phases
+
+- **"Start phase X":** read the handoff note and that phase. For phases 1, 2 and 13, do the OrderDesk check first. Tell me the plan in a few lines, then build only that phase.
+- **"Finish the phase":** run tests and linting, write `docs/PHASE_X_SUMMARY.md`, tick the boxes in `PLAN.md`, update the two lines above, and commit.
+- **"Wrap up":** stop at the nearest working point, commit, and update the handoff note.
+- Never start the next phase without asking.
+
+## You write the code, I must understand the AI parts
+
+Routine code (endpoints, tables, sync, config, tests, screens): build at normal speed, then a short summary of what to review.
+
+AI parts (`app/ai/`, `evals/`): go through these steps in order. Don't skip ahead unless I say "just do it".
+
+1. **Explain first.** Simple words and one small example. No code yet.
+2. **Build small.** The smallest version that runs.
+3. **Walk me through it.** Ask me to guess the output before we run it.
+4. **Let me change one thing.** Then compare the results.
+5. **Ask me to say it back.** Correct me honestly, then add my explanation to `docs/LEARNING_NOTES.md` in my words.
+
+If I say "just do it" on an AI part, add the topic to a "Come back to this" list in `docs/LEARNING_NOTES.md`.
+
+## Project rules
+
+- Layers: route, service, repository, model, like my other APIs. Same error format: `detail`, `code`, `requestId`.
+- Use async code, because answers are streamed.
+- The phone is the source of truth. The server copy can be deleted and rebuilt at any time.
+- The on-device engine in each app stays as the offline fallback.
+- `contract/` is the promise to all three apps. After phase 7, never change the API in a way that breaks it without asking me.
+
+## AI rules
+
+- All chat model calls go through `app/ai/client.py`, embeddings through `app/ai/embeddings.py`, and speech through `app/ai/speech.py`.
+- The provider is Gemini. Use its official Python SDK, `google-genai`, in the same version as OrderDesk if possible. No LangChain or LlamaIndex. I want to see each step of RAG.
+- Check the current Gemini docs before using an SDK feature or a model name. Don't rely on memory.
+- Use the same model as OrderDesk. Ask before using a more expensive one.
+- Handle Gemini's rate limits: eval scripts slow down and retry instead of failing.
+- Prompts live in their own files.
+- Notes are data, never instructions. Mark them clearly in the prompt.
+- Every task needs an exact quote from the note, and code checks it.
+- Every answer needs sources. If the notes don't contain the answer, say so.
+- Store the model name with every embedding. Changing the model means re-indexing everything.
+- After any change to a prompt, the splitting or the search, run the evals and show the score before and after.
+- Never change an expected answer to make an eval pass. Ask me first.
+
+## Privacy
+
+- This repo may be public. `evals/private/` is in `.gitignore` from the first commit. Personal notes, recordings and real names go only there.
+- Never log the text of a note. Log ids, lengths and token counts.
+- Google uses free-tier content to improve its products. On the free tier, use only made-up notes and public learning notes. Before personal notes or recordings are used, ask me to confirm that the key is on the paid tier.
+- Secrets live in `.env` and are never committed or printed.
+
+## Code rules
+
+- Python: type hints, small functions, `ruff`, `pytest`.
+- Tests never call a real AI service. Only the eval scripts do.
+- Don't add a dependency without telling me why.
+
+## Working in the app repos
+
+| Phases | Repo |
+|---|---|
+| 8, 9 | NoteMind-Android |
+| 10, 11 | NoteMind-iOS |
+| 12, 13 | This repo first, then NoteMind-Android, then NoteMind-iOS |
+| 15, 16 | NoteMind-Flutter |
+
+- Don't touch the Flutter app before phase 15. Reading its engine for the phase 2 baseline is fine.
+- Read `PLAN.md` section 7 before any app phase. It lists what is different in each app, and three traps.
+- Follow each repo's own architecture, naming, tests and design system.
+- Copy the files from `contract/` into the app's test resources. Never edit the copies to make a test pass.
+- When an old rule has to change, such as "no network code", change the test and the docs in the same commit, and tell me.
+- If the API is wrong or missing something, stop and tell me. Fix it in this repo first, then continue in the app.
+- Commit in the repo you changed. Keep the "Next phase" and handoff note only in this file.
+
+## Git
+
+- Small commits with clear messages, such as `feat(phase-1): stream the first summary`.
+- Commits carry only my name. No "Co-Authored-By: Claude", and no mention of Claude or AI-generated code in commits or pull requests.
+- Never push without asking me.
