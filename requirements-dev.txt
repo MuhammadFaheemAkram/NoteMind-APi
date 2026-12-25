@@ -1,0 +1,8 @@
+# Needed for tests and linting, on top of the app itself
+-r requirements.txt
+# Sends requests straight into the app, without a server
+httpx2==2.18.1
+pytest==9.2.0
+# Runs `async def` tests
+pytest-asyncio==1.5.0
+ruff==0.17.8

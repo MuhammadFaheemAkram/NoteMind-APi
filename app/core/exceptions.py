@@ -1,0 +1,115 @@
+"""
+Our own error types, and how every error becomes an HTTP response.
+
+Services raise plain Python errors, and every error has one shape:
+
+    {"detail": "No such page.", "code": "NOT_FOUND", "requestId": "5f2c9a..."}
+
+Validation errors add "errors": [{"field", "location", "message"}].
+`code` is the contract for the apps; `detail` is for people.
+"""
+
+import logging
+
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.core.logging import request_id_var
+
+logger = logging.getLogger(__name__)
+
+
+class AppError(Exception):
+    """Base class for every error we raise on purpose."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    code = "BAD_REQUEST"
+    headers: dict[str, str] | None = None
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+class UnauthorizedError(AppError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    code = "UNAUTHORIZED"
+    headers = {"WWW-Authenticate": "Bearer"}
+
+
+# Codes for errors raised by FastAPI and Starlette themselves.
+CODES_BY_STATUS = {
+    400: "BAD_REQUEST",
+    401: "UNAUTHORIZED",
+    403: "FORBIDDEN",
+    404: "NOT_FOUND",
+    405: "METHOD_NOT_ALLOWED",
+    422: "VALIDATION_ERROR",
+}
+
+
+def error_response(
+    status_code: int,
+    code: str,
+    detail: str,
+    headers: dict[str, str] | None = None,
+    errors: list[dict[str, str | None]] | None = None,
+) -> JSONResponse:
+    """Build the one error shape. Every handler below goes through here."""
+    request_id = request_id_var.get()
+    content: dict[str, object] = {"detail": detail, "code": code}
+    if errors is not None:
+        content["errors"] = errors
+    content["requestId"] = request_id
+    # Set here too: the answer to an unexpected error doesn't pass our middleware.
+    all_headers = {"X-Request-ID": request_id, **(headers or {})}
+    return JSONResponse(status_code=status_code, content=content, headers=all_headers)
+
+
+def describe_validation_errors(error: RequestValidationError) -> list[dict[str, str | None]]:
+    """A short, safe list. The raw errors hold the input, which can be the text of a note."""
+    return [
+        {
+            "field": ".".join(str(part) for part in raw["loc"][1:]) or None,
+            "location": str(raw["loc"][0]) if raw["loc"] else None,
+            "message": raw["msg"].removeprefix("Value error, "),
+        }
+        for raw in error.errors()
+    ]
+
+
+def register_exception_handlers(app: FastAPI) -> None:
+    """Attach the handlers to the app (called once from main.py)."""
+
+    @app.exception_handler(AppError)
+    async def handle_app_error(request: Request, error: AppError) -> JSONResponse:
+        return error_response(error.status_code, error.code, error.message, headers=error.headers)
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation_error(
+        request: Request, error: RequestValidationError
+    ) -> JSONResponse:
+        return error_response(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "VALIDATION_ERROR",
+            "Some fields are invalid.",
+            errors=describe_validation_errors(error),
+        )
+
+    @app.exception_handler(StarletteHTTPException)
+    async def handle_http_error(request: Request, error: StarletteHTTPException) -> JSONResponse:
+        code = CODES_BY_STATUS.get(error.status_code, "HTTP_ERROR")
+        headers = dict(error.headers or {})
+        return error_response(error.status_code, code, str(error.detail), headers=headers)
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(request: Request, error: Exception) -> JSONResponse:
+        """A bug: log the traceback for us, send the client nothing internal."""
+        logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+        return error_response(
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "INTERNAL_ERROR",
+            "Something went wrong on our side. Please try again later.",
+        )
