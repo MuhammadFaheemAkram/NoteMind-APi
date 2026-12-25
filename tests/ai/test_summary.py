@@ -35,6 +35,7 @@ def test_the_log_line_has_the_numbers(caplog: pytest.LogCaptureFixture) -> None:
         purpose="summary",
         model="m",
         end=CallEnd.DONE,
+        input_chars=900,
         output_chars=40,
         input_tokens=200,
         output_tokens=30,

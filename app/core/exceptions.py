@@ -39,6 +39,22 @@ class UnauthorizedError(AppError):
     headers = {"WWW-Authenticate": "Bearer"}
 
 
+class AiUnavailableError(AppError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    code = "AI_UNAVAILABLE"
+
+
+class DailyLimitError(AppError):
+    """Retry-After says in how many seconds the next day starts."""
+
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "DAILY_LIMIT_REACHED"
+
+    def __init__(self, retry_after_seconds: int) -> None:
+        super().__init__("The AI has reached its limit for today.")
+        self.headers = {"Retry-After": str(retry_after_seconds)}
+
+
 # Codes for errors raised by FastAPI and Starlette themselves.
 CODES_BY_STATUS = {
     400: "BAD_REQUEST",

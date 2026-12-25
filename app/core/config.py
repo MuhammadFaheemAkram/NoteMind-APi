@@ -1,5 +1,6 @@
 """Application settings, loaded from environment variables or the `.env` file."""
 
+from decimal import Decimal
 from pathlib import Path
 
 from pydantic import Field, SecretStr
@@ -25,6 +26,8 @@ class Settings(BaseSettings):
     # Optional until the first AI call. Without a key, everything else still works.
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
+    # New AI calls stop for the day (UTC) after this much. About 1,300 short summaries.
+    daily_limit_usd: Decimal = Field(default=Decimal("0.25"), ge=0)
 
     # LOG_JSON=true for servers (one JSON object per line).
     log_level: str = "INFO"

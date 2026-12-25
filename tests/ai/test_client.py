@@ -1,15 +1,11 @@
-"""Google's real SDK, with a pretend server instead of the internet."""
-
 import asyncio
 import json
-from collections.abc import AsyncIterator, Callable
 from contextlib import aclosing
 from decimal import Decimal
 
 import httpx2
 import pytest
 from google import genai
-from google.genai import types
 
 from app.ai.client import (
     AiCall,
@@ -20,57 +16,7 @@ from app.ai.client import (
     calculate_cost,
     http_options,
 )
-
-MODEL = "gemini-3.5-flash-lite"
-PRIVATE = "Private text"
-Handler = Callable[[httpx2.Request], httpx2.Response]
-
-
-def delta(text: str) -> dict:
-    return {"event_type": "step.delta", "index": 0, "delta": {"type": "text", "text": text}}
-
-
-def completed(status: str = "completed") -> dict:
-    usage = {"total_input_tokens": 1000, "total_output_tokens": 90, "total_thought_tokens": 10}
-    return {
-        "event_type": "interaction.completed",
-        "interaction": {"id": "1", "status": status, "usage": usage},
-    }
-
-
-ERROR = {"event_type": "error", "error": {"code": "internal", "message": PRIVATE}}
-
-
-class Events(httpx2.AsyncByteStream):
-    """Sends events like Gemini, and remembers how far it got and if we hung up."""
-
-    def __init__(self, *events: dict, hang: bool = False) -> None:
-        self.events = events
-        self.hang = hang  # go silent after the last event, without ending
-        self.sent = 0
-        self.closed = False
-
-    async def __aiter__(self) -> AsyncIterator[bytes]:
-        for event in self.events:
-            self.sent += 1
-            yield f"event: {event['event_type']}\ndata: {json.dumps(event)}\n\n".encode()
-        if self.hang:
-            await asyncio.Event().wait()
-
-    async def aclose(self) -> None:
-        self.closed = True
-
-    def response(self) -> httpx2.Response:
-        return httpx2.Response(200, headers={"content-type": "text/event-stream"}, stream=self)
-
-
-def connect(
-    handler: Handler, calls: list[AiCall], options: types.HttpOptions | None = None
-) -> GeminiClient:
-    options = options or types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1))
-    options.httpx_async_client = httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
-    gemini = genai.Client(api_key="test-key", http_options=options)
-    return GeminiClient(gemini, model=MODEL, record=calls.append)
+from tests.ai.fake_gemini import ERROR, MODEL, PRIVATE, Events, completed, connect, delta
 
 
 async def read(client: GeminiClient, pieces: list[str], stop_after: int | None = None) -> None:
@@ -92,7 +38,7 @@ async def test_gives_the_pieces_and_logs_the_cost() -> None:
         sent.append(json.loads(request.content))
         return events.response()
 
-    await read(connect(handler, calls), pieces)
+    await read(connect(handler, calls.append), pieces)
 
     assert pieces == ["Login will ", "use OTP"]
     assert events.closed
@@ -114,7 +60,7 @@ async def test_leaving_early_hangs_up() -> None:
     pieces: list[str] = []
     events = Events(delta("one"), delta("two"), delta("three"), completed())
 
-    await read(connect(lambda _: events.response(), calls), pieces, stop_after=1)
+    await read(connect(lambda _: events.response(), calls.append), pieces, stop_after=1)
 
     assert pieces == ["one"]
     assert events.closed
@@ -130,7 +76,7 @@ async def test_cancelling_while_waiting_hangs_up() -> None:
     calls: list[AiCall] = []
     pieces: list[str] = []
     events = Events(delta("one"), hang=True)
-    task = asyncio.create_task(read(connect(lambda _: events.response(), calls), pieces))
+    task = asyncio.create_task(read(connect(lambda _: events.response(), calls.append), pieces))
     async with asyncio.timeout(2):
         while not pieces:
             await asyncio.sleep(0)
@@ -160,7 +106,7 @@ async def test_failing_half_way_keeps_the_pieces_but_raises(
     events = Events(delta("Login will "), *last)
 
     with pytest.raises(AiError) as error:
-        await read(connect(lambda _: events.response(), calls), pieces)
+        await read(connect(lambda _: events.response(), calls.append), pieces)
 
     assert pieces == ["Login will "]
     assert error.value.problem == problem
@@ -172,7 +118,7 @@ async def test_failing_half_way_keeps_the_pieces_but_raises(
 
 async def test_an_empty_answer_is_a_failure() -> None:
     with pytest.raises(AiError) as error:
-        await read(connect(lambda _: Events(completed()).response(), []), [])
+        await read(connect(lambda _: Events(completed()).response(), print), [])
 
     assert error.value.problem == AiProblem.BAD_ANSWER
 
@@ -186,7 +132,10 @@ async def test_failing_before_the_first_piece(status: int, problem: AiProblem) -
 
     with pytest.raises(AiError) as error:
         await read(
-            connect(lambda _: httpx2.Response(status, json={"error": {"message": "x"}}), calls), []
+            connect(
+                lambda _: httpx2.Response(status, json={"error": {"message": "x"}}), calls.append
+            ),
+            [],
         )
 
     assert error.value.problem == problem
@@ -199,7 +148,7 @@ async def test_no_connection(failure: type[httpx2.TransportError]) -> None:
         raise failure("no luck", request=request)
 
     with pytest.raises(AiError) as error:
-        await read(connect(handler, []), [])
+        await read(connect(handler, print), [])
 
     assert error.value.problem == AiProblem.UNAVAILABLE
 
@@ -213,7 +162,7 @@ async def test_only_a_broken_server_gets_another_try(status: int, tries: int) ->
         return httpx2.Response(status, headers={"retry-after-ms": "1"}, json={"error": {}})
 
     with pytest.raises(AiError):
-        await read(connect(handler, [], http_options()), [])
+        await read(connect(handler, print, http_options()), [])
 
     assert len(sent) == tries
 
@@ -222,13 +171,18 @@ async def test_a_broken_log_does_not_lose_the_answer() -> None:
     def broken(call: AiCall) -> None:
         raise RuntimeError
 
-    client = connect(lambda _: Events(delta("Hi"), completed()).response(), [])
+    client = connect(lambda _: Events(delta("Hi"), completed()).response(), print)
     client._record = broken
     pieces: list[str] = []
 
     await read(client, pieces)
 
     assert pieces == ["Hi"]
+
+
+def test_refuses_a_model_without_a_price() -> None:
+    with pytest.raises(ValueError, match="another-model"):
+        GeminiClient(genai.Client(api_key="test-key"), model="another-model", record=print)
 
 
 def test_cost_is_unknown_without_a_price_or_tokens() -> None:

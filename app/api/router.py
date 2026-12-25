@@ -5,6 +5,7 @@ The token is checked here, once, so a new endpoint can't forget it.
 
 from fastapi import APIRouter, Depends
 
+from app.api.routes import ai
 from app.core.security import require_access_token
 from app.schemas.errors import ErrorResponse
 
@@ -15,3 +16,4 @@ api_router = APIRouter(
         422: {"model": ErrorResponse, "description": "Invalid input."},
     },
 )
+api_router.include_router(ai.router)

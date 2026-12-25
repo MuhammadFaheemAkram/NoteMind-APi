@@ -2,7 +2,7 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Built with FastAPI, in small phases: see [PLAN.md](PLAN.md).
 
-**Status:** Phase 1 in progress. The base works; the first AI endpoint is next.
+**Status:** Phase 1. A note goes in, and its summary is streamed back.
 
 ## Run it
 
@@ -26,14 +26,21 @@ ruff format --check .
 
 Tests never call a real AI service, and they don't need a `.env`.
 
-To see one real answer arrive in pieces, add `GEMINI_API_KEY` to `.env` and run:
+## Try the AI
+
+Add `GEMINI_API_KEY` to `.env`, start the server, and put your token in `ACCESS_TOKEN`:
 
 ```bash
-python -m scripts.try_stream
+curl -N http://127.0.0.1:8018/api/v1/ai/stream \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"tool": "summary", "content": "Login ke liye OTP use karenge, password nahi."}'
 ```
+
+Each `data:` line is one event: pieces of text (`delta`), then one `done` or `error`. Press Ctrl+C half-way, and the log says `summary stopped`. `python -m scripts.try_stream` shows the pieces with their times, without a server.
 
 ## Good to know
 
 - Every endpoint under `/api/v1` needs `Authorization: Bearer <ACCESS_TOKEN>`. `/health` doesn't.
 - Every error has the same shape: `detail`, `code` and `requestId`.
 - The text of a note is never logged.
+- New AI calls stop for the day after `DAILY_LIMIT_USD`. The count is in memory, so a restart starts again at zero.

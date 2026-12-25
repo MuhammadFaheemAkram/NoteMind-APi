@@ -3,12 +3,12 @@
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
 **Next phase:** 1
-**Handoff note:** phase 1 is half done.
-- **Works:** the base (errors, logging, `/health`, token check, port 8018), and `app/ai/client.py` with streaming, stopping early and a log line per call. Tested with a pretend Gemini only.
-- **OrderDesk check:** done and approved for phases 1 and 2. Copy its last committed `client.py`, not the uncommitted edits.
-- **Left:** a first real call (needs the key in `.env`), `POST /api/v1/ai/stream`, stop on disconnect, daily limit.
-- **Decisions:** the middleware is plain ASGI, because `app.middleware("http")` gets in the way of stopping a stream. Gemini sends token counts only at the end, so a stopped call has no cost: the daily limit must estimate it.
-- **Next step:** streaming, step 3 "Walk me through it": I guess the output, then run `python -m scripts.try_stream`.
+**Handoff note:** everything in phase 1 is built and tried with the real Gemini. Say "Finish the phase" to close it.
+- **Works:** `POST /api/v1/ai/stream` for the summary, stop on disconnect, a log line with tokens and cost per call, daily limit (`DAILY_LIMIT_USD`, $0.25). Port 8018.
+- **Left:** `docs/PHASE_1_SUMMARY.md`, the boxes in `PLAN.md`, and streaming in "Come back to this" (`docs/LEARNING_NOTES.md`).
+- **Decisions:** problems before the stream starts are HTTP errors, later ones are an `error` line. Error codes: `AI_BUSY`, `AI_UNAVAILABLE`, `AI_BAD_ANSWER`, `INTERNAL_ERROR`. The daily limit is in memory until phase 4, and estimates stopped calls, because Gemini sends token counts last.
+- **Thinking level:** `minimal`. `high` made the first piece 3 times slower and cost 12 times more.
+- **For phase 2:** summaries dropped "kal", and sometimes start with filler like "Client se baat hui hai".
 
 Update both lines at the end of every session. Keep the note under 10 lines: what works, what is left, any decision made.
 

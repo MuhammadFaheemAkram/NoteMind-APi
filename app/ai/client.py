@@ -61,7 +61,8 @@ class AiCall:
     purpose: str
     model: str
     end: CallEnd
-    output_chars: int  # all we know about the size of a stopped answer
+    input_chars: int  # with output_chars, all we know about the size of a stopped call
+    output_chars: int
     input_tokens: int | None  # Gemini counts at the very end, so None when we didn't get there
     output_tokens: int | None
     cost_usd: Decimal | None  # None without tokens, or for a model that is not in PRICES
@@ -95,6 +96,8 @@ class GeminiClient:
     def __init__(
         self, gemini: genai.Client, *, model: str, record: Callable[[AiCall], None]
     ) -> None:
+        if model not in PRICES:  # without a price, the daily limit would not work
+            raise ValueError(f"Add the price of {model} to PRICES first")
         self._gemini = gemini
         self._model = model
         self._record = record
@@ -102,6 +105,7 @@ class GeminiClient:
     async def stream(self, *, purpose: str, instructions: str, content: str) -> AsyncGenerator[str]:
         started = time.perf_counter()
         first_piece_ms: int | None = None
+        input_chars = len(instructions) + len(content)
         output_chars = 0
         usage: interactions.Usage | None = None
         end = CallEnd.FAILED
@@ -130,7 +134,15 @@ class GeminiClient:
                 end = CallEnd.STOPPED
             raise
         finally:  # runs in every case, so every call is logged
-            self._log(purpose, end, output_chars, usage, first_piece_ms, _ms_since(started))
+            self._log(
+                purpose=purpose,
+                end=end,
+                input_chars=input_chars,
+                output_chars=output_chars,
+                usage=usage,
+                first_piece_ms=first_piece_ms,
+                duration_ms=_ms_since(started),
+            )
 
     async def _start(
         self, instructions: str, content: str
@@ -149,8 +161,10 @@ class GeminiClient:
 
     def _log(
         self,
+        *,
         purpose: str,
         end: CallEnd,
+        input_chars: int,
         output_chars: int,
         usage: interactions.Usage | None,
         first_piece_ms: int | None,
@@ -165,6 +179,7 @@ class GeminiClient:
             purpose=purpose,
             model=self._model,
             end=end,
+            input_chars=input_chars,
             output_chars=output_chars,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
