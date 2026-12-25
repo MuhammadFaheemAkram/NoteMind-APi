@@ -46,6 +46,10 @@ def test_a_number_as_a_word_is_the_same_number() -> None:
     assert flags("en-3", "The hotel is booked for 5 nights, and 2 are paid.") == []
 
 
+def test_one_and_many_are_the_same_name() -> None:
+    assert flags("en-3", "The museum is closed every Monday.") == []
+
+
 @pytest.mark.parametrize(
     ("note_id", "answer", "flag"),
     [

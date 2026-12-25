@@ -73,7 +73,8 @@ def show_totals(run: Run) -> None:
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--note", required=True, help="what you changed since the last run")
-    parser.add_argument("--pause", type=float, default=4, help="seconds between two calls")
+    # The free tier refused the 16th call within a minute, so stay a little slower than that.
+    parser.add_argument("--pause", type=float, default=4.5, help="seconds between two calls")
     parser.add_argument("--replace", action="store_true", help="drop marks that aren't finished")
     options = parser.parse_args()
     if not settings.gemini_api_key or not settings.gemini_api_key.get_secret_value():
