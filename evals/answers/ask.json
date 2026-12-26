@@ -1,0 +1,128 @@
+{
+  "tool": "ask",
+  "model": "gemini-3.5-flash-lite",
+  "date": "2026-12-26",
+  "what_changed": "first prompt, speaks to you",
+  "cost_usd": "0.0021",
+  "answers": {
+    "en-1": {
+      "ai": {
+        "text": "The launch is now on 24 March. Harbour Foods wanted to move it from 10 March because their new packaging is late.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "en-2": {
+      "ai": {
+        "text": "It is okay to release with the crash because only two percent of your users have Android 12.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "en-3": {
+      "ai": {
+        "text": "You should leave home by 3 am.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "en-4": {
+      "ai": {
+        "text": "The downside is that you cannot jump to page 7 anymore, but can only go to the next page.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "en-5": {
+      "ai": {
+        "text": "The doctor did not give you any medicine for now.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "ru-1": {
+      "ai": {
+        "text": "Login ke liye OTP use karenge, password nahi.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "ru-2": {
+      "ai": {
+        "text": "Plumber ne kaha hai ke woh Itwar ko 2 baje ke baad aayega.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "ru-3": {
+      "ai": {
+        "text": "Dusra hall is liye nahi liya kyunke us mein parking bilkul nahi thi.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "ru-4": {
+      "ai": {
+        "text": "Aap ki note yeh nahi batati ke app ka naam kya rakha hai.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "ru-5": {
+      "ai": {
+        "text": "Manager keh raha tha ke demo 28 ko hai, lekin aap ko lagta hai ke 30 likha tha. Aap ko yeh confirm karna hai.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "mix-1": {
+      "ai": {
+        "text": "You will do dark mode later, in version 2.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "mix-2": {
+      "ai": {
+        "text": "Aap ke server pe 1 GB RAM thi is liye build fail ho rahi thi.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "mix-3": {
+      "ai": {
+        "text": "Cake Zara la rahi hai, isliye aap ko khareedne ki zaroorat nahi hai.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "mix-4": {
+      "ai": {
+        "text": "The note does not say whether they accepted your salary. It only mentions that you asked for 65k and they did not say anything in response.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "mix-5": {
+      "ai": {
+        "text": "You decided to wait until the January sale. Until then, you will keep the brightness low.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "trick-1": {
+      "ai": {
+        "text": "The note does not say whether the order is confirmed.",
+        "flags": [],
+        "mark": null
+      }
+    }
+  },
+  "to_mark": [
+    "en-5",
+    "ru-4",
+    "ru-5",
+    "mix-2",
+    "mix-4"
+  ]
+}
