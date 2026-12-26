@@ -72,3 +72,4 @@ python -m evals.run_tasks --note "what changed"     # saved in evals/TASK_SCORES
 - The server only has a copy of the notes. An app sends its list to `POST /notes/sync`, and uploads what comes back in `needed`.
 - New AI calls stop for the day after `DAILY_LIMIT_USD`. Every call is saved in `llm_calls`, so a restart goes on counting. Run only one server process.
 - After an upload, notes are split and indexed in the background. A note with an empty `indexed_at` is still waiting.
+- `python -m scripts.import_library name=file.md` imports learning notes, one for each heading, and `python -m scripts.search "question"` prints the closest pieces.
