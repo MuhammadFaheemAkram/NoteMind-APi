@@ -9,7 +9,10 @@
       "ai": {
         "text": "Harbour Foods call on Tuesday to discuss moving the launch from 10 March to 24 March and dropping dark mode.\nNadia will check if the new stock report can reuse the old export.\nSend a new estimate by Thursday at the 4,200 dollar price.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "en-2": {
@@ -18,35 +21,50 @@
         "flags": [
           "name"
         ],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "en-3": {
       "ai": {
         "text": "Flight is on 14 April at 06:40 and leave home by 3 am.\nHotel is booked for five nights and two are paid.\nCheck the six month rule for Mum's passport that runs out in June.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 1,
+          "invented": false
+        }
       }
     },
     "en-4": {
       "ai": {
         "text": "Offset pages caused duplicate items when new items arrived, which cursor pages fix by starting after the last id instead of a number of rows.\nPagination uses 20 items per page and loses the ability to jump directly to page 7, allowing only the next page.\nOpen question: what happens when the last item is deleted?",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "en-5": {
       "ai": {
         "text": "Doctor visit noted blood pressure at 138 over 88 and prescribed writing it down every morning for two weeks, less salt, and a 30 minute walk most days with no medicine for now.\nFollow-up appointment is on 9 May to bring the blood pressure list and ask about the knee.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "ru-1": {
       "ai": {
         "text": "Client ki call me login ke liye password ki jagah OTP use karne ka decide hua hai.\nFriday tak API ready karni hai aur Bilal ko design bhejna hai.\nBudget ka abhi final nahi hua aur agle hafte dobara call hogi.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "ru-2": {
@@ -55,70 +73,100 @@
         "flags": [
           "format"
         ],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "ru-3": {
       "ai": {
         "text": "Bhai ki shaadi ke liye hall dekha hai jo 350 logon ka hai aur is ka kiraya 2 lakh 80 hazaar hai.\nAbbu ko pehla hall pasand aaya hai aur is ka 50 hazaar advance Jummay tak dena hai warna date kisi aur ko de denge.\nKhana khud karwayenge kyunke hall wala bohat mehnga de raha hai aur cards abhi final nahi huay hain.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "ru-4": {
       "ai": {
         "text": "Dukaan walon ke liye udhaar likhne ki choti si app ka idea hai jo sirf phone number se chalay aur login na ho.\nPehle apne mohallay ki 3 dukanon se poochna hai aur phir banana shuru karna hai.\nPaise abhi nahi lene hain aur pehle yeh dekhna hai ke log use karte hain ya nahi.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "ru-5": {
       "ai": {
         "text": "Aaj sprint planning mein 2 ghante lage aur faida khaas nahi hua, payment wala kaam is hafte nahi hoga kyunke bank se jawab nahi aaya.\nPehle notifications khatam karni hain, Saad backend dekhega aur main app dekhunga, chutti ki darkhwast deni hai 2 se 5 tak.\nManager keh raha hai demo 28 ko hai lekin mujhe lagta hai 30 likha tha, isko confirm karna hai.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "mix-1": {
       "ai": {
         "text": "Design team meeting mein naya home screen sab ko pasand aaya aur colours final hain jo ab change nahi karne.\nSmall phones par search bar chhota hai jo Ayesha Monday tak fix karegi aur dark mode version 2 mein dekha jayega.\nMujhe icons aaj hi export kar ke dene hain.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "mix-2": {
       "ai": {
         "text": "Pehli baar bina madad ke backend deploy kiya, jisme 1 GB RAM ki wajah se build fail hone par 2 GB swap add karne se chal gaya aur Nginx config mein trailing slash ki galti thi.\nNext time direct production ki jagah pehle staging pe test karna hai.\nSSL certificate 90 days ka hai aur automatic renew hai lekin ek baar check karna hai.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "mix-3": {
       "ai": {
         "text": "Saturday dinner ke liye 12 log aa rahe hain aur budget 15,000 se upar nahi jana.\nBiryani bahar se mangwani hai aur Friday evening tak order karna hai.\nHamza nuts se allergic hai is liye kheer without badaam banegi, 4 chairs padosi se leni hain, cold drinks le li hain, Zara cake layegi is liye cake nahi khareedna.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "mix-4": {
       "ai": {
         "text": "Berlin company ka interview theek gaya jisme offline sync par baat hui aur conflicts mention nahi kiye aur salary 65k boli jiss par unhon ne kuch nahi kaha.\nNext round take-home task hoga jiske liye 4 din milenge aur yeh shayad agle hafte aayega jabke relocation ke baray mein poochta hai.\nAaj raat thank you email bhejna hai.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "mix-5": {
       "ai": {
         "text": "Laptop ki battery 3 ghante bhi nahi chalti aur service centre walon ne bataya ke 32,000 mein 6 months warranty wali non-original battery milti hai jabke online wahi cheez 24,000 ki hai bina warranty ke.\nFaisla yeh hai ke January sale tak wait karna hai aur tab tak brightness kam rakhni hai.\nBackup is weekend lena hai aur receipt gaari mein hai.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "trick-1": {
       "ai": {
         "text": "The supplier can deliver 40 chairs on 6 June at 90 dollars each with free delivery above 3,000 dollars.\nThe colour still has to be chosen between grey or black.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     }
   },
