@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from app.ai.client import AiError, AiProblem
-from app.ai.tasks import FoundTasks, Task, find_tasks, find_words
+from app.ai.tasks import FoundTasks, Task, find_tasks, find_words, make_calendar
 
 NOTE = "Friday tak API ready karni hai.\nBilal ko  design bhejna hai, {password}."
 WRITTEN_ON = date(2027, 3, 3)
@@ -99,6 +99,7 @@ async def test_sends_the_day_and_the_shape_and_keeps_the_note_out_of_the_instruc
     assert ai.sent["purpose"] == "tasks"
     assert ai.sent["content"] == f"<note>\n{NOTE}\n</note>"
     assert "written on Wednesday 2027-03-03" in ai.sent["instructions"]
+    assert "\n2027-03-05: Friday, Jumma or Jummay\n" in ai.sent["instructions"]
     assert "Write in Roman Urdu" in ai.sent["instructions"]
     assert "password" not in ai.sent["instructions"]
     assert "tasks" in ai.sent["json_schema"]["properties"]
@@ -125,3 +126,12 @@ def test_a_straight_apostrophe_finds_a_curly_one() -> None:
     assert find_words('Don\'t call the "boss" yet', "Don’t call the “boss” yet!") == (
         "Don’t call the “boss” yet"
     )
+
+
+def test_the_calendar_goes_over_the_end_of_a_year() -> None:
+    lines = make_calendar(date(2026, 12, 27)).split("\n")
+
+    assert len(lines) == 14
+    assert lines[0] == "2026-12-27: Sunday, Itwar, today, aaj"
+    assert lines[1] == "2026-12-28: Monday, Peer, tomorrow, kal"
+    assert lines[5] == "2027-01-01: Friday, Jumma or Jummay"

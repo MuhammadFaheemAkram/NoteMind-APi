@@ -3,7 +3,7 @@
 import re
 from contextlib import aclosing
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from pydantic import BaseModel, ValidationError
@@ -12,6 +12,9 @@ from app.ai.client import AiClient, AiError, AiProblem
 from app.ai.language import find_language
 
 PROMPT = (Path(__file__).parent / "prompts" / "tasks.md").read_text(encoding="utf-8")
+CALENDAR_DAYS = 14
+# As people write them in Roman Urdu. Not "hafta" for Saturday, because it also means week.
+URDU_DAYS = ["Peer", "Mangal", "Budh", "Jumerat", "Jumma or Jummay", "Sanichar", "Itwar"]
 MAX_OUTPUT_TOKENS = 4000  # a quote for each task makes this longer than the other tools
 
 
@@ -46,7 +49,9 @@ async def find_tasks(ai: AiClient, note: str, *, written_on: date) -> FoundTasks
     answer = ai.stream(
         purpose="tasks",
         instructions=PROMPT.format(
-            language=find_language(note), written_on=f"{written_on:%A %Y-%m-%d}"
+            language=find_language(note),
+            written_on=f"{written_on:%A %Y-%m-%d}",
+            calendar=make_calendar(written_on),
         ),
         content=f"<note>\n{note}\n</note>",
         max_output_tokens=MAX_OUTPUT_TOKENS,
@@ -60,6 +65,16 @@ async def find_tasks(ai: AiClient, note: str, *, written_on: date) -> FoundTasks
         raise AiError(AiProblem.BAD_ANSWER, "The tasks did not have the right shape") from None
     tasks = [task for suggestion in suggestions if (task := prove(suggestion, note))]
     return FoundTasks(tasks, dropped=len(suggestions) - len(tasks))
+
+
+def make_calendar(written_on: date) -> str:
+    """The model is bad at counting days and good at looking them up."""
+    names = {0: ", today, aaj", 1: ", tomorrow, kal"}
+    days = [written_on + timedelta(days=count) for count in range(CALENDAR_DAYS)]
+    return "\n".join(
+        f"{day.isoformat()}: {day:%A}, {URDU_DAYS[day.weekday()]}{names.get(count, '')}"
+        for count, day in enumerate(days)
+    )
 
 
 def prove(suggestion: SuggestedTask, note: str) -> Task | None:
