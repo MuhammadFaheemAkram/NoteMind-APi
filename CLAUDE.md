@@ -3,13 +3,13 @@
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
 **Next phase:** 2
-**Handoff note:** phase 1 is finished. Phase 2 has started, with the summary only.
-- **Works:** 15 made-up notes and a trick note (`evals/notes.md`), the old engine's summaries, code checks, `python -m evals.run`, and blind marking with `python -m evals.mark`.
-- **Now:** second marks for the summary: AI 28 of 30, engine 17 (first round 27 and 13). The prompt keeps every "no", and code finds the language (`app/ai/language.py`): 0 of 30 Roman Urdu and mixed answers in the wrong language. A mixed note gets Roman Urdu with its English words. I chose to move on with these marks.
+**Handoff note:** phase 1 is finished. In phase 2, the summary is done and action items wait for my marks.
+- **Works:** 15 made-up notes and a trick note (`evals/notes.md`), the old engine's answers, code checks, `python -m evals.run <tool>`, and blind marking with `python -m evals.mark <tool>`, one answer at a time.
+- **Summary:** AI 28 of 30, engine 17 (first round 27 and 13). The prompt keeps every "no", and code finds the language (`app/ai/language.py`): 0 of 30 Roman Urdu and mixed answers in the wrong language. A mixed note gets Roman Urdu with its English words.
 - **Open:** the AI sometimes joins two facts with a "because" that the note doesn't have (`ru-3` now). Check this before finishing the phase.
-- **Left:** prompts and evals for the other four tools, action items first. For those, mark 5 notes each.
+- **Left:** my marks for action items (5 notes), then ask, improve writing and key points. For those, mark 5 notes each.
 - **Free tier:** 500 calls a day for this model, probably shared with OrderDesk.
-- **Decisions:** a flag from code means "look at this", not "wrong". The run shows totals only, so I can mark blind.
+- **Decisions:** action items are only my own tasks, and a stream with only `done` means there are none. a flag from code means "look at this", not "wrong". The run shows totals only, so I can mark blind.
 - **Old engine:** `/Users/chai/BitFuse/Flutter/Open Source/NoteMind`. Its answers are saved, and are only exported again when `notes.md` changes.
 - **OrderDesk:** its scoring script was checked and is ready.
 - **To learn:** streaming and blind marking are in "Come back to this" (`docs/LEARNING_NOTES.md`).

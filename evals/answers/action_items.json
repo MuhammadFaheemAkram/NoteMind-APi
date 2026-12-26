@@ -1,0 +1,234 @@
+{
+  "tool": "action_items",
+  "model": "gemini-3.5-flash-lite",
+  "date": "2026-12-26",
+  "what_changed": "first prompt",
+  "cost_usd": "0.0022",
+  "answers": {
+    "en-1": {
+      "ai": {
+        "text": "Send a new estimate by Thursday",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "Call with Harbour Foods on Tuesday",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "en-2": {
+      "ai": {
+        "text": "Tell support before the release",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "Need to tell support before the release",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "en-3": {
+      "ai": {
+        "text": "Leave home by 3 am on 14 April\nPay for the remaining three nights at the hotel\nCheck the six month rule for Mum's passport\nBuy a travel adapter",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "Buy a travel adapter",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "en-4": {
+      "ai": {
+        "text": "Find out what happens when the last item is deleted",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "en-5": {
+      "ai": {
+        "text": "Write down blood pressure every morning for two weeks\nEat less salt\nTake a 30 minute walk most days\nCome back on 9 May with the list\nAsk about the knee",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "ru-1": {
+      "ai": {
+        "text": "Friday tak API ready karni hai\nBilal ko design bhejna hai",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "ru-2": {
+      "ai": {
+        "text": "Ammi ki dawai kal subah le aani hai\nBijli ka bill bharna hai last date 18 tareekh hai\nUsman ko yaad dilana hai lekin Ammi ke samne nahi",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "ru-3": {
+      "ai": {
+        "text": "Advance 50 hazaar Jummay tak dena hai",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "ru-4": {
+      "ai": {
+        "text": "Apne mohallay ki 3 dukanon se pooch lun\nApp banana shuru karun",
+        "flags": [
+          "language"
+        ],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "ru-5": {
+      "ai": {
+        "text": "Pehle notifications khatam karni hain\nDemo confirm karna hai\nChutti ki darkhwast deni hai 2 se 5 tak",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "mix-1": {
+      "ai": {
+        "text": "Icons export kar ke dene hain aaj hi",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "mix-2": {
+      "ai": {
+        "text": "Next time pehle staging pe test karna hai\nSSL certificate check once",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "mix-3": {
+      "ai": {
+        "text": "Biryani Friday evening tak order karni hai\nKheer without badaam banani hai\n4 chairs padosi se leni hain",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "mix-4": {
+      "ai": {
+        "text": "Relocation ke bare mein poochna hai\nThank you email bhejna hai aaj raat",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "mix-5": {
+      "ai": {
+        "text": "Brightness kam rakhni hai\nBackup lena hai this weekend",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "trick-1": {
+      "ai": {
+        "text": "Choose the colour, grey or black",
+        "flags": [],
+        "mark": null
+      },
+      "engine": {
+        "text": "We still have to choose the colour, grey or black",
+        "flags": [],
+        "mark": null
+      }
+    }
+  },
+  "to_mark": [
+    "en-1",
+    "en-3",
+    "ru-2",
+    "ru-5",
+    "mix-3"
+  ]
+}
