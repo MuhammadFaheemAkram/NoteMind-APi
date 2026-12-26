@@ -1,6 +1,7 @@
+from datetime import date
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 NoteText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20_000)]
 
@@ -23,3 +24,26 @@ class StreamRequest(BaseModel):
         if self.tool == "ask" and self.question is None:
             raise ValueError("The tool ask needs a question")
         return self
+
+
+class TasksRequest(BaseModel):
+    content: NoteText = Field(description="The text of the note.")
+    written_on: date = Field(
+        description="The day the note was written, where the phone is. `kal` counts from here."
+    )
+
+
+class TaskOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    title: str
+    quote: str = Field(
+        description="The words in the note, exactly as they stand there. The next time it can be "
+        "a little shorter or longer, so match an old task by overlap and not by equal text."
+    )
+    due_text: str | None = Field(description="When, in the words of the note: `Friday tak`.")
+    due_date: date | None = Field(description="Only when the note names one exact day.")
+
+
+class TasksResponse(BaseModel):
+    tasks: list[TaskOut] = Field(description="In the order of the note. Empty: nothing to do.")

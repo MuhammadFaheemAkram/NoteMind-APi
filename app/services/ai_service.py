@@ -10,8 +10,10 @@ from app.ai.client import AiClient, AiError, AiProblem
 from app.ai.improve_writing import stream_improved
 from app.ai.key_points import stream_key_points
 from app.ai.summary import stream_summary
+from app.ai.tasks import Task, find_tasks
+from app.core.exceptions import AiFailedError
 from app.core.sse import Event
-from app.schemas.ai import StreamRequest
+from app.schemas.ai import StreamRequest, TasksRequest
 
 logger = logging.getLogger(__name__)
 
@@ -57,3 +59,15 @@ async def stream_tool(ai: AiClient, request: StreamRequest) -> AsyncGenerator[Ev
         yield {"error": "INTERNAL_ERROR"}
     else:
         yield {"done": True}
+
+
+async def suggest_tasks(ai: AiClient, request: TasksRequest) -> list[Task]:
+    """Not streamed: a task can only be shown after its quote is checked."""
+    try:
+        found = await find_tasks(ai, request.content, written_on=request.written_on)
+    except AiError as error:
+        logger.warning("The tasks failed: %s. %s", error.problem, error)
+        raise AiFailedError(ERROR_CODES[error.problem]) from error
+    if found.dropped:
+        logger.warning("Dropped %d of the suggested tasks: no real quote", found.dropped)
+    return found.tasks

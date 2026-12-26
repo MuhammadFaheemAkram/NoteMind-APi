@@ -44,6 +44,16 @@ class AiUnavailableError(AppError):
     code = "AI_UNAVAILABLE"
 
 
+class AiFailedError(AppError):
+    """The model didn't give a usable answer. The code is the same as in a stream."""
+
+    status_code = status.HTTP_502_BAD_GATEWAY
+
+    def __init__(self, code: str) -> None:
+        super().__init__("The AI could not answer. Please try again.")
+        self.code = code
+
+
 class DailyLimitError(AppError):
     """Retry-After says in how many seconds the next day starts."""
 

@@ -2,13 +2,19 @@ from fastapi import APIRouter
 
 from app.api.deps import Ai
 from app.core.sse import EventStreamResponse
-from app.schemas.ai import StreamRequest
+from app.schemas.ai import StreamRequest, TasksRequest, TasksResponse
 from app.schemas.errors import ErrorResponse
-from app.services.ai_service import stream_tool
+from app.services.ai_service import stream_tool, suggest_tasks
 
 router = APIRouter(prefix="/ai", tags=["AI"])
 
 EXAMPLE = 'data: {"delta": "Use "}\n\ndata: {"delta": "OTP."}\n\ndata: {"done": true}\n\n'
+
+
+NO_AI = {
+    429: {"model": ErrorResponse, "description": "Nothing left today (`DAILY_LIMIT_REACHED`)."},
+    503: {"model": ErrorResponse, "description": "No AI on this server (`AI_UNAVAILABLE`)."},
+}
 
 
 @router.post(
@@ -23,8 +29,7 @@ EXAMPLE = 'data: {"delta": "Use "}\n\ndata: {"delta": "OTP."}\n\ndata: {"done": 
             "`INTERNAL_ERROR`.",
             "content": {"text/event-stream": {"example": EXAMPLE}},
         },
-        429: {"model": ErrorResponse, "description": "Nothing left today (`DAILY_LIMIT_REACHED`)."},
-        503: {"model": ErrorResponse, "description": "No AI on this server (`AI_UNAVAILABLE`)."},
+        **NO_AI,
     },
 )
 async def stream(request: StreamRequest, ai: Ai) -> EventStreamResponse:
@@ -33,3 +38,21 @@ async def stream(request: StreamRequest, ai: Ai) -> EventStreamResponse:
     inside the stream, so leaving stops the model from the first moment.
     """
     return EventStreamResponse(stream_tool(ai, request))
+
+
+@router.post(
+    "/tasks",
+    responses={
+        502: {
+            "model": ErrorResponse,
+            "description": "The AI failed: `AI_BUSY`, `AI_UNAVAILABLE` or `AI_BAD_ANSWER`.",
+        },
+        **NO_AI,
+    },
+)
+async def tasks(request: TasksRequest, ai: Ai) -> TasksResponse:
+    """
+    Suggest the tasks in one note. Each has a quote that is really in the note, and nothing is
+    saved.
+    """
+    return TasksResponse(tasks=await suggest_tasks(ai, request))
