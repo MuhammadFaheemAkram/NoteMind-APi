@@ -40,7 +40,7 @@ The words are copied from the note. The date is only there when the note gives a
 
 - yes: Friday tak API ready karni hai | 2027-03-05
 - yes: Bilal ko design bhejna hai
-- yes: agle hafte dobara call hogi | 2027-03-09
+- yes: agle hafte dobara call hogi
 
 ## ru-2
 
@@ -71,7 +71,7 @@ The words are copied from the note. The date is only there when the note gives a
 
 ## mix-2
 
-- yes: SSL certificate 90 days ka hai, renew automatic hai but check once | 2027-06-03
+- yes: SSL certificate 90 days ka hai, renew automatic hai but check once
 - maybe: Next time pehle staging pe test karna hai
 
 ## mix-3

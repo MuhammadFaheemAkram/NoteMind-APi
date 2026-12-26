@@ -2,6 +2,7 @@
 Find the tasks in every test note with the real AI, and score them against my list.
 
     python -m evals.run_tasks --note "first prompt"
+    python -m evals.run_tasks --note "first prompt" --new    # the new notes, only to check
 
 Code does the scoring, so there is nothing to mark. Each note runs three times, because one
 good answer can be luck.
@@ -18,8 +19,8 @@ from app.ai.client import AiCall, AiClient, AiError, GeminiClient, connect_to_ge
 from app.ai.tasks import FoundTasks, Task, find_tasks
 from app.core.config import settings
 from evals.answers import FOLDER
-from evals.notes import EvalNote, load_notes
-from evals.real_tasks import WRITTEN_ON, Result, compare, load_real_tasks
+from evals.notes import NEW_NOTES, NOTES, EvalNote, load_notes
+from evals.real_tasks import FILE, NEW_FILE, WRITTEN_ON, Result, compare, load_real_tasks
 from evals.run import NothingLeftToday, keep_trying, one_by_one
 
 SCORES = Path(__file__).parent / "TASK_SCORES.md"
@@ -27,7 +28,8 @@ HEADER = """# Scores for tasks with dates
 
 Compared by code with my list in `tasks.md`. The goal: at least 90% of the real tasks found, and
 at least 90% of the suggestions right. A "maybe" never counts, and the trick note is not in
-here. "Dropped" had no real quote.
+here. "Dropped" had no real quote. The "new notes" were written after the first score, and are only
+used to check a prompt.
 
 | Date | Model | What changed | Runs | Found | Suggestions right | Dates right | Dropped | Cost |
 |---|---|---|---|---|---|---|---|---|
@@ -85,12 +87,13 @@ async def main() -> None:
     parser.add_argument("--note", required=True, help="what you changed since the last run")
     parser.add_argument("--times", type=int, default=3, help="runs for each note")
     parser.add_argument("--pause", type=float, default=4.2, help="seconds between two calls")
+    parser.add_argument("--new", action="store_true", help="use new_notes.md")
     options = parser.parse_args()
     if not settings.gemini_api_key or not settings.gemini_api_key.get_secret_value():
         parser.exit(1, "Add GEMINI_API_KEY to .env first.\n")
 
-    real = load_real_tasks()
-    notes = load_notes()
+    real = load_real_tasks(NEW_FILE if options.new else FILE)
+    notes = load_notes(NEW_NOTES if options.new else NOTES)
     todo = [note for _ in range(options.times) for note in notes]
     calls: list[AiCall] = []
     gemini = connect_to_gemini(settings.gemini_api_key.get_secret_value())
@@ -114,7 +117,8 @@ async def main() -> None:
         id: [[as_json(task) for task in run.tasks] for run in runs] for id, runs in by_note.items()
     }
     text = json.dumps(saved, ensure_ascii=False, indent=2)
-    (FOLDER / "tasks.json").write_text(text + "\n", encoding="utf-8")
+    name = "new_tasks.json" if options.new else "tasks.json"
+    (FOLDER / name).write_text(text + "\n", encoding="utf-8")
 
     all_results: list[Result] = []
     for note in notes:
@@ -129,10 +133,15 @@ async def main() -> None:
         all_results += results
     dropped = sum(run.dropped for run in answers)
     cost = f"{sum(call.cost_usd or 0 for call in calls):.4f}"
-    line = score_line(options.note, options.times, all_results, dropped, cost)
+    changed = f"{options.note} (new notes)" if options.new else options.note
+    line = score_line(changed, options.times, all_results, dropped, cost)
     before = SCORES.read_text(encoding="utf-8") if SCORES.exists() else HEADER
     SCORES.write_text(before + line + "\n", encoding="utf-8")
     print(f"\n{line}")
+    seconds = sorted(call.duration_ms / 1000 for call in calls)
+    print(
+        f"Seconds for one call: usually {seconds[len(seconds) // 2]:.1f}, at most {seconds[-1]:.1f}"
+    )
 
 
 if __name__ == "__main__":

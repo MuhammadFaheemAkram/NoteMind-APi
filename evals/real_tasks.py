@@ -12,6 +12,7 @@ from pathlib import Path
 from app.ai.tasks import Task
 
 FILE = Path(__file__).parent / "tasks.md"
+NEW_FILE = Path(__file__).parent / "new_tasks.md"  # for new_notes.md
 WRITTEN_ON = date(2027, 3, 3)  # a Wednesday. The dates in tasks.md count from this day
 SAME_PLACE = 0.33  # two quotes of one task can start and end at different places
 LINE = re.compile(r"- (?P<kind>yes|maybe): (?P<quote>.+?)(?: \| (?P<due>\d{4}-\d\d-\d\d))?")

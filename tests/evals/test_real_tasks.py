@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 
 from app.ai.tasks import Task
-from evals.notes import load_notes
-from evals.real_tasks import RealTask, compare, load_real_tasks
+from evals.notes import NEW_NOTES, NOTES, load_notes
+from evals.real_tasks import FILE, NEW_FILE, RealTask, compare, load_real_tasks
 from evals.run_tasks import score_line
 
 NOTE = (
@@ -21,9 +21,10 @@ def task(quote: str, due_date: date | None = None) -> Task:
     return Task(title="Any title", quote=quote, due_text=None, due_date=due_date)
 
 
-def test_my_list_fits_the_notes() -> None:
-    notes = {note.id: note.text for note in load_notes()}
-    real = load_real_tasks()
+@pytest.mark.parametrize(("notes_file", "tasks_file"), [(NOTES, FILE), (NEW_NOTES, NEW_FILE)])
+def test_my_list_fits_the_notes(notes_file: Path, tasks_file: Path) -> None:
+    notes = {note.id: note.text for note in load_notes(notes_file)}
+    real = load_real_tasks(tasks_file)
 
     assert set(real) == {id for id in notes if not id.startswith("trick")}
     assert [t.quote for id, tasks in real.items() for t in tasks if t.quote not in notes[id]] == []
