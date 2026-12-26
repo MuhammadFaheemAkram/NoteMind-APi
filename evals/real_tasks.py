@@ -13,6 +13,7 @@ from app.ai.tasks import Task
 
 FILE = Path(__file__).parent / "tasks.md"
 WRITTEN_ON = date(2027, 3, 3)  # a Wednesday. The dates in tasks.md count from this day
+SAME_PLACE = 0.33  # two quotes of one task can start and end at different places
 LINE = re.compile(r"- (?P<kind>yes|maybe): (?P<quote>.+?)(?: \| (?P<due>\d{4}-\d\d-\d\d))?")
 
 
@@ -61,7 +62,7 @@ def compare(note: str, real: list[RealTask], tasks: list[Task]) -> Result:
         (shared, r, t)
         for r, one in enumerate(real)
         for t, task in enumerate(tasks)
-        if (shared := _shared(note, one.quote, task.quote)) >= 0.5
+        if (shared := _shared(note, one.quote, task.quote)) >= SAME_PLACE
     ]
     result = Result()
     used_real: set[int] = set()

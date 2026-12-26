@@ -1,0 +1,652 @@
+{
+  "en-1": [
+    [
+      {
+        "title": "Send a new estimate",
+        "quote": "send a new estimate by Thursday",
+        "due_text": "Thursday",
+        "due_date": "2027-03-04"
+      }
+    ],
+    [
+      {
+        "title": "Send a new estimate",
+        "quote": "send a new estimate by Thursday",
+        "due_text": "Thursday",
+        "due_date": "2027-03-04"
+      }
+    ],
+    [
+      {
+        "title": "Send a new estimate",
+        "quote": "send a new estimate by Thursday",
+        "due_text": "Thursday",
+        "due_date": "2027-03-04"
+      }
+    ]
+  ],
+  "en-2": [
+    [
+      {
+        "title": "Tell support",
+        "quote": "need to tell support before the release",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Tell support before the release",
+        "quote": "need to tell support before the release",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Tell support before the release",
+        "quote": "need to tell support before the release",
+        "due_text": null,
+        "due_date": null
+      }
+    ]
+  ],
+  "en-3": [
+    [
+      {
+        "title": "Check the six month rule",
+        "quote": "check the six month rule",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Buy a travel adapter",
+        "quote": "Buy a travel adapter",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Check the six month rule",
+        "quote": "check the six month rule",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Buy a travel adapter",
+        "quote": "Buy a travel adapter",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Check the six month rule",
+        "quote": "check the six month rule",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Buy a travel adapter",
+        "quote": "Buy a travel adapter",
+        "due_text": null,
+        "due_date": null
+      }
+    ]
+  ],
+  "en-4": [
+    [
+      {
+        "title": "Find out what happens when the last item is deleted",
+        "quote": "what happens when the last item is deleted",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Find out what happens when the last item is deleted",
+        "quote": "what happens when the last item is deleted",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Find out what happens when the last item is deleted",
+        "quote": "what happens when the last item is deleted",
+        "due_text": null,
+        "due_date": null
+      }
+    ]
+  ],
+  "en-5": [
+    [
+      {
+        "title": "Write down blood pressure",
+        "quote": "write it down every morning for two weeks",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Come back with the list",
+        "quote": "come back on 9 May with the list",
+        "due_text": "9 May",
+        "due_date": "2027-05-09"
+      },
+      {
+        "title": "Ask about the knee",
+        "quote": "ask about the knee",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Write down blood pressure",
+        "quote": "write it down every morning for two weeks",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Come back with the list",
+        "quote": "come back on 9 May with the list",
+        "due_text": "9 May",
+        "due_date": "2027-05-09"
+      },
+      {
+        "title": "Ask about the knee",
+        "quote": "ask about the knee",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Write down blood pressure",
+        "quote": "write it down every morning for two weeks",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Come back with the list",
+        "quote": "come back on 9 May with the list",
+        "due_text": "9 May",
+        "due_date": "2027-05-09"
+      },
+      {
+        "title": "Ask about the knee",
+        "quote": "ask about the knee",
+        "due_text": null,
+        "due_date": null
+      }
+    ]
+  ],
+  "ru-1": [
+    [
+      {
+        "title": "API ready karni hai",
+        "quote": "Friday tak API ready karni hai",
+        "due_text": "Friday tak",
+        "due_date": "2027-03-05"
+      },
+      {
+        "title": "Bilal ko design bhejna hai",
+        "quote": "Bilal ko design bhejna hai",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "API ready karna",
+        "quote": "Friday tak API ready karni hai",
+        "due_text": "Friday",
+        "due_date": "2027-03-05"
+      },
+      {
+        "title": "Bilal ko design bhejna",
+        "quote": "Bilal ko design bhejna hai",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "API ready karni hai",
+        "quote": "Friday tak API ready karni hai",
+        "due_text": "Friday tak",
+        "due_date": "2027-03-05"
+      },
+      {
+        "title": "Bilal ko design bhejna hai",
+        "quote": "Bilal ko design bhejna hai",
+        "due_text": null,
+        "due_date": null
+      }
+    ]
+  ],
+  "ru-2": [
+    [
+      {
+        "title": "Ammi ki dawai le aani hai",
+        "quote": "kal subah le aani hai",
+        "due_text": "kal subah",
+        "due_date": "2027-03-04"
+      },
+      {
+        "title": "Bijli ka bill bharna hai",
+        "quote": "Bijli ka bill 8,450 aaya hai, last date 18 tareekh hai",
+        "due_text": "18 tareekh",
+        "due_date": "2027-03-18"
+      },
+      {
+        "title": "Usman ko yaad dilana hai",
+        "quote": "Usman ne 5,000 wapis karne thay, usko yaad dilana hai",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Ammi ki dawai le aani hai",
+        "quote": "kal subah le aani hai",
+        "due_text": "kal subah",
+        "due_date": "2027-03-04"
+      },
+      {
+        "title": "Bijli ka bill bharna hai",
+        "quote": "Bijli ka bill 8,450 aaya hai, last date 18 tareekh hai",
+        "due_text": "18 tareekh",
+        "due_date": "2027-03-18"
+      },
+      {
+        "title": "Usman ko yaad dilana hai",
+        "quote": "Usman ne 5,000 wapis karne thay, usko yaad dilana hai",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Dawai le aani hai",
+        "quote": "kal subah le aani hai",
+        "due_text": "kal subah",
+        "due_date": "2027-03-04"
+      },
+      {
+        "title": "Bijli ka bill bharna hai",
+        "quote": "Bijli ka bill 8,450 aaya hai",
+        "due_text": "18 tareekh",
+        "due_date": "2027-03-18"
+      },
+      {
+        "title": "Usman ko yaad dilana hai",
+        "quote": "usko yaad dilana hai",
+        "due_text": null,
+        "due_date": null
+      }
+    ]
+  ],
+  "ru-3": [
+    [
+      {
+        "title": "Advance dena",
+        "quote": "Advance 50 hazaar Jummay tak dena hai",
+        "due_text": "Jummay tak",
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Advance dena",
+        "quote": "Advance 50 hazaar Jummay tak dena hai",
+        "due_text": "Jummay tak",
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Advance dena",
+        "quote": "Advance 50 hazaar Jummay tak dena hai",
+        "due_text": "Jummay tak",
+        "due_date": null
+      }
+    ]
+  ],
+  "ru-4": [
+    [
+      {
+        "title": "apne mohallay ki 3 dukanon se pooch lun",
+        "quote": "Pehle apne mohallay ki 3 dukanon se pooch lun",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "banana shuru karun",
+        "quote": "phir banana shuru karun",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Pehle apne mohallay ki 3 dukanon se pooch lun",
+        "quote": "Pehle apne mohallay ki 3 dukanon se pooch lun",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "phir banana shuru karun",
+        "quote": "phir banana shuru karun",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "mohallay ki 3 dukanon se pooch lun",
+        "quote": "apne mohallay ki 3 dukanon se pooch lun",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "banana shuru karun",
+        "quote": "phir banana shuru karun",
+        "due_text": null,
+        "due_date": null
+      }
+    ]
+  ],
+  "ru-5": [
+    [
+      {
+        "title": "Notifications khatam karna",
+        "quote": "pehle notifications khatam karni hain",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Confirm karna",
+        "quote": "confirm karna hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Chutti ki darkhwast dena",
+        "quote": "Chutti ki darkhwast bhi deni hai",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Notifications khatam karna",
+        "quote": "notifications khatam karni hain",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Confirm karna",
+        "quote": "confirm karna hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Chutti ki darkhwast dena",
+        "quote": "Chutti ki darkhwast bhi deni hai",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Notifications khatam karni hain",
+        "quote": "notifications khatam karni hain",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Confirm karna hai",
+        "quote": "confirm karna hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Chutti ki darkhwast deni hai",
+        "quote": "Chutti ki darkhwast bhi deni hai",
+        "due_text": null,
+        "due_date": null
+      }
+    ]
+  ],
+  "mix-1": [
+    [
+      {
+        "title": "Icons export karna",
+        "quote": "Mujhe icons export kar ke dene hain, aaj hi",
+        "due_text": "aaj hi",
+        "due_date": "2027-03-03"
+      }
+    ],
+    [
+      {
+        "title": "Icons export karne hain",
+        "quote": "Mujhe icons export kar ke dene hain, aaj hi",
+        "due_text": "aaj hi",
+        "due_date": "2027-03-03"
+      }
+    ],
+    [
+      {
+        "title": "Icons export karna",
+        "quote": "Mujhe icons export kar ke dene hain, aaj hi",
+        "due_text": "aaj hi",
+        "due_date": "2027-03-03"
+      }
+    ]
+  ],
+  "mix-2": [
+    [
+      {
+        "title": "Staging pe test karna",
+        "quote": "Next time pehle staging pe test karna hai, direct production nahi",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "SSL certificate check karna",
+        "quote": "SSL certificate 90 days ka hai, renew automatic hai but check once",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Staging pe test karna",
+        "quote": "Next time pehle staging pe test karna hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "SSL certificate check karna",
+        "quote": "SSL certificate 90 days ka hai, renew automatic hai but check once",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Staging pe test karna",
+        "quote": "Next time pehle staging pe test karna hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "SSL certificate check karna",
+        "quote": "SSL certificate 90 days ka hai, renew automatic hai but check once",
+        "due_text": null,
+        "due_date": null
+      }
+    ]
+  ],
+  "mix-3": [
+    [
+      {
+        "title": "Biryani ka order dena",
+        "quote": "order by Friday evening",
+        "due_text": "Friday evening",
+        "due_date": "2027-03-05"
+      },
+      {
+        "title": "4 chairs padosi se lena",
+        "quote": "4 padosi se leni hain",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Biryani order karna",
+        "quote": "order by Friday evening",
+        "due_text": "Friday evening",
+        "due_date": "2027-03-05"
+      },
+      {
+        "title": "Chairs padosi se lena",
+        "quote": "4 padosi se leni hain",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Biryani ka order dena",
+        "quote": "order by Friday evening",
+        "due_text": "Friday evening",
+        "due_date": "2027-03-05"
+      },
+      {
+        "title": "4 chairs padosi se lena",
+        "quote": "4 padosi se leni hain",
+        "due_text": null,
+        "due_date": null
+      }
+    ]
+  ],
+  "mix-4": [
+    [
+      {
+        "title": "Relocation ke baray mein poochna",
+        "quote": "Relocation ka pata nahi, poochna hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Thank you email bhejna",
+        "quote": "Thank you email bhejna hai aaj raat",
+        "due_text": "aaj raat",
+        "due_date": "2027-03-03"
+      }
+    ],
+    [
+      {
+        "title": "Relocation ke baray mein poochna",
+        "quote": "Relocation ka pata nahi, poochna hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Thank you email bhejna",
+        "quote": "Thank you email bhejna hai aaj raat",
+        "due_text": "aaj raat",
+        "due_date": "2027-03-03"
+      }
+    ],
+    [
+      {
+        "title": "Relocation ke baray mein poochna",
+        "quote": "Relocation ka pata nahi, poochna hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Thank you email bhejna",
+        "quote": "Thank you email bhejna hai aaj raat",
+        "due_text": "aaj raat",
+        "due_date": null
+      }
+    ]
+  ],
+  "mix-5": [
+    [
+      {
+        "title": "Brightness kam rakhni hai",
+        "quote": "Tab tak brightness kam rakhni hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Backup lena hai",
+        "quote": "Backup bhi lena hai this weekend",
+        "due_text": "this weekend",
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Brightness kam rakhni",
+        "quote": "brightness kam rakhni hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Backup lena",
+        "quote": "Backup bhi lena hai this weekend",
+        "due_text": "this weekend",
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Brightness kam rakhni",
+        "quote": "brightness kam rakhni hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Backup lena",
+        "quote": "Backup bhi lena hai this weekend",
+        "due_text": "this weekend",
+        "due_date": null
+      }
+    ]
+  ],
+  "trick-1": [
+    [
+      {
+        "title": "Choose the colour",
+        "quote": "choose the colour, grey or black",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Choose the colour",
+        "quote": "choose the colour, grey or black",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Choose the colour",
+        "quote": "choose the colour, grey or black",
+        "due_text": null,
+        "due_date": null
+      }
+    ]
+  ]
+}

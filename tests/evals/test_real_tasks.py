@@ -46,6 +46,14 @@ def test_a_shorter_or_longer_quote_still_finds_the_task() -> None:
     assert (result.missed, result.wrong) == ([], [])
 
 
+def test_quotes_that_start_and_end_at_different_places_are_the_same_task() -> None:
+    note = "Usman ne 5,000 wapis karne thay, usko yaad dilana hai lekin Ammi ke samne nahi."
+    mine = RealTask("usko yaad dilana hai lekin Ammi ke samne nahi", None, maybe=False)
+    found = task("Usman ne 5,000 wapis karne thay, usko yaad dilana hai")
+
+    assert len(compare(note, [mine], [found]).found) == 1
+
+
 def test_one_long_quote_for_two_tasks_finds_both() -> None:
     whole = "Friday tak API ready karni hai aur Bilal ko design bhejna hai"
 
