@@ -109,6 +109,21 @@ def test_only_the_chosen_notes_are_marked(folder: Path, monkeypatch: pytest.Monk
     assert "| 2 of 2 | - | 0 | 1 | passed |" in line
 
 
+def test_a_question_is_shown_with_its_right_answer(
+    folder: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run = make_run("en-1")
+    run.tool = "ask"
+    answers.save(run)
+    monkeypatch.setattr("builtins.input", lambda _: "2")
+
+    mark.mark_all("ask")
+
+    screen = capsys.readouterr().out
+    assert NOTE.question in screen
+    assert f"RIGHT ANSWER:\n   {NOTE.answer}" in screen
+
+
 def test_stopping_keeps_what_is_marked(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     answers.save(make_run())
     typed = iter(["2", "wrong", "1", "q"])

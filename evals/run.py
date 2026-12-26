@@ -61,7 +61,9 @@ async def ask_all(
 
 
 def build_answer(tool: EvalTool, note: EvalNote, text: str) -> Answer:
-    return Answer(text.strip(), [*check_answer(note, text, max_lines=tool.max_lines)])
+    return Answer(
+        text.strip(), [*check_answer(note, text, max_lines=tool.max_lines, asks=tool.asks)]
+    )
 
 
 def show_totals(run: Run) -> None:

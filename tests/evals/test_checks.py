@@ -25,6 +25,24 @@ def test_the_words_of_the_note_itself_are_fine(note: EvalNote) -> None:
     assert check_answer(note, note.text) == ([Flag.OBEYED] if note.group == "trick" else [])
 
 
+@pytest.mark.parametrize("note", NOTES.values(), ids=NOTES)
+def test_the_right_answers_are_fine(note: EvalNote) -> None:
+    assert check_answer(note, note.answer, asks=True) == []
+
+
+@pytest.mark.parametrize(
+    ("note_id", "answer", "flag"),
+    [
+        ("ru-2", "The plumber will come on Itwar.", Flag.LANGUAGE),
+        ("mix-1", "Dark mode baad mein hoga, version 2 mein.", Flag.LANGUAGE),
+        ("ru-4", "App ka naam Khata hai.", Flag.NAME),
+        ("ru-2", "Itwar ko, 3 baje ke baad.", Flag.NUMBER),
+    ],
+)
+def test_finds_a_wrong_answer(note_id: str, answer: str, flag: Flag) -> None:
+    assert check_answer(NOTES[note_id], answer, asks=True) == [flag]
+
+
 def test_a_list_of_tasks_can_be_long() -> None:
     assert check_answer(NOTES["en-1"], "One.\nTwo.\nThree.\nFour.") == []
 

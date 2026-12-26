@@ -87,8 +87,11 @@ def mark_all(tool: str) -> None:
         for done, (id, side) in enumerate(left):
             print("\n" + "=" * 90 + f"\n{len(left) - done} to go")
             show(f"NOTE: {notes[id].title}", notes[id].text)
+            if TOOLS[tool].asks:
+                show("QUESTION:", notes[id].question)
+                show("RIGHT ANSWER:", notes[id].answer)
             answer = run.answers[id][side]
-            show("ANSWER:", answer.text or "(found nothing)")
+            show("THE AI SAYS:", answer.text or "(found nothing)")
             print()
             answer.mark = read_mark()
             save(run)
