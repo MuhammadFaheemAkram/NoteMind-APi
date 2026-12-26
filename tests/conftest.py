@@ -6,15 +6,31 @@ TEST_TOKEN = "only-for-tests-0123456789-0123456789"
 # Before the app is imported, and stronger than .env: the tests never see my real token or key.
 os.environ["ACCESS_TOKEN"] = TEST_TOKEN
 os.environ["GEMINI_API_KEY"] = ""
+TEST_DATABASE_URL = os.environ.get(
+    "TEST_DATABASE_URL", "postgresql+asyncpg://localhost:5432/notemind_test_db"
+)
+assert "test" in TEST_DATABASE_URL.rsplit("/", 1)[-1], "The tests empty this database"
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+
+import asyncio  # noqa: E402
 
 import pytest  # noqa: E402
 from fastapi import APIRouter, FastAPI  # noqa: E402
 from httpx2 import ASGITransport, AsyncClient  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
+from sqlalchemy.pool import NullPool  # noqa: E402
 
 from app.api.router import api_router  # noqa: E402
+from app.core.database import SessionLocal  # noqa: E402
 from app.core.exceptions import register_exception_handlers  # noqa: E402
 from app.core.middleware import RequestContextMiddleware  # noqa: E402
 from app.main import app  # noqa: E402
+from app.models import Base  # noqa: E402
+
+# Every test has its own event loop, and a connection can't move to another one: no pool.
+test_engine = create_async_engine(TEST_DATABASE_URL, poolclass=NullPool, hide_parameters=True)
+SessionLocal.configure(bind=test_engine)
 
 
 def client_for(api: FastAPI) -> AsyncClient:
@@ -61,3 +77,25 @@ async def probe_client() -> AsyncIterator[AsyncClient]:
 @pytest.fixture
 def auth() -> dict[str, str]:
     return {"Authorization": f"Bearer {TEST_TOKEN}"}
+
+
+@pytest.fixture(scope="session")
+def tables() -> None:
+    """New tables from the models, once. Only for tests that ask for `db`."""
+
+    async def create() -> None:
+        async with test_engine.begin() as connection:
+            await connection.run_sync(Base.metadata.drop_all)
+            await connection.run_sync(Base.metadata.create_all)
+
+    asyncio.run(create())
+
+
+@pytest.fixture
+async def db(tables: None) -> AsyncIterator[AsyncSession]:
+    """An empty database, the same one that the app uses."""
+    names = ", ".join(table.name for table in Base.metadata.sorted_tables)
+    async with test_engine.begin() as connection:
+        await connection.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))
+    async with SessionLocal() as session:
+        yield session

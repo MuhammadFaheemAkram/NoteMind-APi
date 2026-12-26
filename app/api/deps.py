@@ -1,8 +1,10 @@
 from typing import Annotated
 
 from fastapi import Depends, Request
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.client import AiClient
+from app.core.database import get_db
 from app.core.exceptions import AiUnavailableError
 from app.services.daily_budget import DailyBudget
 
@@ -21,3 +23,4 @@ async def get_ai(request: Request, budget: Annotated[DailyBudget, Depends(get_bu
 
 
 Ai = Annotated[AiClient, Depends(get_ai)]
+Db = Annotated[AsyncSession, Depends(get_db)]

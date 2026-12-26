@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # Required, so the API can't start unprotected by accident.
     access_token: SecretStr = Field(min_length=32)
 
+    # Your own computer needs no password. Tables: `alembic upgrade head`.
+    database_url: str = "postgresql+asyncpg://localhost:5432/notemind_db"
+
     # Optional until the first AI call. Without a key, everything else still works.
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"

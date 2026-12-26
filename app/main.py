@@ -18,6 +18,7 @@ from app.ai.client import AiCall, GeminiClient, connect_to_gemini
 from app.api.router import api_router
 from app.api.routes import health
 from app.core.config import settings
+from app.core.database import engine
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
 from app.core.middleware import RequestContextMiddleware
@@ -29,8 +30,7 @@ logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(api: FastAPI) -> AsyncIterator[None]:
-    """One connection to Gemini for the whole life of the server."""
+async def connected_ai(api: FastAPI) -> AsyncIterator[None]:
     if settings.gemini_api_key is None or not settings.gemini_api_key.get_secret_value():
         logger.warning("No GEMINI_API_KEY: the AI endpoints answer 503")
         yield
@@ -45,6 +45,14 @@ async def lifespan(api: FastAPI) -> AsyncIterator[None]:
     yield
     api.state.ai = None
     await gemini.aio.aclose()
+
+
+@asynccontextmanager
+async def lifespan(api: FastAPI) -> AsyncIterator[None]:
+    """One connection to Gemini, and one pool to the database, for the life of the server."""
+    async with connected_ai(api):
+        yield
+    await engine.dispose()
 
 
 app = FastAPI(

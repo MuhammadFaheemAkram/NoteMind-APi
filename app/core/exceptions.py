@@ -44,6 +44,11 @@ class AiUnavailableError(AppError):
     code = "AI_UNAVAILABLE"
 
 
+class DatabaseUnavailableError(AppError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    code = "UNAVAILABLE"
+
+
 class AiFailedError(AppError):
     """The model didn't give a usable answer. The code is the same as in a stream."""
 

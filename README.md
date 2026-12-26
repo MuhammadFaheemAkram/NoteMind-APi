@@ -11,6 +11,7 @@ python3.15 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env        # then fill in ACCESS_TOKEN
+createdb notemind_db && alembic upgrade head
 uvicorn app.main:app --reload --port 8018
 ```
 
@@ -24,7 +25,7 @@ ruff check .
 ruff format --check .
 ```
 
-Tests never call a real AI service, and they don't need a `.env`.
+Tests never call a real AI service, and they don't need a `.env`. They do need an empty database of their own: `createdb notemind_test_db`.
 
 ## Try the AI
 
@@ -68,4 +69,5 @@ python -m evals.run_tasks --note "what changed"     # saved in evals/TASK_SCORES
 - Every endpoint under `/api/v1` needs `Authorization: Bearer <ACCESS_TOKEN>`. `/health` doesn't.
 - Every error has the same shape: `detail`, `code` and `requestId`.
 - The text of a note is never logged.
+- The server only has a copy of the notes. An app sends its list to `POST /notes/sync`, and uploads what comes back in `needed`.
 - New AI calls stop for the day after `DAILY_LIMIT_USD`. The count is in memory, so a restart starts again at zero.
