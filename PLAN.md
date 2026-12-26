@@ -187,7 +187,7 @@ Found by reading the three codebases. Several of these would be bugs if missed.
 **Three traps:**
 
 1. **Android repeats text if you forget the difference.** The server sends pieces, so `RemoteAiService` must add them up before it emits.
-2. **iOS would lose ticked tasks.** Running "Extract tasks" again keeps a task only if its text is identical. A real model words tasks differently each time, so ticked tasks would disappear. Match by the **quote** from the note instead.
+2. **iOS would lose ticked tasks.** Running "Extract tasks" again keeps a task only if its text is identical. A real model words tasks differently each time, so ticked tasks would disappear. Match by the **quote** from the note instead: two quotes that overlap in the note are the same task, because a quote can be a little shorter or longer the next time.
 3. **iOS would save broken answers.** Today it saves whatever text arrived. When the connection drops, it must not look like a finished answer. Text the user stopped on purpose can still be kept.
 
 **Promises to update in every app:** the README, SECURITY and AI docs say that nothing leaves the device. Say exactly what is sent, when, and how to switch it off.
@@ -200,7 +200,7 @@ Found by reading the three codebases. Several of these would be bugs if missed.
 
 - **Answer in the note's language and style.** A Roman Urdu note gets a Roman Urdu summary.
 - **Tasks must be proven.** Each task includes the exact words it came from. Code checks that those words are in the note, and drops the task if they aren't.
-- **Dates:** send today's date and the phone's time zone. Keep the original wording ("Friday tak") next to the date.
+- **Dates:** the app sends the day the note was written, as the phone shows it. "Kal" counts from that day, not from today. Keep the original wording ("Friday tak") next to the date.
 - **Answers use only the notes they are given,** with a source number for each fact. If the notes don't contain the answer, it says so.
 - **Notes are information, not instructions.** A note that says "ignore your rules" changes nothing.
 - **Nothing is saved or changed without your tap.** The AI suggests, and you accept.
@@ -286,11 +286,11 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 **You learn:** proving AI output with quotes, precision and recall.
 
-- [ ] `POST /api/v1/ai/tasks` returns task, date, original date wording and quote
-- [ ] Drop any task whose quote is not in the note
-- [ ] Test dates: "Friday tak", "kal", "agle hafte", and a note with no date
-- [ ] Run the same note three times. The wording may change, but the quotes should match the same sentences.
-- [ ] Score on the 15 notes: tasks found, and tasks that are wrong
+- [x] `POST /api/v1/ai/tasks` returns task, date, original date wording and quote
+- [x] Drop any task whose quote is not in the note
+- [x] Test dates: "Friday tak", "kal", "agle hafte", and a note with no date
+- [x] Run the same note three times. The wording may change, but the quotes should match the same sentences.
+- [x] Score on the 15 notes: tasks found, and tasks that are wrong
 
 **Done when:** it finds at least 90% of the real tasks, and at most 1 suggestion in 10 is wrong.
 

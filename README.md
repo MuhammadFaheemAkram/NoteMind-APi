@@ -2,7 +2,7 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Built with FastAPI, in small phases: see [PLAN.md](PLAN.md).
 
-**Status:** Phase 2 is finished: five AI tools work on one note, and each has a score. See [the summary](docs/PHASE_2_SUMMARY.md).
+**Status:** Phase 3 is finished: five AI tools work on one note, and tasks come back with a date and a quote that proves them. See [the summary](docs/PHASE_3_SUMMARY.md).
 
 ## Run it
 
@@ -40,6 +40,14 @@ The other tools are `action_items`, `ask` (also send a `question`), `improve_wri
 
 Each `data:` line is one event: pieces of text (`delta`), then one `done` or `error`. Press Ctrl+C half-way, and the log says `summary stopped`. `python -m scripts.try_stream` shows the pieces with their times, without a server.
 
+Tasks with dates come back all at once. `written_on` is the day the note was written:
+
+```bash
+curl http://127.0.0.1:8018/api/v1/ai/tasks \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"content": "Friday tak API ready karni hai.", "written_on": "2027-03-03"}'
+```
+
 ## Score the AI
 
 The AI is scored on the made-up notes in `evals/notes.md`.
@@ -49,7 +57,11 @@ python -m evals.run summary --note "what changed"   # real answers and the check
 python -m evals.mark summary                        # my marks
 ```
 
-The scores are saved in `evals/SCORES.md`.
+The scores are saved in `evals/SCORES.md`. Tasks with dates are scored by code, against the list in `evals/tasks.md`:
+
+```bash
+python -m evals.run_tasks --note "what changed"     # saved in evals/TASK_SCORES.md
+```
 
 ## Good to know
 

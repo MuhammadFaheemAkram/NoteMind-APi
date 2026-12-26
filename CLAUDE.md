@@ -2,16 +2,15 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
-**Next phase:** 3
-**Handoff note:** phases 1 and 2 are finished (`docs/PHASE_2_SUMMARY.md`). Phase 3 is in progress: `app/ai/tasks.py` finds tasks and drops one without a real quote, try it with `python -m scripts.try_tasks`.
-- **Works:** all five tools in `POST /api/v1/ai/stream`, scored with `python -m evals.run <tool>` and `python -m evals.mark <tool>`. All are above the 80% bar, with nothing invented.
-- **Phase 3:** `POST /api/v1/ai/tasks` works, and code scores it (`python -m evals.run_tasks --note "..."`, `evals/TASK_SCORES.md`). The goal is met: 95% of the real tasks found, 97% of the suggestions right, 94% of the dates. On three new notes (`--new`, never tune on them) 100%.
-- **Left in phase 3:** "Finish the phase". Open: is the moved design review (`en-2`) a task? The AI says yes, my list doesn't have it. Next week's call (`ru-1`) is still missed. The app sends the day the note was written, not today, and matches old tasks by overlapping quotes.
-- **Watch:** sometimes one call takes 20 to 35 seconds, probably a stuck first try.
-- **Known limits:** the summary still makes up a reason sometimes (`ru-3`, 2 of 7 runs). Summary and key points sometimes give one line too many.
-- **Decisions:** ask answers in the language of the question. Action items are only my own tasks, and a stream with only `done` means there are none. No more comparing with the old engine. A flag from code means "look at this", not "wrong".
+**Next phase:** 4
+**Handoff note:** phases 1 to 3 are finished (`docs/PHASE_3_SUMMARY.md`). Phase 4 is not started, ask me first.
+- **Works:** five tools in `POST /api/v1/ai/stream` (all above 80%, `evals/SCORES.md`), and `POST /api/v1/ai/tasks` (95% found, 97% right, `evals/TASK_SCORES.md`).
+- **Scoring:** `python -m evals.run <tool>` and `python -m evals.mark <tool>`, and `python -m evals.run_tasks --note "..."` for tasks. Never tune a prompt on the new notes (`--new`).
+- **Open:** is the moved design review (`en-2`) a task? The AI says yes, my list doesn't have it.
+- **Known limits:** the summary still makes up a reason sometimes (`ru-3`). Next week's call (`ru-1`) is never found. A few calls take 20 to 35 seconds, probably a stuck first try.
+- **Decisions:** the app sends the day the note was written, not today, and matches old tasks by overlapping quotes. No exact day, no date. Ask answers in the language of the question. A flag from code means "look at this", not "wrong".
 - **Free tier:** 500 calls a day for this model, probably shared with OrderDesk. Only made-up notes.
-- **To learn:** streaming and blind marking are in "Come back to this" (`docs/LEARNING_NOTES.md`).
+- **To learn:** three topics are in "Come back to this" (`docs/LEARNING_NOTES.md`).
 
 Update both lines at the end of every session. Keep the note under 10 lines: what works, what is left, any decision made.
 

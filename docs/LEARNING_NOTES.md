@@ -8,3 +8,4 @@ Topics I skipped. For each one: explain it back in my own words, then move it up
 
 - [ ] **Streaming** (phase 1). What does it improve for the user, and what not? Why can't a failure half-way be a 500? What has to happen when the user leaves early, and why?
 - [ ] **Baselines and blind marking** (phase 2). Why compare with the old engine at all? Why hide who wrote what? Why is 28 against 27 not a real difference, when 28 against 17 is?
+- [ ] **Quotes, recall and precision** (phase 3). What does the quote check protect us from? Why does it not show a task that was forgotten? Why do we need two numbers and not one?
