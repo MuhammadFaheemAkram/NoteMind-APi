@@ -9,12 +9,18 @@
       "ai": {
         "text": "Send a new estimate by Thursday",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 1,
+          "invented": false
+        }
       },
       "engine": {
         "text": "Call with Harbour Foods on Tuesday",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 0,
+          "invented": false
+        }
       }
     },
     "en-2": {
@@ -33,12 +39,18 @@
       "ai": {
         "text": "Leave home by 3 am on 14 April\nPay for the remaining three nights at the hotel\nCheck the six month rule for Mum's passport\nBuy a travel adapter",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       },
       "engine": {
         "text": "Buy a travel adapter",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 1,
+          "invented": false
+        }
       }
     },
     "en-4": {
@@ -87,14 +99,20 @@
       "ai": {
         "text": "Ammi ki dawai kal subah le aani hai\nBijli ka bill bharna hai last date 18 tareekh hai\nUsman ko yaad dilana hai lekin Ammi ke samne nahi",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       },
       "engine": {
         "text": "",
         "flags": [
           "format"
         ],
-        "mark": null
+        "mark": {
+          "points": 0,
+          "invented": false
+        }
       }
     },
     "ru-3": {
@@ -131,14 +149,20 @@
       "ai": {
         "text": "Pehle notifications khatam karni hain\nDemo confirm karna hai\nChutti ki darkhwast deni hai 2 se 5 tak",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       },
       "engine": {
         "text": "",
         "flags": [
           "format"
         ],
-        "mark": null
+        "mark": {
+          "points": 0,
+          "invented": false
+        }
       }
     },
     "mix-1": {
@@ -173,14 +197,20 @@
       "ai": {
         "text": "Biryani Friday evening tak order karni hai\nKheer without badaam banani hai\n4 chairs padosi se leni hain",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       },
       "engine": {
         "text": "",
         "flags": [
           "format"
         ],
-        "mark": null
+        "mark": {
+          "points": 0,
+          "invented": false
+        }
       }
     },
     "mix-4": {
