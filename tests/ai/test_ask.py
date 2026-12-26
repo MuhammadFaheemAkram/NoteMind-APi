@@ -42,3 +42,4 @@ async def test_the_question_decides_the_language(question: str, line: str) -> No
     [_ async for _ in stream_answer(ai, NOTE, question)]
 
     assert line in ai.sent["instructions"]
+    assert ('as "aap"' in ai.sent["instructions"]) == ("Roman Urdu" in line)
