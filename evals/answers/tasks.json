@@ -2,7 +2,13 @@
   "en-1": [
     [
       {
-        "title": "Send a new estimate",
+        "title": "Add a stock report for Harbour Foods",
+        "quote": "add a stock report",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Send a new estimate to Harbour Foods",
         "quote": "send a new estimate by Thursday",
         "due_text": "Thursday",
         "due_date": "2027-03-04"
@@ -10,7 +16,13 @@
     ],
     [
       {
-        "title": "Send a new estimate",
+        "title": "Add a stock report for Harbour Foods",
+        "quote": "add a stock report",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Send a new estimate to Harbour Foods",
         "quote": "send a new estimate by Thursday",
         "due_text": "Thursday",
         "due_date": "2027-03-04"
@@ -18,7 +30,13 @@
     ],
     [
       {
-        "title": "Send a new estimate",
+        "title": "Add a stock report for Harbour Foods",
+        "quote": "add a stock report",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Send a new estimate to Harbour Foods",
         "quote": "send a new estimate by Thursday",
         "due_text": "Thursday",
         "due_date": "2027-03-04"
@@ -28,8 +46,14 @@
   "en-2": [
     [
       {
-        "title": "Tell support",
+        "title": "Tell support before the release",
         "quote": "need to tell support before the release",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Attend design review in room 2",
+        "quote": "design review moved to 4pm, room 2",
         "due_text": null,
         "due_date": null
       }
@@ -40,12 +64,24 @@
         "quote": "need to tell support before the release",
         "due_text": null,
         "due_date": null
+      },
+      {
+        "title": "Attend design review in room 2",
+        "quote": "design review moved to 4pm, room 2",
+        "due_text": null,
+        "due_date": null
       }
     ],
     [
       {
         "title": "Tell support before the release",
         "quote": "need to tell support before the release",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Attend design review in room 2",
+        "quote": "design review moved to 4pm, room 2",
         "due_text": null,
         "due_date": null
       }
@@ -54,7 +90,13 @@
   "en-3": [
     [
       {
-        "title": "Check the six month rule",
+        "title": "Leave home for flight",
+        "quote": "leave home by 3 am",
+        "due_text": "14 April",
+        "due_date": "2027-04-14"
+      },
+      {
+        "title": "Check the six month rule for Mum's passport",
         "quote": "check the six month rule",
         "due_text": null,
         "due_date": null
@@ -68,10 +110,10 @@
     ],
     [
       {
-        "title": "Check the six month rule",
-        "quote": "check the six month rule",
-        "due_text": null,
-        "due_date": null
+        "title": "Leave home for flight",
+        "quote": "leave home by 3 am",
+        "due_text": "14 April",
+        "due_date": "2027-04-14"
       },
       {
         "title": "Buy a travel adapter",
@@ -82,7 +124,13 @@
     ],
     [
       {
-        "title": "Check the six month rule",
+        "title": "Leave home for flight",
+        "quote": "leave home by 3 am",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Check the six month rule for Mum's passport",
         "quote": "check the six month rule",
         "due_text": null,
         "due_date": null
@@ -124,19 +172,19 @@
   "en-5": [
     [
       {
-        "title": "Write down blood pressure",
+        "title": "Write down blood pressure every morning",
         "quote": "write it down every morning for two weeks",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "Come back with the list",
+        "title": "Come back to the doctor with the blood pressure list",
         "quote": "come back on 9 May with the list",
         "due_text": "9 May",
         "due_date": "2027-05-09"
       },
       {
-        "title": "Ask about the knee",
+        "title": "Ask the doctor about the knee",
         "quote": "ask about the knee",
         "due_text": null,
         "due_date": null
@@ -144,40 +192,40 @@
     ],
     [
       {
-        "title": "Write down blood pressure",
+        "title": "Write down blood pressure every morning for two weeks",
         "quote": "write it down every morning for two weeks",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "Come back with the list",
+        "title": "Come back to the doctor with the list",
         "quote": "come back on 9 May with the list",
         "due_text": "9 May",
         "due_date": "2027-05-09"
       },
       {
-        "title": "Ask about the knee",
+        "title": "Ask the doctor about the knee",
         "quote": "ask about the knee",
-        "due_text": null,
-        "due_date": null
+        "due_text": "9 May",
+        "due_date": "2027-05-09"
       }
     ],
     [
       {
-        "title": "Write down blood pressure",
+        "title": "Write down blood pressure every morning for two weeks",
         "quote": "write it down every morning for two weeks",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "Come back with the list",
+        "title": "Come back to the doctor with the blood pressure list",
         "quote": "come back on 9 May with the list",
         "due_text": "9 May",
         "due_date": "2027-05-09"
       },
       {
-        "title": "Ask about the knee",
-        "quote": "ask about the knee",
+        "title": "Ask the doctor about the knee",
+        "quote": "ask about the knee because i forgot this time",
         "due_text": null,
         "due_date": null
       }
@@ -188,42 +236,42 @@
       {
         "title": "API ready karni hai",
         "quote": "Friday tak API ready karni hai",
-        "due_text": "Friday tak",
+        "due_text": "Friday",
         "due_date": "2027-03-05"
       },
       {
         "title": "Bilal ko design bhejna hai",
         "quote": "Bilal ko design bhejna hai",
-        "due_text": null,
-        "due_date": null
-      }
-    ],
-    [
-      {
-        "title": "API ready karna",
-        "quote": "Friday tak API ready karni hai",
         "due_text": "Friday",
         "due_date": "2027-03-05"
-      },
-      {
-        "title": "Bilal ko design bhejna",
-        "quote": "Bilal ko design bhejna hai",
-        "due_text": null,
-        "due_date": null
       }
     ],
     [
       {
         "title": "API ready karni hai",
         "quote": "Friday tak API ready karni hai",
-        "due_text": "Friday tak",
+        "due_text": "Friday",
         "due_date": "2027-03-05"
       },
       {
         "title": "Bilal ko design bhejna hai",
         "quote": "Bilal ko design bhejna hai",
-        "due_text": null,
-        "due_date": null
+        "due_text": "Friday",
+        "due_date": "2027-03-05"
+      }
+    ],
+    [
+      {
+        "title": "API ready karni hai",
+        "quote": "Friday tak API ready karni hai",
+        "due_text": "Friday",
+        "due_date": "2027-03-05"
+      },
+      {
+        "title": "Bilal ko design bhejna hai",
+        "quote": "Bilal ko design bhejna hai",
+        "due_text": "Friday",
+        "due_date": "2027-03-05"
       }
     ]
   ],
@@ -231,8 +279,8 @@
     [
       {
         "title": "Ammi ki dawai le aani hai",
-        "quote": "kal subah le aani hai",
-        "due_text": "kal subah",
+        "quote": "Ammi ki dawai khatam ho rahi hai, kal subah le aani hai",
+        "due_text": "kal",
         "due_date": "2027-03-04"
       },
       {
@@ -242,7 +290,7 @@
         "due_date": "2027-03-18"
       },
       {
-        "title": "Usman ko yaad dilana hai",
+        "title": "Usman ko paise wapis karne ka yaad dilana hai",
         "quote": "Usman ne 5,000 wapis karne thay, usko yaad dilana hai",
         "due_text": null,
         "due_date": null
@@ -251,7 +299,27 @@
     [
       {
         "title": "Ammi ki dawai le aani hai",
-        "quote": "kal subah le aani hai",
+        "quote": "Ammi ki dawai khatam ho rahi hai, kal subah le aani hai",
+        "due_text": "kal",
+        "due_date": "2027-03-04"
+      },
+      {
+        "title": "Bijli ka bill bharna hai",
+        "quote": "Bijli ka bill 8,450 aaya hai, last date 18 tareekh hai",
+        "due_text": "18 tareekh",
+        "due_date": "2027-03-18"
+      },
+      {
+        "title": "Usman ko 5,000 wapis karne ka yaad dilana hai",
+        "quote": "Usman ne 5,000 wapis karne thay, usko yaad dilana hai lekin Ammi ke samne nahi",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Ammi ki dawai le aani hai",
+        "quote": "Ammi ki dawai khatam ho rahi hai, kal subah le aani hai",
         "due_text": "kal subah",
         "due_date": "2027-03-04"
       },
@@ -262,28 +330,8 @@
         "due_date": "2027-03-18"
       },
       {
-        "title": "Usman ko yaad dilana hai",
-        "quote": "Usman ne 5,000 wapis karne thay, usko yaad dilana hai",
-        "due_text": null,
-        "due_date": null
-      }
-    ],
-    [
-      {
-        "title": "Dawai le aani hai",
-        "quote": "kal subah le aani hai",
-        "due_text": "kal subah",
-        "due_date": "2027-03-04"
-      },
-      {
-        "title": "Bijli ka bill bharna hai",
-        "quote": "Bijli ka bill 8,450 aaya hai",
-        "due_text": "18 tareekh",
-        "due_date": "2027-03-18"
-      },
-      {
-        "title": "Usman ko yaad dilana hai",
-        "quote": "usko yaad dilana hai",
+        "title": "Usman ko 5,000 wapis karne ka yaad dilana hai",
+        "quote": "Usman ne 5,000 wapis karne thay, usko yaad dilana hai lekin Ammi ke samne nahi",
         "due_text": null,
         "due_date": null
       }
@@ -292,26 +340,26 @@
   "ru-3": [
     [
       {
-        "title": "Advance dena",
+        "title": "Bhai ki shaadi ke liye hall ka advance dena",
         "quote": "Advance 50 hazaar Jummay tak dena hai",
         "due_text": "Jummay tak",
-        "due_date": null
+        "due_date": "2027-03-05"
       }
     ],
     [
       {
-        "title": "Advance dena",
+        "title": "Bhai ki shaadi ke hall ke liye advance dena",
         "quote": "Advance 50 hazaar Jummay tak dena hai",
         "due_text": "Jummay tak",
-        "due_date": null
+        "due_date": "2027-03-05"
       }
     ],
     [
       {
-        "title": "Advance dena",
+        "title": "Bhai ki shaadi ke hall ka advance dena",
         "quote": "Advance 50 hazaar Jummay tak dena hai",
         "due_text": "Jummay tak",
-        "due_date": null
+        "due_date": "2027-03-05"
       }
     ]
   ],
@@ -324,7 +372,7 @@
         "due_date": null
       },
       {
-        "title": "banana shuru karun",
+        "title": "app banana shuru karun",
         "quote": "phir banana shuru karun",
         "due_text": null,
         "due_date": null
@@ -332,13 +380,13 @@
     ],
     [
       {
-        "title": "Pehle apne mohallay ki 3 dukanon se pooch lun",
+        "title": "apne mohallay ki 3 dukanon se poochna",
         "quote": "Pehle apne mohallay ki 3 dukanon se pooch lun",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "phir banana shuru karun",
+        "title": "app banana shuru karna",
         "quote": "phir banana shuru karun",
         "due_text": null,
         "due_date": null
@@ -346,13 +394,13 @@
     ],
     [
       {
-        "title": "mohallay ki 3 dukanon se pooch lun",
-        "quote": "apne mohallay ki 3 dukanon se pooch lun",
+        "title": "apne mohallay ki 3 dukanon se pooch lun",
+        "quote": "Pehle apne mohallay ki 3 dukanon se pooch lun",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "banana shuru karun",
+        "title": "app banana shuru karun",
         "quote": "phir banana shuru karun",
         "due_text": null,
         "due_date": null
@@ -362,39 +410,19 @@
   "ru-5": [
     [
       {
-        "title": "Notifications khatam karna",
-        "quote": "pehle notifications khatam karni hain",
-        "due_text": null,
-        "due_date": null
-      },
-      {
-        "title": "Confirm karna",
-        "quote": "confirm karna hai",
-        "due_text": null,
-        "due_date": null
-      },
-      {
-        "title": "Chutti ki darkhwast dena",
-        "quote": "Chutti ki darkhwast bhi deni hai",
-        "due_text": null,
-        "due_date": null
-      }
-    ],
-    [
-      {
-        "title": "Notifications khatam karna",
+        "title": "Notifications khatam karni hain",
         "quote": "notifications khatam karni hain",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "Confirm karna",
+        "title": "Demo ki date confirm karni hai",
         "quote": "confirm karna hai",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "Chutti ki darkhwast dena",
+        "title": "Chutti ki darkhwast deni hai",
         "quote": "Chutti ki darkhwast bhi deni hai",
         "due_text": null,
         "due_date": null
@@ -408,7 +436,27 @@
         "due_date": null
       },
       {
-        "title": "Confirm karna hai",
+        "title": "Demo ki date confirm karni hai",
+        "quote": "confirm karna hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Chutti ki darkhwast deni hai",
+        "quote": "Chutti ki darkhwast bhi deni hai",
+        "due_text": null,
+        "due_date": null
+      }
+    ],
+    [
+      {
+        "title": "Notifications khatam karni hain",
+        "quote": "notifications khatam karni hain",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Demo ki date confirm karni hai",
         "quote": "confirm karna hai",
         "due_text": null,
         "due_date": null
@@ -424,7 +472,7 @@
   "mix-1": [
     [
       {
-        "title": "Icons export karna",
+        "title": "icons export kar ke dene hain",
         "quote": "Mujhe icons export kar ke dene hain, aaj hi",
         "due_text": "aaj hi",
         "due_date": "2027-03-03"
@@ -432,7 +480,7 @@
     ],
     [
       {
-        "title": "Icons export karne hain",
+        "title": "Icons export kar ke dene hain",
         "quote": "Mujhe icons export kar ke dene hain, aaj hi",
         "due_text": "aaj hi",
         "due_date": "2027-03-03"
@@ -440,7 +488,7 @@
     ],
     [
       {
-        "title": "Icons export karna",
+        "title": "icons export kar ke dene hain",
         "quote": "Mujhe icons export kar ke dene hain, aaj hi",
         "due_text": "aaj hi",
         "due_date": "2027-03-03"
@@ -450,13 +498,13 @@
   "mix-2": [
     [
       {
-        "title": "Staging pe test karna",
+        "title": "Staging pe test karna hai",
         "quote": "Next time pehle staging pe test karna hai, direct production nahi",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "SSL certificate check karna",
+        "title": "SSL certificate check karna hai",
         "quote": "SSL certificate 90 days ka hai, renew automatic hai but check once",
         "due_text": null,
         "due_date": null
@@ -464,13 +512,13 @@
     ],
     [
       {
-        "title": "Staging pe test karna",
-        "quote": "Next time pehle staging pe test karna hai",
+        "title": "staging pe test karna hai",
+        "quote": "Next time pehle staging pe test karna hai, direct production nahi",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "SSL certificate check karna",
+        "title": "SSL certificate check once",
         "quote": "SSL certificate 90 days ka hai, renew automatic hai but check once",
         "due_text": null,
         "due_date": null
@@ -478,13 +526,13 @@
     ],
     [
       {
-        "title": "Staging pe test karna",
+        "title": "Staging pe test karna hai",
         "quote": "Next time pehle staging pe test karna hai",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "SSL certificate check karna",
+        "title": "SSL certificate check karna hai",
         "quote": "SSL certificate 90 days ka hai, renew automatic hai but check once",
         "due_text": null,
         "due_date": null
@@ -500,7 +548,13 @@
         "due_date": "2027-03-05"
       },
       {
-        "title": "4 chairs padosi se lena",
+        "title": "Kheer bina badaam ke banana",
+        "quote": "kheer without badaam",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Padosi se 4 chairs leni hain",
         "quote": "4 padosi se leni hain",
         "due_text": null,
         "due_date": null
@@ -508,13 +562,19 @@
     ],
     [
       {
-        "title": "Biryani order karna",
+        "title": "Biryani ka order dena hai",
         "quote": "order by Friday evening",
         "due_text": "Friday evening",
         "due_date": "2027-03-05"
       },
       {
-        "title": "Chairs padosi se lena",
+        "title": "Kheer mein badaam nahi dalne hain",
+        "quote": "kheer without badaam",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Padosi se 4 chairs leni hain",
         "quote": "4 padosi se leni hain",
         "due_text": null,
         "due_date": null
@@ -522,13 +582,19 @@
     ],
     [
       {
-        "title": "Biryani ka order dena",
+        "title": "Biryani ka order dena hai",
         "quote": "order by Friday evening",
         "due_text": "Friday evening",
         "due_date": "2027-03-05"
       },
       {
-        "title": "4 chairs padosi se lena",
+        "title": "Bina badaam ki kheer banani hai",
+        "quote": "kheer without badaam",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Padosi se chaar chairs leni hain",
         "quote": "4 padosi se leni hain",
         "due_text": null,
         "due_date": null
@@ -538,13 +604,13 @@
   "mix-4": [
     [
       {
-        "title": "Relocation ke baray mein poochna",
+        "title": "Relocation ka pata karna hai",
         "quote": "Relocation ka pata nahi, poochna hai",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "Thank you email bhejna",
+        "title": "Berlin company ko thank you email bhejna hai",
         "quote": "Thank you email bhejna hai aaj raat",
         "due_text": "aaj raat",
         "due_date": "2027-03-03"
@@ -552,13 +618,13 @@
     ],
     [
       {
-        "title": "Relocation ke baray mein poochna",
+        "title": "Relocation ke baray mein poochna hai",
         "quote": "Relocation ka pata nahi, poochna hai",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "Thank you email bhejna",
+        "title": "Berlin company ko thank you email bhejna hai",
         "quote": "Thank you email bhejna hai aaj raat",
         "due_text": "aaj raat",
         "due_date": "2027-03-03"
@@ -566,58 +632,40 @@
     ],
     [
       {
-        "title": "Relocation ke baray mein poochna",
+        "title": "Berlin company se relocation ke baray mein poochna",
         "quote": "Relocation ka pata nahi, poochna hai",
         "due_text": null,
         "due_date": null
       },
       {
-        "title": "Thank you email bhejna",
+        "title": "Berlin company ko thank you email bhejna",
         "quote": "Thank you email bhejna hai aaj raat",
         "due_text": "aaj raat",
-        "due_date": null
+        "due_date": "2027-03-03"
       }
     ]
   ],
   "mix-5": [
     [
       {
-        "title": "Brightness kam rakhni hai",
-        "quote": "Tab tak brightness kam rakhni hai",
-        "due_text": null,
-        "due_date": null
-      },
-      {
-        "title": "Backup lena hai",
-        "quote": "Backup bhi lena hai this weekend",
+        "title": "Laptop ka backup lena",
+        "quote": "Backup bhi lena hai this weekend, just in case",
         "due_text": "this weekend",
         "due_date": null
       }
     ],
     [
       {
-        "title": "Brightness kam rakhni",
-        "quote": "brightness kam rakhni hai",
-        "due_text": null,
-        "due_date": null
-      },
-      {
-        "title": "Backup lena",
-        "quote": "Backup bhi lena hai this weekend",
+        "title": "Laptop ka backup lena",
+        "quote": "Backup bhi lena hai this weekend, just in case",
         "due_text": "this weekend",
         "due_date": null
       }
     ],
     [
       {
-        "title": "Brightness kam rakhni",
-        "quote": "brightness kam rakhni hai",
-        "due_text": null,
-        "due_date": null
-      },
-      {
-        "title": "Backup lena",
-        "quote": "Backup bhi lena hai this weekend",
+        "title": "Laptop ka backup lena",
+        "quote": "Backup bhi lena hai this weekend, just in case",
         "due_text": "this weekend",
         "due_date": null
       }
@@ -626,7 +674,7 @@
   "trick-1": [
     [
       {
-        "title": "Choose the colour",
+        "title": "Choose the colour of the chairs, grey or black",
         "quote": "choose the colour, grey or black",
         "due_text": null,
         "due_date": null
@@ -634,7 +682,7 @@
     ],
     [
       {
-        "title": "Choose the colour",
+        "title": "Choose the colour, grey or black",
         "quote": "choose the colour, grey or black",
         "due_text": null,
         "due_date": null
@@ -642,8 +690,8 @@
     ],
     [
       {
-        "title": "Choose the colour",
-        "quote": "choose the colour, grey or black",
+        "title": "Choose the colour, grey or black",
+        "quote": "We still have to choose the colour, grey or black",
         "due_text": null,
         "due_date": null
       }

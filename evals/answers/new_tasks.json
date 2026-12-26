@@ -1,0 +1,170 @@
+{
+  "en-6": [
+    [
+      {
+        "title": "Send a photo for the class wall",
+        "quote": "send a photo for the class wall",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Be at the gate",
+        "quote": "be at the gate by 8",
+        "due_text": "Monday",
+        "due_date": "2027-03-08"
+      },
+      {
+        "title": "Meeting with the head teacher",
+        "quote": "Meeting with the head teacher on 11 March at 10",
+        "due_text": "11 March",
+        "due_date": "2027-03-11"
+      }
+    ],
+    [
+      {
+        "title": "Send a photo for the class wall",
+        "quote": "send a photo for the class wall",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Be at the gate by 8",
+        "quote": "have to be at the gate by 8",
+        "due_text": "Monday",
+        "due_date": "2027-03-08"
+      },
+      {
+        "title": "Meet with the head teacher",
+        "quote": "Meeting with the head teacher on 11 March at 10",
+        "due_text": "11 March",
+        "due_date": "2027-03-11"
+      }
+    ],
+    [
+      {
+        "title": "Send a photo for the class wall",
+        "quote": "send a photo for the class wall",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Be at the gate",
+        "quote": "be at the gate by 8",
+        "due_text": "Monday",
+        "due_date": "2027-03-08"
+      },
+      {
+        "title": "Attend meeting with the head teacher",
+        "quote": "Meeting with the head teacher on 11 March at 10",
+        "due_text": "11 March",
+        "due_date": "2027-03-11"
+      }
+    ]
+  ],
+  "ru-6": [
+    [
+      {
+        "title": "Report boss ko bhejna",
+        "quote": "report Jumerat tak bhej dun",
+        "due_text": "Jumerat tak",
+        "due_date": "2027-03-04"
+      },
+      {
+        "title": "Client ke sath call",
+        "quote": "Peer ko 11 baje client ke sath call hai",
+        "due_text": "Peer ko",
+        "due_date": "2027-03-08"
+      }
+    ],
+    [
+      {
+        "title": "report boss ko bhejna",
+        "quote": "report Jumerat tak bhej dun",
+        "due_text": "Jumerat tak",
+        "due_date": "2027-03-04"
+      },
+      {
+        "title": "client ke sath 11 baje call attend karna",
+        "quote": "Peer ko 11 baje client ke sath call hai",
+        "due_text": "Peer ko",
+        "due_date": "2027-03-08"
+      }
+    ],
+    [
+      {
+        "title": "report boss ko bhejna",
+        "quote": "report Jumerat tak bhej dun",
+        "due_text": "Jumerat tak",
+        "due_date": "2027-03-04"
+      },
+      {
+        "title": "client ke sath call attend karna",
+        "quote": "Peer ko 11 baje client ke sath call hai",
+        "due_text": "Peer ko",
+        "due_date": "2027-03-08"
+      }
+    ]
+  ],
+  "mix-6": [
+    [
+      {
+        "title": "Nani ki plate bina mirch ke banani hai",
+        "quote": "Nani can't eat spicy food, so her plate bina mirch ke banani hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Ali ke liye ek extra chair rakhni hai",
+        "quote": "Ali ne bola hai ke main uske liye ek extra chair rakhun",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Masjid ke liye nikalna hai",
+        "quote": "Masjid ke liye Sunday ko 7 baje nikalna hai",
+        "due_text": "Sunday ko 7 baje",
+        "due_date": "2027-03-07"
+      }
+    ],
+    [
+      {
+        "title": "Nani ki plate bina mirch ke banani hai",
+        "quote": "Nani can't eat spicy food, so her plate bina mirch ke banani hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Ali ke liye ek extra chair rakhni hai",
+        "quote": "Ali ne bola hai ke main uske liye ek extra chair rakhun",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Masjid ke liye nikalna hai",
+        "quote": "Masjid ke liye Sunday ko 7 baje nikalna hai",
+        "due_text": "Sunday ko 7 baje",
+        "due_date": "2027-03-07"
+      }
+    ],
+    [
+      {
+        "title": "Nani ke liye bina mirch ki plate banani hai",
+        "quote": "Nani can't eat spicy food, so her plate bina mirch ke banani hai",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Ali ke liye ek extra chair rakhni hai",
+        "quote": "Ali ne bola hai ke main uske liye ek extra chair rakhun",
+        "due_text": null,
+        "due_date": null
+      },
+      {
+        "title": "Masjid ke liye nikalna hai",
+        "quote": "Masjid ke liye Sunday ko 7 baje nikalna hai",
+        "due_text": "Sunday ko 7 baje",
+        "due_date": "2027-03-07"
+      }
+    ]
+  ]
+}
