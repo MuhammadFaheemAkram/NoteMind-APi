@@ -5,13 +5,14 @@ The backend that gives the NoteMind apps a real AI assistant. Order of work: bac
 **Next phase:** 2
 **Handoff note:** phase 1 is finished. Phase 2 has started, with the summary only.
 - **Works:** 15 made-up notes and a trick note (`evals/notes.md`), the old engine's summaries, code checks, `python -m evals.run`, and blind marking with `python -m evals.mark`.
-- **Now:** second marks for the summary: AI 28 of 30, engine 17 (first round 27 and 13). The prompt keeps every "no", and code finds the language (`app/ai/language.py`): 0 of 30 Roman Urdu and mixed answers in the wrong language. A mixed note gets Roman Urdu with its English words. Open: the AI sometimes joins two facts with a "because" that the note doesn't have.
-- **Left:** the invented "because", then prompts and evals for the other four tools. For those, mark 5 notes each.
+- **Now:** second marks for the summary: AI 28 of 30, engine 17 (first round 27 and 13). The prompt keeps every "no", and code finds the language (`app/ai/language.py`): 0 of 30 Roman Urdu and mixed answers in the wrong language. A mixed note gets Roman Urdu with its English words. I chose to move on with these marks.
+- **Open:** the AI sometimes joins two facts with a "because" that the note doesn't have (`ru-3` now). Check this before finishing the phase.
+- **Left:** prompts and evals for the other four tools, action items first. For those, mark 5 notes each.
 - **Free tier:** 500 calls a day for this model, probably shared with OrderDesk.
 - **Decisions:** a flag from code means "look at this", not "wrong". The run shows totals only, so I can mark blind.
 - **Old engine:** `/Users/chai/BitFuse/Flutter/Open Source/NoteMind`. Its answers are saved, and are only exported again when `notes.md` changes.
 - **OrderDesk:** its scoring script was checked and is ready.
-- **To learn:** streaming is in "Come back to this" (`docs/LEARNING_NOTES.md`).
+- **To learn:** streaming and blind marking are in "Come back to this" (`docs/LEARNING_NOTES.md`).
 
 Update both lines at the end of every session. Keep the note under 10 lines: what works, what is left, any decision made.
 
