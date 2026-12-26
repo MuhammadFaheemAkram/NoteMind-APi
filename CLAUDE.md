@@ -3,9 +3,9 @@
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
 **Next phase:** 3
-**Handoff note:** phases 1 and 2 are finished (`docs/PHASE_2_SUMMARY.md`). Phase 3 is not started, ask me first.
+**Handoff note:** phases 1 and 2 are finished (`docs/PHASE_2_SUMMARY.md`). Phase 3 is in progress: `app/ai/tasks.py` finds tasks and drops one without a real quote, try it with `python -m scripts.try_tasks`.
 - **Works:** all five tools in `POST /api/v1/ai/stream`, scored with `python -m evals.run <tool>` and `python -m evals.mark <tool>`. All are above the 80% bar, with nothing invented.
-- **For phase 3:** action items turned "only two nights are paid" into a task (`en-3`). Mark the real tasks in the 15 notes with me before scoring.
+- **For phase 3:** action items turned "only two nights are paid" into a task (`en-3`). `evals/tasks.md` is a draft of the real tasks, I have to check it before scoring. Left: the walkthrough, the endpoint and the score. The app sends the day the note was written, not today.
 - **Known limits:** the summary still makes up a reason sometimes (`ru-3`, 2 of 7 runs). Summary and key points sometimes give one line too many.
 - **Decisions:** ask answers in the language of the question. Action items are only my own tasks, and a stream with only `done` means there are none. No more comparing with the old engine. A flag from code means "look at this", not "wrong".
 - **Free tier:** 500 calls a day for this model, probably shared with OrderDesk. Only made-up notes.
