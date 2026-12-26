@@ -3,8 +3,9 @@
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
 **Next phase:** 5
-**Handoff note:** phases 1 to 4 are finished (`docs/PHASE_4_SUMMARY.md`). Phase 5 is not started, ask me first.
+**Handoff note:** phases 1 to 4 are finished (`docs/PHASE_4_SUMMARY.md`). Phase 5 is in progress.
 - **Works:** five tools in `POST /api/v1/ai/stream` (all above 80%, `evals/SCORES.md`), `POST /api/v1/ai/tasks` (95% found, 97% right, `evals/TASK_SCORES.md`), and sync with indexing in the background. Databases: `notemind_db` (with the library, 158 public learning notes) and `notemind_test_db`.
+- **Phase 5:** I check the 30 questions in `evals/search_questions.md` (written before any search was tried on them). Next: explain, then build the score and compare words, meaning and both.
 - **For phase 5:** `python -m scripts.search "question"` prints the closest five. "Stop the old answer when a new question comes" finds the right note first in English, but at place 13 in Roman Urdu. Notes about many topics (`notemind-flutter`) land low. Biryani gets 0.54 and a right note only 0.62, so one fixed limit won't work. At most 5 embedding calls at once.
 - **Scoring:** `python -m evals.run <tool>` and `python -m evals.mark <tool>`, and `python -m evals.run_tasks --note "..."` for tasks. Never tune a prompt on the new notes (`--new`).
 - **Open:** is the moved design review (`en-2`) a task? The AI says yes, my list doesn't have it.
