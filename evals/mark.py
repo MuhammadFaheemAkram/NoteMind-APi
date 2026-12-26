@@ -75,7 +75,7 @@ def save_score(line: str) -> None:
 
 def mark_all(tool: str) -> None:
     run = load(tool)
-    notes = {note.id: note for note in load_notes()}
+    notes = {note.id: note for note in load_notes(TOOLS[tool].notes)}
     left = run.unmarked
     if not left:
         print("Everything is marked. See SCORES.md.")
@@ -90,6 +90,8 @@ def mark_all(tool: str) -> None:
             if TOOLS[tool].asks:
                 show("QUESTION:", notes[id].question)
                 show("RIGHT ANSWER:", notes[id].answer)
+            if TOOLS[tool].rewrites:
+                show("MUST STAY THE SAME:", notes[id].answer)
             answer = run.answers[id][side]
             show("THE AI SAYS:", answer.text or "(found nothing)")
             print()

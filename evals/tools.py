@@ -2,14 +2,18 @@
 
 from collections.abc import AsyncGenerator, Callable
 from dataclasses import dataclass
+from pathlib import Path
 
 from app.ai.action_items import stream_action_items
 from app.ai.ask import stream_answer
 from app.ai.client import AiClient
+from app.ai.improve_writing import stream_improved
+from app.ai.key_points import stream_key_points
 from app.ai.summary import stream_summary
-from evals.notes import EvalNote
+from evals.notes import MESSY_NOTES, NOTES, EvalNote
 
 MAX_POINTS = 3
+MAX_KEY_POINTS = 5
 
 
 @dataclass(frozen=True)
@@ -20,6 +24,8 @@ class EvalTool:
     max_lines: int | None = None
     to_mark: tuple[str, ...] = ()  # note ids, chosen before the first run. Empty means all.
     asks: bool = False  # uses the question of the note, and has a right answer
+    rewrites: bool = False  # gives back the whole note
+    notes: Path = NOTES
 
 
 TOOLS = {
@@ -46,6 +52,22 @@ TOOLS = {
             # Three have no clear answer in the note. That is where an AI starts to guess.
             to_mark=("en-5", "ru-4", "ru-5", "mix-2", "mix-4"),
             asks=True,
+        ),
+        EvalTool(
+            name="improve_writing",
+            start=lambda ai, note: stream_improved(ai, note.text),
+            good="the mistakes are gone, everything is still there, and it still sounds like you",
+            to_mark=("en-1", "en-2", "ru-1", "ru-2", "mix-1"),
+            rewrites=True,
+            notes=MESSY_NOTES,
+        ),
+        EvalTool(
+            name="key_points",
+            start=lambda ai, note: stream_key_points(ai, note.text, max_points=MAX_KEY_POINTS),
+            good="the most useful details are there, and each has a clear topic",
+            max_lines=MAX_KEY_POINTS,
+            # Many details, a date nobody is sure of, or something that is not known yet.
+            to_mark=("en-2", "ru-3", "ru-5", "mix-4", "mix-5"),
         ),
     )
 }

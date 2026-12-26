@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 NOTES = Path(__file__).parent / "notes.md"
+MESSY_NOTES = Path(__file__).parent / "messy.md"  # with typos, for improve writing
 PATTERN = re.compile(
     r"^## (?P<id>[\w-]+): (?P<title>.+?)\n\n"
     r"(?P<text>.+?)\n\n"

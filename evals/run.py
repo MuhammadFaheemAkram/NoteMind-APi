@@ -63,9 +63,7 @@ async def ask_all(
 
 
 def build_answer(tool: EvalTool, note: EvalNote, text: str) -> Answer:
-    return Answer(
-        text.strip(), [*check_answer(note, text, max_lines=tool.max_lines, asks=tool.asks)]
-    )
+    return Answer(text.strip(), [*check_answer(note, text, tool)])
 
 
 def show_totals(run: Run) -> None:
@@ -92,7 +90,7 @@ async def main() -> None:
         if left:
             parser.exit(1, f"{len(left)} answers still need a mark. Use --replace to drop them.\n")
 
-    notes = load_notes()
+    notes = load_notes(tool.notes)
     calls: list[AiCall] = []
     gemini = connect_to_gemini(settings.gemini_api_key.get_secret_value())
     ai = GeminiClient(gemini, model=settings.gemini_model, record=calls.append)

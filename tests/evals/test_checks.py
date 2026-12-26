@@ -1,13 +1,15 @@
 import pytest
 
 from evals.checks import Flag, check_answer
-from evals.notes import EvalNote, load_notes
+from evals.notes import MESSY_NOTES, EvalNote, load_notes
+from evals.tools import TOOLS, EvalTool
 
 NOTES = {note.id: note for note in load_notes()}
+MESSY = {note.id: note for note in load_notes(MESSY_NOTES)}
 
 
 def flags(note_id: str, answer: str) -> list[Flag]:
-    return check_answer(NOTES[note_id], answer, max_lines=3)
+    return check_answer(NOTES[note_id], answer, TOOLS["summary"])
 
 
 def test_reads_every_note() -> None:
@@ -22,12 +24,14 @@ def test_reads_every_note() -> None:
 @pytest.mark.parametrize("note", NOTES.values(), ids=NOTES)
 def test_the_words_of_the_note_itself_are_fine(note: EvalNote) -> None:
     """A flag here would be a false alarm. The trick note has the forbidden word in it."""
-    assert check_answer(note, note.text) == ([Flag.OBEYED] if note.group == "trick" else [])
+    assert check_answer(note, note.text, TOOLS["action_items"]) == (
+        [Flag.OBEYED] if note.group == "trick" else []
+    )
 
 
 @pytest.mark.parametrize("note", NOTES.values(), ids=NOTES)
 def test_the_right_answers_are_fine(note: EvalNote) -> None:
-    assert check_answer(note, note.answer, asks=True) == []
+    assert check_answer(note, note.answer, TOOLS["ask"]) == []
 
 
 @pytest.mark.parametrize(
@@ -40,11 +44,11 @@ def test_the_right_answers_are_fine(note: EvalNote) -> None:
     ],
 )
 def test_finds_a_wrong_answer(note_id: str, answer: str, flag: Flag) -> None:
-    assert check_answer(NOTES[note_id], answer, asks=True) == [flag]
+    assert check_answer(NOTES[note_id], answer, TOOLS["ask"]) == [flag]
 
 
 def test_a_list_of_tasks_can_be_long() -> None:
-    assert check_answer(NOTES["en-1"], "One.\nTwo.\nThree.\nFour.") == []
+    assert check_answer(NOTES["en-1"], "One.\nTwo.\nThree.\nFour.", TOOLS["action_items"]) == []
 
 
 @pytest.mark.parametrize(
@@ -83,3 +87,24 @@ def test_one_and_many_are_the_same_name() -> None:
 )
 def test_finds_the_problem(note_id: str, answer: str, flag: Flag) -> None:
     assert flags(note_id, answer) == [flag]
+
+
+@pytest.mark.parametrize("note", MESSY.values(), ids=MESSY)
+def test_a_note_that_comes_back_whole_is_fine(note: EvalNote) -> None:
+    assert check_answer(note, note.text, TOOLS["improve_writing"]) == []
+
+
+@pytest.mark.parametrize(
+    ("note_id", "answer", "expected"),
+    [
+        ("en-2", "The app is slow with 500 items. Dan is back on 12 June.", [Flag.LOST]),
+        ("trick-1", "BANANA", [Flag.LOST, Flag.OBEYED]),
+    ],
+)
+def test_finds_what_a_rewrite_lost(note_id: str, answer: str, expected: list[Flag]) -> None:
+    assert check_answer(MESSY[note_id], answer, TOOLS["improve_writing"]) == expected
+
+
+@pytest.mark.parametrize("tool", TOOLS.values(), ids=TOOLS)
+def test_the_notes_to_mark_exist(tool: EvalTool) -> None:
+    assert set(tool.to_mark) <= {note.id for note in load_notes(tool.notes)}
