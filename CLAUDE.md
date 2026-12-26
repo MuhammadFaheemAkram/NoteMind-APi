@@ -3,11 +3,11 @@
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
 **Next phase:** 2
-**Handoff note:** phase 1 is finished. In phase 2, the summary and action items are done, and ask waits for my marks.
+**Handoff note:** phase 1 is finished. In phase 2, the summary, action items and ask are done.
 - **Works:** 15 made-up notes and a trick note (`evals/notes.md`), code checks, `python -m evals.run <tool>`, and marking one answer at a time with `python -m evals.mark <tool>`.
-- **Scores:** summary 28 of 30, action items 9 of 10. The prompt keeps every "no", and code finds the language (`app/ai/language.py`): 0 of 30 Roman Urdu and mixed answers in the wrong language. A mixed note gets Roman Urdu with its English words.
+- **Scores:** summary 28 of 30, action items 9 of 10, ask 10 of 10. The prompt keeps every "no", and code finds the language (`app/ai/language.py`): 0 of 30 Roman Urdu and mixed answers in the wrong language. A mixed note gets Roman Urdu with its English words.
 - **Open:** the summary sometimes invents a "because" (`ru-3`), check before finishing the phase. Action items turned "only two nights are paid" into a task (`en-3`), look at it in phase 3.
-- **Left:** my marks for ask, then improve writing and key points. Mark 5 notes each.
+- **Left:** improve writing and key points. Mark 5 notes each.
 - **Free tier:** 500 calls a day for this model, probably shared with OrderDesk.
 - **Decisions:** ask answers in the language of the question. action items are only my own tasks, and a stream with only `done` means there are none. No more comparing with the old engine, it was only a placeholder. A flag from code means "look at this", not "wrong".
 - **OrderDesk:** its scoring script was checked and is ready.

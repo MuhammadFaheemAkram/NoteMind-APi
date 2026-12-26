@@ -37,7 +37,10 @@
       "ai": {
         "text": "The doctor did not give you any medicine for now.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "ru-1": {
@@ -65,14 +68,20 @@
       "ai": {
         "text": "Aap ki note yeh nahi batati ke app ka naam kya rakha hai.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "ru-5": {
       "ai": {
         "text": "Manager keh raha tha ke demo 28 ko hai, lekin aap ko lagta hai ke 30 likha tha. Aap ko yeh confirm karna hai.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "mix-1": {
@@ -86,7 +95,10 @@
       "ai": {
         "text": "Aap ke server pe 1 GB RAM thi is liye build fail ho rahi thi.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "mix-3": {
@@ -100,7 +112,10 @@
       "ai": {
         "text": "The note does not say whether they accepted your salary. It only mentions that you asked for 65k and they did not say anything in response.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "mix-5": {
