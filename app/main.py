@@ -63,13 +63,15 @@ async def connected_ai(api: FastAPI) -> AsyncIterator[None]:
         calls.add(call, budget.add(call))
 
     gemini = connect_to_gemini(settings.gemini_api_key.get_secret_value())
-    indexer = Indexer(GeminiEmbedder(gemini, record=record), budget, SessionLocal)
+    embedder = GeminiEmbedder(gemini, record=record)
+    indexer = Indexer(embedder, budget, SessionLocal)
     async with running(calls.run()):
         async with running(indexer.run()):
             api.state.ai = GeminiClient(gemini, model=settings.gemini_model, record=record)
+            api.state.embedder = embedder
             api.state.indexer = indexer
             yield
-            api.state.ai = api.state.indexer = None
+            api.state.ai = api.state.embedder = api.state.indexer = None
         await calls.finish()
     await gemini.aio.aclose()
 
@@ -88,7 +90,8 @@ app = FastAPI(
     version=settings.app_version,
     description="The AI assistant behind the NoteMind apps.",
 )
-app.state.ai = app.state.indexer = None  # set at startup, when there is a key
+# Set at startup, when there is a key.
+app.state.ai = app.state.embedder = app.state.indexer = None
 app.state.budget = DailyBudget(settings.daily_limit_usd)
 register_exception_handlers(app)
 app.add_middleware(RequestContextMiddleware)

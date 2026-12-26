@@ -60,6 +60,10 @@ class NoteRepository:
         waiting = select(Note).where(Note.indexed_at.is_(None))
         return list(await self._db.scalars(waiting.order_by(func.random()).limit(limit)))
 
+    async def count_waiting(self, device_id: str) -> int:
+        waiting = select(func.count()).where(Note.device_id == device_id, Note.indexed_at.is_(None))
+        return await self._db.scalar(waiting) or 0
+
     async def save_chunks(
         self, note: Note, chunks: list[tuple[str, list[float]]], embedding_model: str
     ) -> None:
