@@ -35,7 +35,9 @@ async def ask(ai: AiClient, tool: EvalTool, note: EvalNote, *, usual_wait: int =
         except AiError as error:
             if error.problem not in (AiProblem.BUSY, AiProblem.UNAVAILABLE):
                 raise
-            seconds = error.retry_after_seconds or usual_wait
+            # Only a limit needs a long wait. A lost connection is back soon, or not at all.
+            wait = usual_wait if error.problem == AiProblem.BUSY else min(usual_wait, 5)
+            seconds = error.retry_after_seconds or wait
             if seconds > LONGEST_WAIT_SECONDS:
                 raise NothingLeftToday(f"Try again in {seconds // 60 + 1} minutes") from error
             if attempt == TRIES:
