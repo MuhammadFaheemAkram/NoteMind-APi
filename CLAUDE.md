@@ -5,7 +5,7 @@ The backend that gives the NoteMind apps a real AI assistant. Order of work: bac
 **Next phase:** 4
 **Handoff note:** phases 1 to 3 are finished (`docs/PHASE_3_SUMMARY.md`). Phase 4 is in progress.
 - **Works:** five tools in `POST /api/v1/ai/stream` (all above 80%, `evals/SCORES.md`), and `POST /api/v1/ai/tasks` (95% found, 97% right, `evals/TASK_SCORES.md`).
-- **Phase 4:** the database (`notemind_db`, tests use `notemind_test_db`), the `notes` table and the three sync endpoints work. `indexed_at` is empty while a note has to be indexed. Left: choose the embedding model with me, `note_chunks`, splitting, embeddings, the `llm_calls` table with the daily limit, the import of learning notes, and looking at the closest pieces.
+- **Phase 4:** the database (`notemind_db`, tests use `notemind_test_db`), the `notes` table and the three sync endpoints work. `indexed_at` is empty while a note has to be indexed. `app/ai/embeddings.py` works with `gemini-embedding-2` and 768 numbers (my choice): 30 of 30 questions found the right one of our 16 test notes, half of them asked in the other language. At most 5 calls at once, 30 were too many. Left: `note_chunks`, splitting, indexing after an upload, the `llm_calls` table with the daily limit, the import of learning notes, and looking at the closest pieces.
 - **Scoring:** `python -m evals.run <tool>` and `python -m evals.mark <tool>`, and `python -m evals.run_tasks --note "..."` for tasks. Never tune a prompt on the new notes (`--new`).
 - **Open:** is the moved design review (`en-2`) a task? The AI says yes, my list doesn't have it.
 - **Known limits:** the summary still makes up a reason sometimes (`ru-3`). Next week's call (`ru-1`) is never found. A few calls take 20 to 35 seconds, probably a stuck first try.
