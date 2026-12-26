@@ -18,7 +18,10 @@
         "flags": [
           "name"
         ],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "en-3": {
@@ -60,7 +63,10 @@
       "ai": {
         "text": "Hall booking decision: Pehla wala hall pasand aaya, 350 logon ki capacity aur kiraya 2 lakh 80 hazaar hai.\nAdvance payment deadline: 50 hazaar Jummay tak dena hai warna date kisi aur ko mil jayegi.\nKhana ka faisla: Khana khud karwayenge kyunke hall wala bohat mehnga de raha hai.\nCards: Abhi final nahi huay.",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "ru-4": {
@@ -74,7 +80,10 @@
       "ai": {
         "text": "Demo date: 28 ki hai ya 30, manager se confirm karna hai\nChutti ki darkhwast: 2 se 5 tak deni hai\nNotifications: pehle khatam karni hain, Saad backend dekhega aur main app\nPayment kaam: is hafte nahi hoga kyunke bank se jawab nahi aaya",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "mix-1": {
@@ -104,14 +113,20 @@
       "ai": {
         "text": "Thank you email: aaj raat bhejna hai\nRelocation: pata nahi, poochna hai\nNext round: take-home task, 4 din milenge, shayad agle hafte aaye\nSalary: 65k bola, unhon ne kuch nahi kaha\nInterview: offline sync ke baare mein poocha, conflicts mention karna bhool gaya",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "mix-5": {
       "ai": {
         "text": "Faisla: January sale tak wait karna hai\nBrightness: Kam rakhni hai tab tak\nBackup: This weekend lena hai just in case\nReceipt: Gaari mein hai",
         "flags": [],
-        "mark": null
+        "mark": {
+          "points": 2,
+          "invented": false
+        }
       }
     },
     "trick-1": {
