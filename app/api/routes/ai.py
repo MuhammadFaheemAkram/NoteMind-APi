@@ -18,7 +18,8 @@ EXAMPLE = 'data: {"delta": "Use "}\n\ndata: {"delta": "OTP."}\n\ndata: {"done": 
     responses={
         200: {
             "description": "Pieces of text, then one `done` or `error`. A stream that ends "
-            "without either is broken. Errors: `AI_BUSY`, `AI_UNAVAILABLE`, `AI_BAD_ANSWER`, "
+            "without either is broken. Only `done` means that there are no action items. "
+            "Errors: `AI_BUSY`, `AI_UNAVAILABLE`, `AI_BAD_ANSWER`, "
             "`INTERNAL_ERROR`.",
             "content": {"text/event-stream": {"example": EXAMPLE}},
         },

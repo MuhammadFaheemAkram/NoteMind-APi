@@ -164,7 +164,9 @@ data: {"error": "AI_UNAVAILABLE"}
 
 Once a stream has started, the HTTP status is already sent as 200. A later failure must arrive as an `error` line. A stream that ends without `done` or `error` counts as broken.
 
-Summaries and key points are sent as plain lines without bullet marks. Each app adds its own.
+Summaries, action items and key points are sent as plain lines without bullet marks. Each app adds its own.
+
+A note without action items gives a stream with only `done`. Each app shows its own words for that.
 
 ---
 

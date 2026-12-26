@@ -4,6 +4,7 @@ import logging
 from collections.abc import AsyncGenerator
 from contextlib import aclosing
 
+from app.ai.action_items import stream_action_items
 from app.ai.client import AiClient, AiError, AiProblem
 from app.ai.summary import stream_summary
 from app.core.sse import Event
@@ -21,14 +22,21 @@ ERROR_CODES = {
 }
 
 
+def start_tool(ai: AiClient, request: StreamRequest) -> AsyncGenerator[str]:
+    match request.tool:
+        case "summary":
+            return stream_summary(ai, request.content, max_points=request.max_points)
+        case "action_items":
+            return stream_action_items(ai, request.content)
+
+
 async def stream_tool(ai: AiClient, request: StreamRequest) -> AsyncGenerator[Event]:
     """
     The status 200 is already sent, so a failure becomes an `error` event. Exactly one `done`
     or `error` ends the stream. When the caller has left, nothing more is sent.
     """
     try:
-        answer = stream_summary(ai, request.content, max_points=request.max_points)
-        async with aclosing(answer):
+        async with aclosing(start_tool(ai, request)) as answer:
             async for piece in answer:
                 yield {"delta": piece}
     except AiError as error:

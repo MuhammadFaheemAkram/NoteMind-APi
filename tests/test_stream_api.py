@@ -97,6 +97,28 @@ async def test_a_failure_is_the_last_event(
     assert read_events(answer.text) == [*events[:-1], {"error": events[-1]}]
 
 
+async def test_action_items(
+    client: AsyncClient, auth: dict[str, str], use_gemini: UseGemini
+) -> None:
+    sent: list[httpx2.Request] = []
+    use_gemini(Events(delta("Call "), delta("the bank"), completed()).response(), sent)
+
+    response = await client.post(URL, headers=auth, json={**NOTE, "tool": "action_items"})
+
+    assert read_events(response.text) == [{"delta": "Call "}, {"delta": "the bank"}, {"done": True}]
+    assert "things to do" in json.loads(sent[0].content)["system_instruction"]
+
+
+async def test_no_action_items_is_only_done(
+    client: AsyncClient, auth: dict[str, str], use_gemini: UseGemini
+) -> None:
+    use_gemini(Events(delta("NO"), delta("NE"), completed()).response())
+
+    response = await client.post(URL, headers=auth, json={**NOTE, "tool": "action_items"})
+
+    assert read_events(response.text) == [{"done": True}]
+
+
 async def test_a_bug_is_the_last_event_too(client: AsyncClient, auth: dict[str, str]) -> None:
     class Broken:
         async def stream(self, **_: str):  # noqa: ANN202
