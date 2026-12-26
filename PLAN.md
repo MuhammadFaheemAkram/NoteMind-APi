@@ -129,7 +129,7 @@ Android (Room)     iOS (SwiftData)     Flutter (drift, last)
 | `notes` | id, device_id, local_id (text), title, content, content_hash, updated_at, indexed_at |
 | `note_chunks` | id, note_id, position, text, embedding, embedding_model |
 | `questions` | id, question, answer, source_chunk_ids, rating, created_at |
-| `llm_calls` | purpose, model, input_tokens, output_tokens, cost_usd, duration_ms, success |
+| `llm_calls` | purpose, model, input_tokens, output_tokens, cost_usd, duration_ms, ended, created_at |
 | `agent_runs` | id, steps, proposals, created_at (Phase 13) |
 
 `device_id` plus `local_id` is unique. `device_id` is a random id made on first launch. `local_id` is stored as text, because Android and iOS use UUIDs and Flutter uses numbers. Imported learning notes use the fixed `device_id` value `library`.
@@ -229,7 +229,7 @@ Use the same Gemini model as OrderDesk. Paid prices per million tokens, checked 
 
 - **Assumptions:** a summary is 1,500 tokens in and 300 out, a question is 3,000 in and 400 out, and an answer test is 30 questions plus grading. Thinking tokens count as output, so real costs can be higher.
 - **Price change:** until 31 December 2026, `gemini-3.8-flash` costs half of the price shown.
-- **Embeddings:** `gemini-embedding-001` is $0.15 per million tokens. Indexing 500 notes costs about 2 cents.
+- **Embeddings:** `gemini-embedding-2` is $0.20 per million tokens. Indexing 500 notes costs about 3 cents.
 - **Speech to text** is not included. Check its price in Phase 12.
 
 **The chat and embedding models above have a free tier, with two catches:**
@@ -298,12 +298,12 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 **You learn:** embeddings, splitting text, vector columns.
 
-- [ ] PostgreSQL with the pgvector extension, and the tables from section 6
-- [ ] The three sync endpoints, tested with a script that pretends to be a phone
-- [ ] Split long notes by paragraph, and keep the title with every piece
-- [ ] Create embeddings, and only again when the text has changed
-- [ ] Import your learning notes as the `library`
-- [ ] Print the five closest pieces for a few questions and look at them
+- [x] PostgreSQL with the pgvector extension, and the tables from section 6 (`questions` comes in phase 6, `agent_runs` in phase 13)
+- [x] The three sync endpoints, tested with a script that pretends to be a phone
+- [x] Split long notes by paragraph, and keep the title with every piece
+- [x] Create embeddings, and only again when the text has changed
+- [x] Import your learning notes as the `library`
+- [x] Print the five closest pieces for a few questions and look at them
 
 **Done when:** editing one note re-indexes only that note, and you can explain why two pieces with no shared words can still match.
 

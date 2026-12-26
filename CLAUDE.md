@@ -2,18 +2,15 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
-**Next phase:** 4
-**Handoff note:** phases 1 to 3 are finished (`docs/PHASE_3_SUMMARY.md`). Phase 4 is in progress.
-- **Works:** five tools in `POST /api/v1/ai/stream` (all above 80%, `evals/SCORES.md`), and `POST /api/v1/ai/tasks` (95% found, 97% right, `evals/TASK_SCORES.md`).
-- **Phase 4:** sync, splitting (`app/ai/splitting.py`, pieces of 1,500 letters), embeddings (`gemini-embedding-2`, 768 numbers, my choice) and indexing in the background (`app/services/indexer.py`) work, also on a real server. `indexed_at` is empty while a note waits. The daily limit goes on after a restart. Databases: `notemind_db` and `notemind_test_db`.
-- **Library:** 158 public learning notes in 163 pieces (`scripts/import_library.py`), and `scripts/search.py "question"` prints the closest five.
-- **Left in phase 4:** only finishing the phase. I skipped the explanation for now.
-- **For phase 5:** "stop the old answer when a new question comes" finds the right note first in English, but at place 13 in Roman Urdu. Long notes about many topics (`notemind-flutter`) land low, place 48 to 63. A question about biryani still gets 0.54, and a right note only 0.62, so one fixed limit won't work.
+**Next phase:** 5
+**Handoff note:** phases 1 to 4 are finished (`docs/PHASE_4_SUMMARY.md`). Phase 5 is not started, ask me first.
+- **Works:** five tools in `POST /api/v1/ai/stream` (all above 80%, `evals/SCORES.md`), `POST /api/v1/ai/tasks` (95% found, 97% right, `evals/TASK_SCORES.md`), and sync with indexing in the background. Databases: `notemind_db` (with the library, 158 public learning notes) and `notemind_test_db`.
+- **For phase 5:** `python -m scripts.search "question"` prints the closest five. "Stop the old answer when a new question comes" finds the right note first in English, but at place 13 in Roman Urdu. Notes about many topics (`notemind-flutter`) land low. Biryani gets 0.54 and a right note only 0.62, so one fixed limit won't work. At most 5 embedding calls at once.
 - **Scoring:** `python -m evals.run <tool>` and `python -m evals.mark <tool>`, and `python -m evals.run_tasks --note "..."` for tasks. Never tune a prompt on the new notes (`--new`).
 - **Open:** is the moved design review (`en-2`) a task? The AI says yes, my list doesn't have it.
 - **Known limits:** the summary still makes up a reason sometimes (`ru-3`). Next week's call (`ru-1`) is never found. A few calls take 20 to 35 seconds, probably a stuck first try.
 - **Decisions:** the app sends the day the note was written, not today, and matches old tasks by overlapping quotes. No exact day, no date. Ask answers in the language of the question. A flag from code means "look at this", not "wrong".
-- **Free tier:** 500 calls a day for this model, probably shared with OrderDesk. Only made-up notes.
+- **Free tier:** 500 calls a day for this model, probably shared with OrderDesk. Only made-up and public notes.
 - **To learn:** four topics are in "Come back to this" (`docs/LEARNING_NOTES.md`).
 
 Update both lines at the end of every session. Keep the note under 10 lines: what works, what is left, any decision made.
