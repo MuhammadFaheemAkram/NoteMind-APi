@@ -11,6 +11,14 @@ def test_the_test_notes(note: EvalNote) -> None:
     assert find_language(note.text) == (Language.ENGLISH if english else Language.ROMAN_URDU)
 
 
+@pytest.mark.parametrize("note", load_notes(), ids=lambda note: note.id)
+def test_the_test_questions(note: EvalNote) -> None:
+    """Written by hand: which questions in notes.md are in Roman Urdu."""
+    urdu = note.group == "ru" or note.id in ("mix-2", "mix-3")
+
+    assert find_language(note.question) == (Language.ROMAN_URDU if urdu else Language.ENGLISH)
+
+
 @pytest.mark.parametrize(
     ("text", "language"),
     [

@@ -119,6 +119,17 @@ async def test_no_action_items_is_only_done(
     assert read_events(response.text) == [{"done": True}]
 
 
+async def test_ask(client: AsyncClient, auth: dict[str, str], use_gemini: UseGemini) -> None:
+    sent: list[httpx2.Request] = []
+    use_gemini(Events(delta("By 3 am."), completed()).response(), sent)
+    question = {"tool": "ask", "question": " When do I leave? "}
+
+    response = await client.post(URL, headers=auth, json={**NOTE, **question})
+
+    assert read_events(response.text) == [{"delta": "By 3 am."}, {"done": True}]
+    assert "<question>\nWhen do I leave?\n</question>" in sent[0].content.decode("unicode_escape")
+
+
 async def test_a_bug_is_the_last_event_too(client: AsyncClient, auth: dict[str, str]) -> None:
     class Broken:
         async def stream(self, **_: str):  # noqa: ANN202
@@ -150,8 +161,24 @@ async def test_the_note_and_the_answer_are_never_logged(
 
 @pytest.mark.parametrize(
     "change",
-    [{"content": "  \n"}, {"content": "x" * 20_001}, {"tool": "poem"}, {"max_points": 0}],
-    ids=["empty", "too long", "unknown tool", "no points"],
+    [
+        {"content": "  \n"},
+        {"content": "x" * 20_001},
+        {"tool": "poem"},
+        {"max_points": 0},
+        {"tool": "ask"},
+        {"tool": "ask", "question": " "},
+        {"tool": "ask", "question": "x" * 501},
+    ],
+    ids=[
+        "empty",
+        "too long",
+        "unknown tool",
+        "no points",
+        "no question",
+        "empty question",
+        "long question",
+    ],
 )
 async def test_bad_input_never_reaches_the_model(
     client: AsyncClient, auth: dict[str, str], use_gemini: UseGemini, change: dict[str, object]

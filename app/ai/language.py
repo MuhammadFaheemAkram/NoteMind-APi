@@ -1,5 +1,5 @@
 """
-Finds the language of a note by counting small, common words. No AI.
+Finds the language of a note or a question by counting small, common words. No AI.
 
 The model sometimes answered a Roman Urdu note in English when it had to find out by itself.
 """
@@ -10,9 +10,12 @@ from enum import StrEnum
 # Only words that other languages don't use: "se", "ne", "mein" and "tak" are missing on purpose.
 URDU_WORDS = set(
     "hai hain ka ki ke ko nahi nahin nai aur tha thi thay hua hui huay gaya gayi karna karni "
-    "karne kar raha rahi rahe bhi lekin abhi baad liye wala wali hoga hogi".split()
+    "karne kar raha rahi rahe bhi lekin abhi baad liye wala wali hoga hogi "
+    "kya kab kaun kyun kyon kahan kitna kitne kitni".split()
 )
-ENGLISH_WORDS = set("the and with my they this that are from but".split())
+ENGLISH_WORDS = set(
+    "the and with my they this that are from but what when which who where why how did does".split()
+)
 ENOUGH = 0.05  # of all words
 
 

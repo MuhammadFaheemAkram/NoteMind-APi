@@ -5,6 +5,7 @@ from collections.abc import AsyncGenerator
 from contextlib import aclosing
 
 from app.ai.action_items import stream_action_items
+from app.ai.ask import stream_answer
 from app.ai.client import AiClient, AiError, AiProblem
 from app.ai.summary import stream_summary
 from app.core.sse import Event
@@ -28,6 +29,8 @@ def start_tool(ai: AiClient, request: StreamRequest) -> AsyncGenerator[str]:
             return stream_summary(ai, request.content, max_points=request.max_points)
         case "action_items":
             return stream_action_items(ai, request.content)
+        case "ask":
+            return stream_answer(ai, request.content, request.question or "")
 
 
 async def stream_tool(ai: AiClient, request: StreamRequest) -> AsyncGenerator[Event]:
