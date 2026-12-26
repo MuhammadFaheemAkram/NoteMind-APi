@@ -1,11 +1,19 @@
 from collections.abc import Collection
+from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import case, delete, select
+from sqlalchemy import case, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Note
+from app.models import Note, NoteChunk
+
+
+@dataclass(frozen=True)
+class Match:
+    note: Note
+    chunk: NoteChunk
+    closeness: float  # 1 is the same direction. Only good for the order, see try_embeddings.py
 
 
 class NoteRepository:
@@ -46,3 +54,53 @@ class NoteRepository:
 
     async def delete_all(self, device_id: str) -> None:
         await self._db.execute(delete(Note).where(Note.device_id == device_id))
+
+    async def get_waiting(self, limit: int) -> list[Note]:
+        """In a random order, so that one note that always fails can't block the others."""
+        waiting = select(Note).where(Note.indexed_at.is_(None))
+        return list(await self._db.scalars(waiting.order_by(func.random()).limit(limit)))
+
+    async def save_chunks(
+        self, note: Note, chunks: list[tuple[str, list[float]]], embedding_model: str
+    ) -> None:
+        """Replace the pieces. Does nothing when the note was changed or deleted meanwhile."""
+        same_text = (Note.id == note.id, Note.content_hash == note.content_hash)
+        if await self._db.scalar(select(Note.id).where(*same_text).with_for_update()) is None:
+            return
+        await self._db.execute(delete(NoteChunk).where(NoteChunk.note_id == note.id))
+        self._db.add_all(
+            NoteChunk(
+                note_id=note.id,
+                position=position,
+                text=text,
+                embedding=embedding,
+                embedding_model=embedding_model,
+            )
+            for position, (text, embedding) in enumerate(chunks)
+        )
+        await self._db.flush()
+        await self._db.execute(update(Note).where(Note.id == note.id).values(indexed_at=func.now()))
+
+    async def forget_other_models(self, embedding_model: str) -> int:
+        """Let notes wait again when their pieces come from a model that we don't use now."""
+        others = select(NoteChunk.note_id).where(NoteChunk.embedding_model != embedding_model)
+        result = await self._db.execute(
+            update(Note)
+            .where(Note.id.in_(others), Note.indexed_at.is_not(None))
+            .values(indexed_at=None)
+        )
+        return result.rowcount
+
+    async def find_closest(
+        self, embedding: list[float], *, device_ids: Collection[str], limit: int
+    ) -> list[Match]:
+        """Waiting notes are left out: their pieces still have the old text."""
+        distance = NoteChunk.embedding.cosine_distance(embedding)
+        rows = await self._db.execute(
+            select(Note, NoteChunk, (1 - distance).label("closeness"))
+            .join(NoteChunk, NoteChunk.note_id == Note.id)
+            .where(Note.device_id.in_(device_ids), Note.indexed_at.is_not(None))
+            .order_by(distance)
+            .limit(limit)
+        )
+        return [Match(note, chunk, closeness) for note, chunk, closeness in rows]

@@ -7,26 +7,41 @@ Run (project root, virtual env active):
 Docs: http://127.0.0.1:8018/docs
 """
 
+import asyncio
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Coroutine
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from app.ai.call_log import log_call
 from app.ai.client import AiCall, GeminiClient, connect_to_gemini
+from app.ai.embeddings import GeminiEmbedder
 from app.api.router import api_router
 from app.api.routes import health
 from app.core.config import settings
-from app.core.database import engine
+from app.core.database import NO_DATABASE, SessionLocal, engine
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
 from app.core.middleware import RequestContextMiddleware
+from app.services.call_log import CallLog
 from app.services.daily_budget import DailyBudget
+from app.services.indexer import Indexer
 
 # Configure logging first, so everything below can log.
 setup_logging(settings.log_level, settings.log_json)
 logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def running(work: Coroutine[None, None, None]) -> AsyncIterator[None]:
+    """Work in the background, until the server stops."""
+    task = asyncio.create_task(work)
+    try:
+        yield
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
 
 
 @asynccontextmanager
@@ -36,14 +51,26 @@ async def connected_ai(api: FastAPI) -> AsyncIterator[None]:
         yield
         return
 
+    budget: DailyBudget = api.state.budget
+    calls = CallLog(SessionLocal)
+    try:
+        budget.add_earlier(await calls.spent_today())
+    except NO_DATABASE:
+        logger.error("No database: the daily limit starts at zero")
+
     def record(call: AiCall) -> None:
         log_call(call)
-        api.state.budget.add(call)
+        calls.add(call, budget.add(call))
 
     gemini = connect_to_gemini(settings.gemini_api_key.get_secret_value())
-    api.state.ai = GeminiClient(gemini, model=settings.gemini_model, record=record)
-    yield
-    api.state.ai = None
+    indexer = Indexer(GeminiEmbedder(gemini, record=record), budget, SessionLocal)
+    async with running(calls.run()):
+        async with running(indexer.run()):
+            api.state.ai = GeminiClient(gemini, model=settings.gemini_model, record=record)
+            api.state.indexer = indexer
+            yield
+            api.state.ai = api.state.indexer = None
+        await calls.finish()
     await gemini.aio.aclose()
 
 
@@ -61,7 +88,7 @@ app = FastAPI(
     version=settings.app_version,
     description="The AI assistant behind the NoteMind apps.",
 )
-app.state.ai = None  # set at startup, when there is a key
+app.state.ai = app.state.indexer = None  # set at startup, when there is a key
 app.state.budget = DailyBudget(settings.daily_limit_usd)
 register_exception_handlers(app)
 app.add_middleware(RequestContextMiddleware)

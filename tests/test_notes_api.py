@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.core.database import SessionLocal
+from app.main import app
 from app.models import Note
 
 URL = "/api/v1/notes"
@@ -206,3 +207,20 @@ async def test_no_database_is_a_clear_error(client: AsyncClient, auth: dict[str,
 
     assert response.status_code == 503
     assert response.json()["code"] == "UNAVAILABLE"
+
+
+async def test_an_upload_wakes_the_indexer(phone: Phone, monkeypatch: pytest.MonkeyPatch) -> None:
+    class FakeIndexer:
+        woken = 0
+
+        def wake(self) -> None:
+            self.woken += 1
+
+    indexer = FakeIndexer()
+    monkeypatch.setattr(app.state, "indexer", indexer)
+    phone.write("1", "Bank jana hai")
+
+    await phone.sync()
+    await phone.sync()  # nothing new
+
+    assert indexer.woken == 1

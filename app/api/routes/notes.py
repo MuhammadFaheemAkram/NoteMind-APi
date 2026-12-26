@@ -1,10 +1,11 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 
 from app.api.deps import Db
 from app.schemas.errors import ErrorResponse
 from app.schemas.notes import DeviceId, SyncRequest, SyncResponse, UploadRequest, UploadResponse
+from app.services.indexer import Indexer
 from app.services.note_service import NoteService
 
 router = APIRouter(
@@ -14,8 +15,10 @@ router = APIRouter(
 )
 
 
-async def get_service(db: Db) -> NoteService:
-    return NoteService(db)
+async def get_service(request: Request, db: Db) -> NoteService:
+    indexer: Indexer | None = request.app.state.indexer
+    # Without an AI, notes are only stored. They are indexed when there is one.
+    return NoteService(db, on_new_notes=indexer.wake if indexer else lambda: None)
 
 
 Service = Annotated[NoteService, Depends(get_service)]

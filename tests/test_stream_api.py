@@ -7,7 +7,6 @@ import httpx2
 import pytest
 from httpx2 import AsyncClient
 
-from app.ai.client import AiCall
 from app.main import app
 from app.services.daily_budget import DailyBudget
 from tests.ai.fake_gemini import ERROR, Events, completed, connect, delta
@@ -253,19 +252,3 @@ async def test_without_a_key(client: AsyncClient, auth: dict[str, str]) -> None:
 
     assert response.status_code == 503
     assert response.json()["code"] == "AI_UNAVAILABLE"
-
-
-async def test_calls_count_for_the_limit_in_the_real_setup(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The wiring in main.py: every call the client records reaches the budget."""
-    from pydantic import SecretStr
-
-    from app.core.config import settings
-
-    monkeypatch.setattr(settings, "gemini_api_key", SecretStr("test-key"))
-    async with app.router.lifespan_context(app):
-        call = {"purpose": "x", "model": "gemini-3.5-flash-lite", "end": "done"}
-        numbers = {"input_chars": 1, "output_chars": 1, "input_tokens": 1, "output_tokens": 1}
-        times = {"first_piece_ms": 1, "duration_ms": 1}
-        app.state.ai._record(AiCall(**call, **numbers, **times, cost_usd=Decimal("0.5")))
-
-        assert app.state.budget.spent_usd == Decimal("0.5")

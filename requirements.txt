@@ -13,3 +13,5 @@ SQLAlchemy[asyncio]==2.1.9
 asyncpg==0.32.0
 # Changes to the tables, step by step
 alembic==1.20.1
+# The column type for embeddings
+pgvector==0.5.1

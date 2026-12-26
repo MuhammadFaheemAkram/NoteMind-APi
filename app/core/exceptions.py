@@ -67,6 +67,7 @@ class DailyLimitError(AppError):
 
     def __init__(self, retry_after_seconds: int) -> None:
         super().__init__("The AI has reached its limit for today.")
+        self.retry_after_seconds = retry_after_seconds
         self.headers = {"Retry-After": str(retry_after_seconds)}
 
 

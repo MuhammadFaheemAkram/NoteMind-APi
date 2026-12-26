@@ -2,6 +2,7 @@
 
 import hashlib
 import logging
+from collections.abc import Callable
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,8 +14,9 @@ logger = logging.getLogger(__name__)
 
 
 class NoteService:
-    def __init__(self, db: AsyncSession) -> None:
+    def __init__(self, db: AsyncSession, on_new_notes: Callable[[], None]) -> None:
         self._db = db
+        self._on_new_notes = on_new_notes
         self._notes = NoteRepository(db)
 
     async def sync(self, request: SyncRequest) -> SyncResponse:
@@ -48,6 +50,7 @@ class NoteService:
             ]
         )
         await self._db.commit()
+        self._on_new_notes()
         return len(request.notes)
 
     async def forget(self, device_id: UUID) -> None:

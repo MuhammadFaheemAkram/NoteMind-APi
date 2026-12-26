@@ -1,8 +1,8 @@
 """
 Stops new AI calls when today's money is used up.
 
-Kept in memory until there is a database (phase 4): a restart starts again at zero, and it
-only works with one server process.
+Counts in memory, so it only works with one server process. After a restart it goes on with what
+the database knows (call_log.py).
 """
 
 from collections.abc import Callable
@@ -33,9 +33,17 @@ class DailyBudget:
         self._start_new_day()
         return self._spent_usd
 
-    def add(self, call: AiCall) -> None:
+    def add(self, call: AiCall) -> Decimal:
+        """Count this call, and give back what it cost."""
         self._start_new_day()
-        self._spent_usd += call.cost_usd if call.cost_usd is not None else _estimate(call)
+        cost_usd = call.cost_usd if call.cost_usd is not None else _estimate(call)
+        self._spent_usd += cost_usd
+        return cost_usd
+
+    def add_earlier(self, spent_usd: Decimal) -> None:
+        """What was spent today before the server started."""
+        self._start_new_day()
+        self._spent_usd += spent_usd
 
     def check(self) -> None:
         """Raise DailyLimitError when nothing is left. A call that has started may finish."""

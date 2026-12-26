@@ -85,6 +85,7 @@ def tables() -> None:
 
     async def create() -> None:
         async with test_engine.begin() as connection:
+            await connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
             await connection.run_sync(Base.metadata.drop_all)
             await connection.run_sync(Base.metadata.create_all)
 
