@@ -8,8 +8,10 @@ It shows only totals, so that you mark with fresh eyes. Then: python -m evals.ma
 
 import argparse
 import asyncio
+from collections.abc import Awaitable, Callable
 from contextlib import aclosing
 from datetime import date
+from functools import partial
 
 from app.ai.client import AiCall, AiClient, AiError, AiProblem, GeminiClient, connect_to_gemini
 from app.core.config import settings
@@ -26,12 +28,11 @@ class NothingLeftToday(Exception):
     pass
 
 
-async def ask(ai: AiClient, tool: EvalTool, note: EvalNote, *, usual_wait: int = 60) -> str:
-    """The whole answer. Tries again when Gemini is busy or stops, but doesn't wait for tomorrow."""
+async def keep_trying[T](call: Callable[[], Awaitable[T]], name: str, usual_wait: int = 60) -> T:
+    """Tries again when Gemini is busy or stops, but doesn't wait for tomorrow."""
     for attempt in range(1, TRIES + 1):
         try:
-            async with aclosing(tool.start(ai, note)) as pieces:
-                return "".join([piece async for piece in pieces])
+            return await call()
         except AiError as error:
             if error.problem not in (AiProblem.BUSY, AiProblem.UNAVAILABLE):
                 raise
@@ -42,24 +43,38 @@ async def ask(ai: AiClient, tool: EvalTool, note: EvalNote, *, usual_wait: int =
                 raise NothingLeftToday(f"Try again in {seconds // 60 + 1} minutes") from error
             if attempt == TRIES:
                 raise
-            print(f"{note.id}: {error.problem}, trying again in {seconds} s")
+            print(f"{name}: {error.problem}, trying again in {seconds} s")
             await asyncio.sleep(seconds)
     raise AssertionError("not reached")
+
+
+async def one_by_one[T](calls: list[Callable[[], Awaitable[T]]], pause: float) -> list[T | AiError]:
+    """Starts one call every few seconds. NothingLeftToday stops all of them at once."""
+
+    async def later(position: int, call: Callable[[], Awaitable[T]]) -> T | AiError:
+        await asyncio.sleep(position * pause)
+        try:
+            return await call()
+        except AiError as error:
+            return error
+
+    return await asyncio.gather(*(later(i, call) for i, call in enumerate(calls)))
+
+
+async def ask(ai: AiClient, tool: EvalTool, note: EvalNote, *, usual_wait: int = 60) -> str:
+    """The whole answer."""
+
+    async def read() -> str:
+        async with aclosing(tool.start(ai, note)) as pieces:
+            return "".join([piece async for piece in pieces])
+
+    return await keep_trying(read, note.id, usual_wait)
 
 
 async def ask_all(
     ai: AiClient, tool: EvalTool, notes: list[EvalNote], pause: float
 ) -> list[str | AiError]:
-    """Starts one call every few seconds. NothingLeftToday stops all of them at once."""
-
-    async def later(position: int, note: EvalNote) -> str | AiError:
-        await asyncio.sleep(position * pause)
-        try:
-            return await ask(ai, tool, note)
-        except AiError as error:
-            return error
-
-    return await asyncio.gather(*(later(i, note) for i, note in enumerate(notes)))
+    return await one_by_one([partial(ask, ai, tool, note) for note in notes], pause)
 
 
 def build_answer(tool: EvalTool, note: EvalNote, text: str) -> Answer:

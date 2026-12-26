@@ -7,15 +7,13 @@ Find the tasks in one made-up note, a few times. Calls the real Gemini.
 
 import argparse
 import asyncio
-from datetime import date
 
 from app.ai.call_log import log_call
 from app.ai.client import AiError, GeminiClient, connect_to_gemini
 from app.ai.tasks import FoundTasks, find_tasks
 from app.core.config import settings
 from evals.notes import load_notes
-
-WRITTEN_ON = date(2027, 3, 3)  # a Wednesday, the same day as in evals/tasks.md
+from evals.real_tasks import WRITTEN_ON
 
 
 def show(found: FoundTasks) -> None:
