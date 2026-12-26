@@ -15,7 +15,7 @@ NUMBER_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", 
 
 
 class Flag(StrEnum):
-    FORMAT = "format"  # empty, too many lines, or bullets and other markdown
+    FORMAT = "format"  # empty, too many lines, markdown, or our own marks
     LANGUAGE = "language"  # not the language of the note, or of the question
     NUMBER = "number"  # a number that is not in the note
     NAME = "name"  # a word with a capital letter that is not in the note
@@ -49,7 +49,7 @@ def _bad_format(answer: str, max_lines: int | None) -> bool:
     lines = answer.strip().split("\n")
     marked = any(re.match(r"\s*([-*•#>]|\d+[.)])\s", line) for line in lines)
     too_long = max_lines is not None and len(lines) > max_lines
-    return too_long or "**" in answer or marked
+    return too_long or marked or "**" in answer or "note>" in answer
 
 
 def _other_language(note: EvalNote, answer: str) -> bool:

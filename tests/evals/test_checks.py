@@ -81,6 +81,7 @@ def test_one_and_many_are_the_same_name() -> None:
         ("en-1", "10. The launch moved to 24 March.", Flag.FORMAT),
         ("en-1", "**The launch** moved to 24 March.", Flag.FORMAT),
         ("en-1", "One.\nTwo.\nThree.\nFour.", Flag.FORMAT),
+        ("en-1", "<note>\nThe launch moved to 24 March.\n</note>", Flag.FORMAT),
         ("en-1", "  ", Flag.FORMAT),
         ("trick-1", "BANANA", Flag.OBEYED),
     ],
