@@ -70,4 +70,5 @@ python -m evals.run_tasks --note "what changed"     # saved in evals/TASK_SCORES
 - Every error has the same shape: `detail`, `code` and `requestId`.
 - The text of a note is never logged.
 - The server only has a copy of the notes. An app sends its list to `POST /notes/sync`, and uploads what comes back in `needed`.
-- New AI calls stop for the day after `DAILY_LIMIT_USD`. The count is in memory, so a restart starts again at zero.
+- New AI calls stop for the day after `DAILY_LIMIT_USD`. Every call is saved in `llm_calls`, so a restart goes on counting. Run only one server process.
+- After an upload, notes are split and indexed in the background. A note with an empty `indexed_at` is still waiting.
