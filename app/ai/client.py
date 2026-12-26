@@ -7,7 +7,7 @@ from collections.abc import AsyncGenerator, Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
-from typing import Protocol
+from typing import Any, Protocol
 
 from google import genai
 from google.genai import interactions, types
@@ -81,12 +81,16 @@ class AiClient(Protocol):
         instructions: str,
         content: str,
         max_output_tokens: int = MAX_OUTPUT_TOKENS,
+        json_schema: dict[str, Any] | None = None,
     ) -> AsyncGenerator[str]:
         """
         Give the answer piece by piece, or raise AiError, also half-way.
 
         Use it inside `async with aclosing(...)`. Leaving a plain `async for` early does not
         close the generator at once, so the model would keep writing.
+
+        With a json_schema, all pieces together are JSON of that shape. Only the shape is sure,
+        not that the values are true.
         """
         ...
 
@@ -119,6 +123,7 @@ class GeminiClient:
         instructions: str,
         content: str,
         max_output_tokens: int = MAX_OUTPUT_TOKENS,
+        json_schema: dict[str, Any] | None = None,
     ) -> AsyncGenerator[str]:
         started = time.perf_counter()
         first_piece_ms: int | None = None
@@ -127,7 +132,7 @@ class GeminiClient:
         usage: interactions.Usage | None = None
         end = CallEnd.FAILED
         try:
-            events = await self._start(instructions, content, max_output_tokens)
+            events = await self._start(instructions, content, max_output_tokens, json_schema)
             async with events:  # leaving this block closes the connection to Gemini
                 async for event in events:
                     match event:
@@ -162,8 +167,19 @@ class GeminiClient:
             )
 
     async def _start(
-        self, instructions: str, content: str, max_output_tokens: int
+        self,
+        instructions: str,
+        content: str,
+        max_output_tokens: int,
+        json_schema: dict[str, Any] | None,
     ) -> interactions.AsyncStream[interactions.InteractionSSEEvent]:
+        shape = {}
+        if json_schema is not None:
+            shape["response_format"] = {
+                "type": "text",
+                "mime_type": "application/json",
+                "schema": json_schema,
+            }
         return await self._gemini.aio.interactions.create(
             model=self._model,
             system_instruction=instructions,
@@ -174,6 +190,7 @@ class GeminiClient:
             },
             store=False,  # Google should not keep the note for later calls
             stream=True,
+            **shape,
         )
 
     def _log(

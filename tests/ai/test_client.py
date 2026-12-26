@@ -55,6 +55,26 @@ async def test_gives_the_pieces_and_logs_the_cost() -> None:
     assert call.first_piece_ms is not None
 
 
+async def test_sends_the_shape_only_when_there_is_one() -> None:
+    sent: list[dict] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sent.append(json.loads(request.content))
+        return Events(delta("{}"), completed()).response()
+
+    client = connect(handler, lambda _: None)
+    for schema in (None, {"type": "object"}):
+        answer = client.stream(purpose="test", instructions="", content="x", json_schema=schema)
+        assert [piece async for piece in answer] == ["{}"]
+
+    assert "response_format" not in sent[0]
+    assert sent[1]["response_format"] == {
+        "type": "text",
+        "mime_type": "application/json",
+        "schema": {"type": "object"},
+    }
+
+
 async def test_leaving_early_hangs_up() -> None:
     calls: list[AiCall] = []
     pieces: list[str] = []
