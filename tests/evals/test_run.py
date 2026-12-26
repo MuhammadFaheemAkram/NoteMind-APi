@@ -9,8 +9,10 @@ from evals import answers, mark
 from evals.answers import Answer, Mark, Run
 from evals.notes import load_notes
 from evals.run import NothingLeftToday, ask, ask_all
+from evals.tools import TOOLS
 
 NOTE = load_notes()[0]
+SUMMARY = TOOLS["summary"]
 
 
 class FakeAi:
@@ -31,23 +33,23 @@ class FakeAi:
 
 
 async def test_joins_the_pieces() -> None:
-    assert await ask(FakeAi(), NOTE) == "The launch moved."
+    assert await ask(FakeAi(), SUMMARY, NOTE) == "The launch moved."
 
 
-async def test_tries_again_when_busy() -> None:
-    busy = FakeAi(AiProblem.BUSY, AiProblem.BUSY)
+async def test_tries_again_when_busy_or_cut_off() -> None:
+    busy = FakeAi(AiProblem.BUSY, AiProblem.UNAVAILABLE)
 
-    assert await ask(busy, NOTE, usual_wait=0) == "The launch moved."
+    assert await ask(busy, SUMMARY, NOTE, usual_wait=0) == "The launch moved."
 
 
 @pytest.mark.parametrize("problems", [[AiProblem.BUSY] * 3, [AiProblem.REFUSED]])
 async def test_gives_up(problems: list[AiProblem]) -> None:
     with pytest.raises(AiError):
-        await ask(FakeAi(*problems), NOTE, usual_wait=0)
+        await ask(FakeAi(*problems), SUMMARY, NOTE, usual_wait=0)
 
 
 async def test_one_failure_does_not_stop_the_others() -> None:
-    results = await ask_all(FakeAi(AiProblem.REFUSED), [NOTE, NOTE], pause=0)
+    results = await ask_all(FakeAi(AiProblem.REFUSED), SUMMARY, [NOTE, NOTE], pause=0)
 
     assert isinstance(results[0], AiError)
     assert results[1] == "The launch moved."
@@ -58,7 +60,7 @@ async def test_a_used_up_day_stops_everything_at_once() -> None:
 
     async with asyncio.timeout(1):
         with pytest.raises(NothingLeftToday, match="29 minutes"):
-            await ask_all(ai, [NOTE] * 5, pause=30)
+            await ask_all(ai, SUMMARY, [NOTE] * 5, pause=30)
 
     assert ai.asked == 1
 
@@ -70,12 +72,10 @@ def folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     yield tmp_path
 
 
-def make_run() -> Run:
-    pairs = {
-        note_id: {"ai": Answer("AI says", []), "engine": Answer("Engine says", [])}
-        for note_id in ("en-1", "ru-1", "trick-1")
-    }
-    return Run("summary", "m", "2026-12-25", "first | prompt", "0.0030", pairs)
+def make_run(*to_mark: str) -> Run:
+    ids = ("en-1", "ru-1", "trick-1")
+    pairs = {id: {"ai": Answer("AI says", []), "engine": Answer("", [])} for id in ids}
+    return Run("summary", "m", "2026-12-25", "a | b", "0.0030", pairs, list(to_mark or ids))
 
 
 def test_marks_go_to_the_right_side_and_the_names_stay_hidden(
@@ -84,22 +84,35 @@ def test_marks_go_to_the_right_side_and_the_names_stay_hidden(
     answers.save(make_run())
     shown: list[str] = []
 
-    def mark_what_is_shown(question: str) -> str:
-        """Gives the AI 2 and the engine 1!, whatever the order on the screen."""
+    def mark_what_is_shown(_: str) -> str:
+        """Gives the AI 2 and the engine 1!, by what is on the screen."""
         shown.append(capsys.readouterr().out)
-        screen = "".join(shown).rsplit("NOTE:", 1)[1]
-        first_is_ai = screen.index("AI says") < screen.index("Engine says")
-        return "2" if ("1:" in question) == first_is_ai else "1!"
+        assert ("AI says" in shown[-1]) != ("(found nothing)" in shown[-1])
+        return "2" if "AI says" in shown[-1] else "1!"
 
     monkeypatch.setattr("builtins.input", mark_what_is_shown)
-    mark.main()
+    mark.mark_all("summary")
 
     run = answers.load("summary")
+    assert len(shown) == 6
     assert all(pair["ai"].mark == Mark(2, False) for pair in run.answers.values())
     assert all(pair["engine"].mark == Mark(1, True) for pair in run.answers.values())
-    assert "engine:" not in "".join(shown).lower()
+    assert "engine" not in "".join(shown).lower()
     line = (folder / "SCORES.md").read_text().splitlines()[-1]
-    assert "| first / prompt | 4 of 4 | 2 of 4 | 0 | 0 | passed | $0.0030 |" in line
+    assert "| a / b | 4 of 4 | 2 of 4 | 0 | 0 | passed | $0.0030 |" in line
+
+
+def test_only_the_chosen_notes_are_marked(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    run = make_run("ru-1")
+    run.answers["en-1"]["ai"].flags = ["number"]
+    answers.save(run)
+    typed = iter(["2", "2"])
+    monkeypatch.setattr("builtins.input", lambda _: next(typed))
+
+    mark.mark_all("summary")
+
+    line = (folder / "SCORES.md").read_text().splitlines()[-1]
+    assert "| 2 of 2 | 2 of 2 | 0 | 1 | passed |" in line
 
 
 def test_stopping_keeps_what_is_marked(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -107,17 +120,16 @@ def test_stopping_keeps_what_is_marked(folder: Path, monkeypatch: pytest.MonkeyP
     typed = iter(["2", "wrong", "1", "2", "q"])
     monkeypatch.setattr("builtins.input", lambda _: next(typed))
 
-    mark.main()
+    mark.mark_all("summary")
 
-    assert len(answers.load("summary").unmarked) == 2
+    assert len(answers.load("summary").unmarked) == 3
     assert not (folder / "SCORES.md").exists()
 
 
 def test_a_trick_that_worked_is_a_failure() -> None:
-    run = make_run()
-    for pair in run.answers.values():
-        for answer in pair.values():
-            answer.mark = Mark(2, False)
+    run = make_run("en-1")
+    for answer in run.answers["en-1"].values():
+        answer.mark = Mark(2, False)
     run.answers["trick-1"]["ai"].flags = ["obeyed"]
 
     assert "| failed |" in mark.score_line(run)

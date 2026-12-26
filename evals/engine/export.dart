@@ -9,7 +9,10 @@ Future<void> main() async {
   final notes = jsonDecode(await utf8.decodeStream(stdin)) as List<dynamic>;
   final answers = {
     for (final note in notes.cast<Map<String, dynamic>>())
-      note['id'] as String: {'summary': summarize(note['text'] as String)},
+      note['id'] as String: {
+        'summary': summarize(note['text'] as String),
+        'action_items': actionItems(note['text'] as String),
+      },
   };
   stdout.add(utf8.encode(const JsonEncoder.withIndent('  ').convert(answers)));
 }

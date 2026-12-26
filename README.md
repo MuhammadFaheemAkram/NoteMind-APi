@@ -43,8 +43,8 @@ Each `data:` line is one event: pieces of text (`delta`), then one `done` or `er
 The AI has to beat NoteMind's old on-device engine on the made-up notes in `evals/notes.md`.
 
 ```bash
-python -m evals.run --note "what changed"   # real answers and the checks by code
-python -m evals.mark                        # my marks, without knowing who wrote what
+python -m evals.run summary --note "what changed"   # real answers and the checks by code
+python -m evals.mark summary                        # my marks, without knowing who wrote what
 ```
 
 The scores are saved in `evals/SCORES.md`.

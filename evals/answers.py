@@ -29,10 +29,13 @@ class Run:
     what_changed: str
     cost_usd: str
     answers: dict[str, dict[str, Answer]] = field(default_factory=dict)  # note id, then side
+    to_mark: list[str] = field(default_factory=list)  # note ids
 
     @property
-    def unmarked(self) -> list[str]:
-        return [id for id, pair in self.answers.items() if any(not a.mark for a in pair.values())]
+    def unmarked(self) -> list[tuple[str, str]]:
+        """Note id and side."""
+        pairs = [(id, side) for id in self.to_mark for side in SIDES]
+        return [(id, side) for id, side in pairs if not self.answers[id][side].mark]
 
 
 def path_of(tool: str) -> Path:
@@ -51,7 +54,7 @@ def load(tool: str) -> Run:
         id: {side: _answer(value) for side, value in pair.items()}
         for id, pair in data["answers"].items()
     }
-    return Run(**data)
+    return Run(**{"to_mark": list(data["answers"]), **data})  # older files don't have to_mark
 
 
 def _answer(value: dict) -> Answer:

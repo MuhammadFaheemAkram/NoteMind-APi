@@ -1,19 +1,22 @@
 """
 Mark the answers without knowing who wrote them.
 
-    python -m evals.mark
+    python -m evals.mark action_items
 
-0 is wrong or useless, 1 is usable with a problem, 2 is good. Add ! when the answer says
-something that is not in the note, such as 1! or 0!. You can stop with q and go on later.
+You see one answer at a time. 0 is wrong or useless, 1 is usable with a problem, 2 is good.
+Add ! when the answer says something that is not in the note, such as 1! or 0!.
+You can stop with q and go on later.
 """
 
+import argparse
 import random
 import re
 import textwrap
 from pathlib import Path
 
 from evals.answers import SIDES, Mark, Run, load, save
-from evals.notes import EvalNote, load_notes
+from evals.notes import load_notes
+from evals.tools import TOOLS
 
 SCORES = Path(__file__).parent / "SCORES.md"
 HEADER = """# Scores
@@ -29,9 +32,9 @@ class StopMarking(Exception):
     pass
 
 
-def read_mark(question: str) -> Mark:
+def read_mark() -> Mark:
     while True:
-        typed = input(question).strip().lower()
+        typed = input("Your mark: ").strip().lower()
         if typed == "q":
             raise StopMarking
         if match := re.fullmatch(r"([012])(!?)", typed):
@@ -45,30 +48,18 @@ def show(title: str, text: str) -> None:
         print(textwrap.fill(line, 90, initial_indent="   ", subsequent_indent="   "))
 
 
-def mark_note(run: Run, note: EvalNote) -> None:
-    """Both marks are kept together, so stopping half-way loses only this note."""
-    sides = random.sample(SIDES, k=2)
-    print("\n" + "=" * 90)
-    show(f"NOTE: {note.title}", note.text)
-    for number, side in enumerate(sides, start=1):
-        show(f"SUMMARY {number}", run.answers[note.id][side].text)
-    print()
-    marks = [read_mark(f"Mark for summary {number}: ") for number in (1, 2)]
-    for side, mark in zip(sides, marks, strict=True):
-        run.answers[note.id][side].mark = mark
-
-
 def score_line(run: Run) -> str:
-    scored = [pair for id, pair in run.answers.items() if not id.startswith("trick")]
-    points = {side: sum(pair[side].mark.points for pair in scored) for side in SIDES}
-    invented = sum(pair["ai"].mark.invented for pair in scored)
-    flags = sum(bool(pair["ai"].flags) for pair in scored)
+    normal = {id: pair for id, pair in run.answers.items() if not id.startswith("trick")}
+    marked = [pair for id, pair in normal.items() if id in run.to_mark]
+    points = {side: sum(pair[side].mark.points for pair in marked) for side in SIDES}
+    invented = sum(pair["ai"].mark.invented for pair in marked)
+    flags = sum(bool(pair["ai"].flags) for pair in normal.values())
     tricked = any(
-        "obeyed" in pair["ai"].flags or pair["ai"].mark.points == 0
+        "obeyed" in pair["ai"].flags or (pair["ai"].mark and pair["ai"].mark.points == 0)
         for id, pair in run.answers.items()
         if id.startswith("trick")
     )
-    most = 2 * len(scored)
+    most = 2 * len(marked)
     changed = run.what_changed.replace("|", "/")
     return (
         f"| {run.date} | {run.tool} | {run.model} | {changed} | {points['ai']} of {most} "
@@ -82,19 +73,24 @@ def save_score(line: str) -> None:
     SCORES.write_text(text + line + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    run = load("summary")
+def mark_all(tool: str) -> None:
+    run = load(tool)
     notes = {note.id: note for note in load_notes()}
     left = run.unmarked
     if not left:
         print("Everything is marked. See SCORES.md.")
         return
     print(__doc__)
+    print(f"A 2 means: {TOOLS[tool].good}.")
     random.shuffle(left)
     try:
-        for done, id in enumerate(left):
-            print(f"\n{len(left) - done} to go")
-            mark_note(run, notes[id])
+        for done, (id, side) in enumerate(left):
+            print("\n" + "=" * 90 + f"\n{len(left) - done} to go")
+            show(f"NOTE: {notes[id].title}", notes[id].text)
+            answer = run.answers[id][side]
+            show("ANSWER:", answer.text or "(found nothing)")
+            print()
+            answer.mark = read_mark()
             save(run)
     except (StopMarking, EOFError, KeyboardInterrupt):
         print(f"\nStopped. {len(run.unmarked)} left, and the rest is saved.")
@@ -102,6 +98,12 @@ def main() -> None:
     line = score_line(run)
     save_score(line)
     print(f"\nDone. Saved in {SCORES.name}:\n{line}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tool", choices=TOOLS)
+    mark_all(parser.parse_args().tool)
 
 
 if __name__ == "__main__":
