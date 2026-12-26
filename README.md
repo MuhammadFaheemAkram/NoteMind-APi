@@ -2,7 +2,7 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Built with FastAPI, in small phases: see [PLAN.md](PLAN.md).
 
-**Status:** Phase 1 is finished: a note goes in, and its summary is streamed back. See [the summary](docs/PHASE_1_SUMMARY.md).
+**Status:** Phase 2 is finished: five AI tools work on one note, and each has a score. See [the summary](docs/PHASE_2_SUMMARY.md).
 
 ## Run it
 
@@ -35,6 +35,8 @@ curl -N http://127.0.0.1:8018/api/v1/ai/stream \
   -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
   -d '{"tool": "summary", "content": "Login ke liye OTP use karenge, password nahi."}'
 ```
+
+The other tools are `action_items`, `ask` (also send a `question`), `improve_writing` and `key_points`.
 
 Each `data:` line is one event: pieces of text (`delta`), then one `done` or `error`. Press Ctrl+C half-way, and the log says `summary stopped`. `python -m scripts.try_stream` shows the pieces with their times, without a server.
 

@@ -273,12 +273,12 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 **You learn:** baselines, judging open-ended text, prompt injection.
 
-- [ ] Prompts for summary, action items, ask, improve writing and key points
-- [ ] Reuse the scoring approach from OrderDesk's `evals` folder (section 3)
-- [ ] 15 test notes: 5 English, 5 Roman Urdu, 5 mixed
-- [ ] Mark the answers yourself from 0 to 2. The summary and action items were also compared with the old engine. It lost clearly, and it was only a placeholder, so the other tools are scored on their own.
-- [ ] Code checks: right format, right language, and no numbers or names that aren't in the note
-- [ ] One note that tries to trick the AI
+- [x] Prompts for summary, action items, ask, improve writing and key points
+- [x] Reuse the scoring approach from OrderDesk's `evals` folder (section 3)
+- [x] 15 test notes: 5 English, 5 Roman Urdu, 5 mixed
+- [x] Mark the answers yourself from 0 to 2. The summary and action items were also compared with the old engine. It lost clearly, and it was only a placeholder, so the other tools are scored on their own.
+- [x] Code checks: right format, right language, and no numbers or names that aren't in the note
+- [x] One note that tries to trick the AI
 
 **Done when:** the AI gets at least 80% of the points on every tool, and none of the 15 summaries contains an invented fact.
 

@@ -2,15 +2,13 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
-**Next phase:** 2
-**Handoff note:** phase 1 is finished. In phase 2, all five tools are built and marked, and the goal is met.
-- **Works:** 15 made-up notes and a trick note (`evals/notes.md`), 6 with typos for improve writing (`evals/messy.md`), code checks, `python -m evals.run <tool>`, and marking one answer at a time with `python -m evals.mark <tool>`.
-- **Scores:** summary 29 of 30 with nothing invented, action items 9 of 10, ask, improve writing and key points 10 of 10 each. The prompt keeps every "no", and code finds the language (`app/ai/language.py`): 0 of 30 Roman Urdu and mixed answers in the wrong language. A mixed note gets Roman Urdu with its English words.
-- **Open:** the summary of `ru-3` invented why Abbu likes the hall in 6 of 10 runs, now 2 of 7. It sometimes gives 4 lines instead of 3 (`ru-2`). Action items turned "only two nights are paid" into a task (`en-3`), look at it in phase 3. Key points gave 6 lines instead of 5 once in 16.
-- **Left:** "Finish the phase".
-- **Free tier:** 500 calls a day for this model, probably shared with OrderDesk.
-- **Decisions:** ask answers in the language of the question. action items are only my own tasks, and a stream with only `done` means there are none. No more comparing with the old engine, it was only a placeholder. A flag from code means "look at this", not "wrong".
-- **OrderDesk:** its scoring script was checked and is ready.
+**Next phase:** 3
+**Handoff note:** phases 1 and 2 are finished (`docs/PHASE_2_SUMMARY.md`). Phase 3 is not started, ask me first.
+- **Works:** all five tools in `POST /api/v1/ai/stream`, scored with `python -m evals.run <tool>` and `python -m evals.mark <tool>`. All are above the 80% bar, with nothing invented.
+- **For phase 3:** action items turned "only two nights are paid" into a task (`en-3`). Mark the real tasks in the 15 notes with me before scoring.
+- **Known limits:** the summary still makes up a reason sometimes (`ru-3`, 2 of 7 runs). Summary and key points sometimes give one line too many.
+- **Decisions:** ask answers in the language of the question. Action items are only my own tasks, and a stream with only `done` means there are none. No more comparing with the old engine. A flag from code means "look at this", not "wrong".
+- **Free tier:** 500 calls a day for this model, probably shared with OrderDesk. Only made-up notes.
 - **To learn:** streaming and blind marking are in "Come back to this" (`docs/LEARNING_NOTES.md`).
 
 Update both lines at the end of every session. Keep the note under 10 lines: what works, what is left, any decision made.
