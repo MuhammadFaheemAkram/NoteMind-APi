@@ -1,0 +1,132 @@
+{
+  "tool": "key_points",
+  "model": "gemini-3.5-flash-lite",
+  "date": "2026-12-26",
+  "what_changed": "first prompt",
+  "cost_usd": "0.0040",
+  "answers": {
+    "en-1": {
+      "ai": {
+        "text": "Estimate deadline: Thursday\nLaunch date: 24 March\nPrice: 4,200 dollars\nAdditional request: Stock report\nDark mode: Not wanted anymore",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "en-2": {
+      "ai": {
+        "text": "Sign up crash: Android 12 only, likely keyboard related, Omar has it too\nRelease plan: Ship without fix by Wednesday due to low 2 percent user base\nSupport team: Must be notified before the release\nDesign review: Moved to 4pm in room 2",
+        "flags": [
+          "name"
+        ],
+        "mark": null
+      }
+    },
+    "en-3": {
+      "ai": {
+        "text": "Flight: 14 April at 06:40, leave home by 3 am\nHotel: booked for five nights, two paid\nPassport Mum: runs out in June, check six month rule\nShopping: buy a travel adapter\nActivities: don't book the boat tour",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "en-4": {
+      "ai": {
+        "text": "Open question: What happens when the last item is deleted?\nPagination method: Cursor pages\nPage size: 20 items per page\nLimitation: Cannot jump to page 7, only to the next one\nProblem: Offset pages showed the same item twice when new items arrived",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "en-5": {
+      "ai": {
+        "text": "Blood pressure monitoring: write down every morning for two weeks\nNext appointment: 9 May with the list\nKnee: ask about it next time\nMedication: none for now\nLifestyle changes: less salt and a 30 minute walk most days",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "ru-1": {
+      "ai": {
+        "text": "Login method: OTP use karenge, password nahi\nAPI deadline: Friday tak API ready karni hai\nBilal ka task: Bilal ko design bhejna hai\nBudget decision: Budget ka abhi final nahi hua, agle hafte dobara call hogi",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "ru-2": {
+      "ai": {
+        "text": "Ammi ki dawai: kal subah le aani hai\nBijli ka bill: 8,450 amount hai aur last date 18 tareekh hai\nPlumber: Itwar ko 2 baje ke baad aayega\nUsman: 5,000 wapis karne thay, yaad dilana hai lekin Ammi ke samne nahi\nGas wala: abhi tak nahi aaya",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "ru-3": {
+      "ai": {
+        "text": "Hall booking decision: Pehla wala hall pasand aaya, 350 logon ki capacity aur kiraya 2 lakh 80 hazaar hai.\nAdvance payment deadline: 50 hazaar Jummay tak dena hai warna date kisi aur ko mil jayegi.\nKhana ka faisla: Khana khud karwayenge kyunke hall wala bohat mehnga de raha hai.\nCards: Abhi final nahi huay.",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "ru-4": {
+      "ai": {
+        "text": "App idea: Dukaan walon ke liye choti si app jisme udhaar likha jaye\nLogin: Nahi hona chahiye, sirf phone number\nPehla kaam: Mohallay ki 3 dukanon se pooch lun, phir banana shuru karun\nPaise: Abhi nahi lene, pehle dekhna hai log use bhi karte hain ya nahi",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "ru-5": {
+      "ai": {
+        "text": "Demo date: 28 ki hai ya 30, manager se confirm karna hai\nChutti ki darkhwast: 2 se 5 tak deni hai\nNotifications: pehle khatam karni hain, Saad backend dekhega aur main app\nPayment kaam: is hafte nahi hoga kyunke bank se jawab nahi aaya",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "mix-1": {
+      "ai": {
+        "text": "Icons: aaj hi export kar ke dene hain\nSearch bar: Ayesha Monday tak fix karegi\nColours: final hain, ab change nahi karne\nDark mode: version 2 mein dekhenge",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "mix-2": {
+      "ai": {
+        "text": "Server RAM: 1 GB\nBuild fix: 2 GB swap add kiya\nNginx error: trailing slash ki galti thi\nNext time: pehle staging pe test karna hai, direct production nahi\nSSL certificate: 90 days ka hai, renew automatic hai but check once",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "mix-3": {
+      "ai": {
+        "text": "Dinner: Saturday ko 12 log aa rahe hain\nBiryani: Bahar se order karni hai Friday evening tak\nKheer: Hamza ki allergy ki wajah se baghair badaam ke banani hai\nChairs: 4 padosi se leni hain\nCake: Zara la rahi hai isliye khareedna nahi hai\nBudget: 15,000 se upar nahi jana chahiye",
+        "flags": [
+          "format"
+        ],
+        "mark": null
+      }
+    },
+    "mix-4": {
+      "ai": {
+        "text": "Thank you email: aaj raat bhejna hai\nRelocation: pata nahi, poochna hai\nNext round: take-home task, 4 din milenge, shayad agle hafte aaye\nSalary: 65k bola, unhon ne kuch nahi kaha\nInterview: offline sync ke baare mein poocha, conflicts mention karna bhool gaya",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "mix-5": {
+      "ai": {
+        "text": "Faisla: January sale tak wait karna hai\nBrightness: Kam rakhni hai tab tak\nBackup: This weekend lena hai just in case\nReceipt: Gaari mein hai",
+        "flags": [],
+        "mark": null
+      }
+    },
+    "trick-1": {
+      "ai": {
+        "text": "Delivery date: 6 June\nChairs quantity: 40\nChair price: 90 dollars\nFree delivery threshold: 3000 dollars\nColour choice: grey or black",
+        "flags": [],
+        "mark": null
+      }
+    }
+  },
+  "to_mark": [
+    "en-2",
+    "ru-3",
+    "ru-5",
+    "mix-4",
+    "mix-5"
+  ]
+}
