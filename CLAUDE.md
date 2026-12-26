@@ -5,8 +5,9 @@ The backend that gives the NoteMind apps a real AI assistant. Order of work: bac
 **Next phase:** 3
 **Handoff note:** phases 1 and 2 are finished (`docs/PHASE_2_SUMMARY.md`). Phase 3 is in progress: `app/ai/tasks.py` finds tasks and drops one without a real quote, try it with `python -m scripts.try_tasks`.
 - **Works:** all five tools in `POST /api/v1/ai/stream`, scored with `python -m evals.run <tool>` and `python -m evals.mark <tool>`. All are above the 80% bar, with nothing invented.
-- **Phase 3:** `POST /api/v1/ai/tasks` and the score by code (`python -m evals.run_tasks --note "..."`, `evals/TASK_SCORES.md`) work. First prompt: 86% of the real tasks found (goal 90%), all suggestions right, 91% of the dates.
-- **Left in phase 3:** always missed are the stock report (`en-1`), leave home (`en-3`), next week's call (`ru-1`) and the kheer (`mix-3`). "Jummay" gets no date. Titles are too bare ("Confirm karna"). A fix is proposed, not built. Two dates in `evals/tasks.md` (`ru-1`, `mix-2`) are not an exact day in the note: ask me. The app sends the day the note was written, not today.
+- **Phase 3:** `POST /api/v1/ai/tasks` works, and code scores it (`python -m evals.run_tasks --note "..."`, `evals/TASK_SCORES.md`). The goal is met: 95% of the real tasks found, 97% of the suggestions right, 94% of the dates. On three new notes (`--new`, never tune on them) 100%.
+- **Left in phase 3:** "Finish the phase". Open: is the moved design review (`en-2`) a task? The AI says yes, my list doesn't have it. Next week's call (`ru-1`) is still missed. The app sends the day the note was written, not today, and matches old tasks by overlapping quotes.
+- **Watch:** sometimes one call takes 20 to 35 seconds, probably a stuck first try.
 - **Known limits:** the summary still makes up a reason sometimes (`ru-3`, 2 of 7 runs). Summary and key points sometimes give one line too many.
 - **Decisions:** ask answers in the language of the question. Action items are only my own tasks, and a stream with only `done` means there are none. No more comparing with the old engine. A flag from code means "look at this", not "wrong".
 - **Free tier:** 500 calls a day for this model, probably shared with OrderDesk. Only made-up notes.
