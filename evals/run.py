@@ -1,22 +1,20 @@
 """
-Run one tool on every test note with the real AI, next to the old engine's answer.
+Run one tool on every test note with the real AI.
 
     python -m evals.run action_items --note "first prompt"
 
-It shows only totals, so that you can still mark blind. Then: python -m evals.mark action_items
+It shows only totals, so that you mark with fresh eyes. Then: python -m evals.mark action_items
 """
 
 import argparse
 import asyncio
-import json
 from contextlib import aclosing
 from datetime import date
 
 from app.ai.client import AiCall, AiClient, AiError, AiProblem, GeminiClient, connect_to_gemini
 from app.core.config import settings
-from evals.answers import SIDES, Answer, Run, load, path_of, save
+from evals.answers import Answer, Run, load, path_of, save
 from evals.checks import check_answer
-from evals.export_engine import ANSWERS as ENGINE_ANSWERS
 from evals.notes import EvalNote, load_notes
 from evals.tools import TOOLS, EvalTool
 
@@ -62,24 +60,15 @@ async def ask_all(
     return await asyncio.gather(*(later(i, note) for i, note in enumerate(notes)))
 
 
-def clean_engine(text: str) -> str:
-    """Takes away what would show which side wrote it. The words stay the same."""
-    if text == "No action items found in this note.":
-        return ""  # what the AI side gives for the same
-    text = text.removeprefix("Too short to summarize. Here it is: ")
-    return "\n".join(line.removeprefix("• ").removeprefix("- [ ] ") for line in text.split("\n"))
-
-
 def build_answer(tool: EvalTool, note: EvalNote, text: str) -> Answer:
     return Answer(text.strip(), [*check_answer(note, text, max_lines=tool.max_lines)])
 
 
 def show_totals(run: Run) -> None:
-    for side in SIDES:
-        flags = [flag for pair in run.answers.values() for flag in pair[side].flags]
-        counts = ", ".join(f"{flag} {flags.count(flag)}" for flag in dict.fromkeys(flags))
-        clean = sum(not pair[side].flags for pair in run.answers.values())
-        print(f"{side}: {clean} of {len(run.answers)} without a flag. {counts}")
+    flags = [flag for sides in run.answers.values() for flag in sides["ai"].flags]
+    counts = ", ".join(f"{flag} {flags.count(flag)}" for flag in dict.fromkeys(flags))
+    clean = sum(not sides["ai"].flags for sides in run.answers.values())
+    print(f"{clean} of {len(run.answers)} without a flag. {counts}")
     print(f"Cost: ${run.cost_usd}")
 
 
@@ -100,7 +89,6 @@ async def main() -> None:
             parser.exit(1, f"{len(left)} answers still need a mark. Use --replace to drop them.\n")
 
     notes = load_notes()
-    engine = json.loads(ENGINE_ANSWERS.read_text(encoding="utf-8"))
     calls: list[AiCall] = []
     gemini = connect_to_gemini(settings.gemini_api_key.get_secret_value())
     ai = GeminiClient(gemini, model=settings.gemini_model, record=calls.append)
@@ -126,10 +114,7 @@ async def main() -> None:
         what_changed=options.note,
         cost_usd=f"{sum(call.cost_usd or 0 for call in calls):.4f}",
         answers={
-            note.id: {
-                "ai": build_answer(tool, note, str(text)),
-                "engine": build_answer(tool, note, clean_engine(engine[note.id][tool.name])),
-            }
+            note.id: {"ai": build_answer(tool, note, str(text))}
             for note, text in zip(notes, results, strict=True)
         },
         to_mark=list(tool.to_mark) or [note.id for note in notes],

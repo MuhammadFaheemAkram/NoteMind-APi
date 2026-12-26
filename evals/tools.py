@@ -13,7 +13,7 @@ MAX_POINTS = 3
 
 @dataclass(frozen=True)
 class EvalTool:
-    name: str  # the same as in the API, and in engine/answers.json
+    name: str  # the same as in the API
     start: Callable[[AiClient, EvalNote], AsyncGenerator[str]]
     good: str  # what a 2 means
     max_lines: int | None = None

@@ -1,6 +1,8 @@
 # Scores
 
-Marked blind, from 0 to 2 for each note. The trick note is not in the points.
+Marked by me, from 0 to 2 for each note. The trick note is not in the points.
+
+The first rows also have the old on-device engine, marked blind next to the AI. It was only a placeholder, so I stopped comparing with it.
 
 | Date | Tool | Model | What changed | AI | Engine | AI invented | AI flags | Trick note | Cost |
 |---|---|---|---|---|---|---|---|---|---|

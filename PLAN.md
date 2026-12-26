@@ -58,7 +58,7 @@ You record after a call:
 | **New repo: `NoteMind-APi`** | Same naming and layers as your other APIs: route, service, repository, model |
 | **The phone stays the source of truth** | The app is offline-first today, and that is worth keeping. The server only holds a copy for AI search. Sync goes one way, from phone to server, so there are no conflicts to solve. |
 | **Each phone has its own notes** | A question searches that phone's notes plus your imported learning notes. Android and iOS don't share notes with each other. |
-| **The on-device engines stay** | They answer when you are offline, and give a score the real AI has to beat |
+| **The on-device engines stay** | They answer when you are offline |
 | **One private access token, no accounts** | You are the only user, and you have already built login in other projects |
 | **Gemini, the same as OrderDesk** | You have already chosen it and written the code. See "What comes from OrderDesk" below. |
 | **Embeddings through an API** | Your EC2 server has 1 GB of RAM, which is too little for a local embedding model next to your other APIs |
@@ -269,19 +269,18 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 **Done when:** `curl -N` shows the answer arriving in pieces, and pressing Ctrl+C stops the model call in the log.
 
-### Phase 2. All five tools, and beat the old engine
+### Phase 2. All five tools, with a score
 
 **You learn:** baselines, judging open-ended text, prompt injection.
 
 - [ ] Prompts for summary, action items, ask, improve writing and key points
 - [ ] Reuse the scoring approach from OrderDesk's `evals` folder (section 3)
 - [ ] 15 test notes: 5 English, 5 Roman Urdu, 5 mixed
-- [ ] Export the Flutter engine's answers for the same notes. It is plain Dart, so a small script can run it without the app.
-- [ ] Mark both sets yourself from 0 to 2, without knowing which is which
+- [ ] Mark the answers yourself from 0 to 2. The summary and action items were also compared with the old engine. It lost clearly, and it was only a placeholder, so the other tools are scored on their own.
 - [ ] Code checks: right format, right language, and no numbers or names that aren't in the note
 - [ ] One note that tries to trick the AI
 
-**Done when:** the AI scores higher than the engine on every tool, and none of the 15 summaries contains an invented fact.
+**Done when:** the AI gets at least 80% of the points on every tool, and none of the 15 summaries contains an invented fact.
 
 ### Phase 3. Tasks with dates
 

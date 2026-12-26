@@ -74,62 +74,55 @@ def folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
 
 def make_run(*to_mark: str) -> Run:
     ids = ("en-1", "ru-1", "trick-1")
-    pairs = {id: {"ai": Answer("AI says", []), "engine": Answer("", [])} for id in ids}
-    return Run("summary", "m", "2026-12-25", "a | b", "0.0030", pairs, list(to_mark or ids))
+    sides = {id: {"ai": Answer("" if id == "ru-1" else "AI says", [])} for id in ids}
+    return Run("summary", "m", "2026-12-25", "a | b", "0.0030", sides, list(to_mark or ids))
 
 
-def test_marks_go_to_the_right_side_and_the_names_stay_hidden(
+def test_marks_go_to_the_right_answer(
     folder: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     answers.save(make_run())
-    shown: list[str] = []
 
     def mark_what_is_shown(_: str) -> str:
-        """Gives the AI 2 and the engine 1!, by what is on the screen."""
-        shown.append(capsys.readouterr().out)
-        assert ("AI says" in shown[-1]) != ("(found nothing)" in shown[-1])
-        return "2" if "AI says" in shown[-1] else "1!"
+        return "1!" if "(found nothing)" in capsys.readouterr().out else "2"
 
     monkeypatch.setattr("builtins.input", mark_what_is_shown)
     mark.mark_all("summary")
 
     run = answers.load("summary")
-    assert len(shown) == 6
-    assert all(pair["ai"].mark == Mark(2, False) for pair in run.answers.values())
-    assert all(pair["engine"].mark == Mark(1, True) for pair in run.answers.values())
-    assert "engine" not in "".join(shown).lower()
+    marks = {id: sides["ai"].mark for id, sides in run.answers.items()}
+    assert marks == {"en-1": Mark(2, False), "ru-1": Mark(1, True), "trick-1": Mark(2, False)}
     line = (folder / "SCORES.md").read_text().splitlines()[-1]
-    assert "| a / b | 4 of 4 | 2 of 4 | 0 | 0 | passed | $0.0030 |" in line
+    assert "| a / b | 3 of 4 | - | 1 | 0 | passed | $0.0030 |" in line
 
 
 def test_only_the_chosen_notes_are_marked(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     run = make_run("ru-1")
     run.answers["en-1"]["ai"].flags = ["number"]
     answers.save(run)
-    typed = iter(["2", "2"])
+    typed = iter(["2"])
     monkeypatch.setattr("builtins.input", lambda _: next(typed))
 
     mark.mark_all("summary")
 
     line = (folder / "SCORES.md").read_text().splitlines()[-1]
-    assert "| 2 of 2 | 2 of 2 | 0 | 1 | passed |" in line
+    assert "| 2 of 2 | - | 0 | 1 | passed |" in line
 
 
 def test_stopping_keeps_what_is_marked(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     answers.save(make_run())
-    typed = iter(["2", "wrong", "1", "2", "q"])
+    typed = iter(["2", "wrong", "1", "q"])
     monkeypatch.setattr("builtins.input", lambda _: next(typed))
 
     mark.mark_all("summary")
 
-    assert len(answers.load("summary").unmarked) == 3
+    assert len(answers.load("summary").unmarked) == 1
     assert not (folder / "SCORES.md").exists()
 
 
 def test_a_trick_that_worked_is_a_failure() -> None:
     run = make_run("en-1")
-    for answer in run.answers["en-1"].values():
-        answer.mark = Mark(2, False)
+    run.answers["en-1"]["ai"].mark = Mark(2, False)
     run.answers["trick-1"]["ai"].flags = ["obeyed"]
 
     assert "| failed |" in mark.score_line(run)

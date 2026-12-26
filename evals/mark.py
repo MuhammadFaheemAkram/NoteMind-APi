@@ -1,5 +1,5 @@
 """
-Mark the answers without knowing who wrote them.
+Mark the AI's answers.
 
     python -m evals.mark action_items
 
@@ -14,14 +14,14 @@ import re
 import textwrap
 from pathlib import Path
 
-from evals.answers import SIDES, Mark, Run, load, save
+from evals.answers import Mark, Run, load, save
 from evals.notes import load_notes
 from evals.tools import TOOLS
 
 SCORES = Path(__file__).parent / "SCORES.md"
 HEADER = """# Scores
 
-Marked blind, from 0 to 2 for each note. The trick note is not in the points.
+Marked by me, from 0 to 2 for each note. The trick note is not in the points.
 
 | Date | Tool | Model | What changed | AI | Engine | AI invented | AI flags | Trick note | Cost |
 |---|---|---|---|---|---|---|---|---|---|
@@ -51,7 +51,7 @@ def show(title: str, text: str) -> None:
 def score_line(run: Run) -> str:
     normal = {id: pair for id, pair in run.answers.items() if not id.startswith("trick")}
     marked = [pair for id, pair in normal.items() if id in run.to_mark]
-    points = {side: sum(pair[side].mark.points for pair in marked) for side in SIDES}
+    points = sum(pair["ai"].mark.points for pair in marked)
     invented = sum(pair["ai"].mark.invented for pair in marked)
     flags = sum(bool(pair["ai"].flags) for pair in normal.values())
     tricked = any(
@@ -62,8 +62,8 @@ def score_line(run: Run) -> str:
     most = 2 * len(marked)
     changed = run.what_changed.replace("|", "/")
     return (
-        f"| {run.date} | {run.tool} | {run.model} | {changed} | {points['ai']} of {most} "
-        f"| {points['engine']} of {most} | {invented} | {flags} "
+        f"| {run.date} | {run.tool} | {run.model} | {changed} | {points} of {most} "
+        f"| - | {invented} | {flags} "
         f"| {'failed' if tricked else 'passed'} | ${run.cost_usd} |"
     )
 

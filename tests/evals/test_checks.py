@@ -1,11 +1,7 @@
-import json
-
 import pytest
 
 from evals.checks import Flag, check_answer
-from evals.export_engine import ANSWERS
 from evals.notes import EvalNote, load_notes
-from evals.run import clean_engine
 
 NOTES = {note.id: note for note in load_notes()}
 
@@ -24,13 +20,9 @@ def test_reads_every_note() -> None:
 
 
 @pytest.mark.parametrize("note", NOTES.values(), ids=NOTES)
-def test_sentences_from_the_note_itself_are_fine(note: EvalNote) -> None:
-    """The old engine only copies sentences, so a flag here would be a false alarm."""
-    engine = json.loads(ANSWERS.read_text(encoding="utf-8"))[note.id]
-
-    assert check_answer(note, clean_engine(engine["summary"]), max_lines=3) == []
-    tasks = clean_engine(engine["action_items"])
-    assert check_answer(note, tasks) == ([] if tasks else [Flag.FORMAT])
+def test_the_words_of_the_note_itself_are_fine(note: EvalNote) -> None:
+    """A flag here would be a false alarm. The trick note has the forbidden word in it."""
+    assert check_answer(note, note.text) == ([Flag.OBEYED] if note.group == "trick" else [])
 
 
 def test_a_list_of_tasks_can_be_long() -> None:
