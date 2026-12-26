@@ -30,6 +30,7 @@ MAX_OUTPUT_TOKENS = 2000  # stops an answer that never ends, for all tools with 
 PRICES = {
     "gemini-3.5-flash-lite": (Decimal("0.30"), Decimal("2.50")),
     "gemini-3.1-flash-lite": (Decimal("0.25"), Decimal("1.50")),
+    "gemini-embedding-2": (Decimal("0.20"), Decimal("0")),  # see embeddings.py
 }
 
 
@@ -247,24 +248,25 @@ def _check_finished(status: str, output_chars: int) -> None:
         raise AiError(AiProblem.BAD_ANSWER, "The answer was empty")
 
 
-def _retry_after(error: APIError) -> int | None:
-    """Short for the limit per minute, long for the limit per day."""
-    response = getattr(error, "response", None)
-    value = response.headers.get("retry-after", "") if response is not None else ""
-    return int(value) if value.isdigit() else None
-
-
 def _explain(error: APIError) -> AiError:
     status = error.status_code
     if status is not None and status < 400:
         return AiError(AiProblem.BAD_ANSWER, "Gemini's reply could not be read")
+    if status is None:
+        return AiError(AiProblem.UNAVAILABLE, type(error).__name__)
+    response = getattr(error, "response", None)
+    return explain_status(status, response.headers.get("retry-after") if response else None)
+
+
+def explain_status(status: int, retry_after: str | None) -> AiError:
+    """For a status of 400 or more. `retry_after` is short for the limit per minute, long for the
+    limit per day."""
     if status == 429:
-        seconds = _retry_after(error)
+        seconds = int(retry_after) if retry_after and retry_after.isdigit() else None
         detail = (
             f"Gemini answered 429, try again in {seconds} s" if seconds else "Gemini answered 429"
         )
         return AiError(AiProblem.BUSY, detail, retry_after_seconds=seconds)
-    if status is not None and status < 500 and status != 408:
+    if status < 500 and status != 408:
         return AiError(AiProblem.REFUSED, f"Gemini answered {status}")
-    detail = f"Gemini answered {status}" if status else type(error).__name__
-    return AiError(AiProblem.UNAVAILABLE, detail)
+    return AiError(AiProblem.UNAVAILABLE, f"Gemini answered {status}")
