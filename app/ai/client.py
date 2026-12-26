@@ -23,7 +23,7 @@ TRIES = 2  # only for starting. Once a piece has arrived, we never start again
 # Not 429, too many requests: the SDK would wait up to a minute while the user looks at a
 # loading screen. "Busy, try again" right away is better.
 RETRY_STATUS_CODES = [408, 500, 502, 503, 504]
-MAX_OUTPUT_TOKENS = 2000  # stops an answer that never ends
+MAX_OUTPUT_TOKENS = 2000  # stops an answer that never ends, for all tools with a short answer
 
 # USD for one million tokens: input, output. On the free tier nothing is charged, and this is
 # what the call would cost. From ai.google.dev/gemini-api/docs/pricing, 25 December 2026.
@@ -74,7 +74,14 @@ class AiCall:
 
 
 class AiClient(Protocol):
-    def stream(self, *, purpose: str, instructions: str, content: str) -> AsyncGenerator[str]:
+    def stream(
+        self,
+        *,
+        purpose: str,
+        instructions: str,
+        content: str,
+        max_output_tokens: int = MAX_OUTPUT_TOKENS,
+    ) -> AsyncGenerator[str]:
         """
         Give the answer piece by piece, or raise AiError, also half-way.
 
@@ -105,7 +112,14 @@ class GeminiClient:
         self._model = model
         self._record = record
 
-    async def stream(self, *, purpose: str, instructions: str, content: str) -> AsyncGenerator[str]:
+    async def stream(
+        self,
+        *,
+        purpose: str,
+        instructions: str,
+        content: str,
+        max_output_tokens: int = MAX_OUTPUT_TOKENS,
+    ) -> AsyncGenerator[str]:
         started = time.perf_counter()
         first_piece_ms: int | None = None
         input_chars = len(instructions) + len(content)
@@ -113,7 +127,7 @@ class GeminiClient:
         usage: interactions.Usage | None = None
         end = CallEnd.FAILED
         try:
-            events = await self._start(instructions, content)
+            events = await self._start(instructions, content, max_output_tokens)
             async with events:  # leaving this block closes the connection to Gemini
                 async for event in events:
                     match event:
@@ -148,14 +162,14 @@ class GeminiClient:
             )
 
     async def _start(
-        self, instructions: str, content: str
+        self, instructions: str, content: str, max_output_tokens: int
     ) -> interactions.AsyncStream[interactions.InteractionSSEEvent]:
         return await self._gemini.aio.interactions.create(
             model=self._model,
             system_instruction=instructions,
             input=content,
             generation_config={
-                "max_output_tokens": MAX_OUTPUT_TOKENS,
+                "max_output_tokens": max_output_tokens,
                 "thinking_level": "minimal",  # thinking comes first, so it delays the first piece
             },
             store=False,  # Google should not keep the note for later calls

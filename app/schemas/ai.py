@@ -8,9 +8,14 @@ Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1,
 
 
 class StreamRequest(BaseModel):
-    tool: Literal["summary", "action_items", "ask"]
+    tool: Literal["summary", "action_items", "ask", "improve_writing", "key_points"]
     content: NoteText = Field(description="The text of the note.")
-    max_points: int = Field(default=3, ge=1, le=10, description="The most lines in a summary.")
+    max_points: int | None = Field(
+        default=None,
+        ge=1,
+        le=10,
+        description="The most lines in a `summary` (3 if not given) or `key_points` (5).",
+    )
     question: Question | None = Field(default=None, description="Only for `ask`, which needs it.")
 
     @model_validator(mode="after")

@@ -7,6 +7,8 @@ from contextlib import aclosing
 from app.ai.action_items import stream_action_items
 from app.ai.ask import stream_answer
 from app.ai.client import AiClient, AiError, AiProblem
+from app.ai.improve_writing import stream_improved
+from app.ai.key_points import stream_key_points
 from app.ai.summary import stream_summary
 from app.core.sse import Event
 from app.schemas.ai import StreamRequest
@@ -24,13 +26,18 @@ ERROR_CODES = {
 
 
 def start_tool(ai: AiClient, request: StreamRequest) -> AsyncGenerator[str]:
+    points = {} if request.max_points is None else {"max_points": request.max_points}
     match request.tool:
         case "summary":
-            return stream_summary(ai, request.content, max_points=request.max_points)
+            return stream_summary(ai, request.content, **points)
         case "action_items":
             return stream_action_items(ai, request.content)
         case "ask":
             return stream_answer(ai, request.content, request.question or "")
+        case "improve_writing":
+            return stream_improved(ai, request.content)
+        case "key_points":
+            return stream_key_points(ai, request.content, **points)
 
 
 async def stream_tool(ai: AiClient, request: StreamRequest) -> AsyncGenerator[Event]:

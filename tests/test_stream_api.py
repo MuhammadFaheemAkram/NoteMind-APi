@@ -109,6 +109,45 @@ async def test_action_items(
     assert "things to do" in json.loads(sent[0].content)["system_instruction"]
 
 
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ({"tool": "summary"}, "at most 3 short points"),
+        ({"tool": "key_points"}, "at most 5 points"),
+        ({"tool": "key_points", "max_points": 4}, "at most 4 points"),
+        ({"tool": "improve_writing"}, "clean up one personal note"),
+    ],
+)
+async def test_each_tool_has_its_own_prompt(
+    client: AsyncClient,
+    auth: dict[str, str],
+    use_gemini: UseGemini,
+    body: dict[str, object],
+    expected: str,
+) -> None:
+    sent: list[httpx2.Request] = []
+    use_gemini(Events(delta("OTP"), completed()).response(), sent)
+
+    response = await client.post(URL, headers=auth, json={**NOTE, **body})
+
+    assert read_events(response.text) == [{"delta": "OTP"}, {"done": True}]
+    assert expected in json.loads(sent[0].content)["system_instruction"]
+
+
+async def test_a_long_note_can_be_improved_without_being_cut_off(
+    client: AsyncClient, auth: dict[str, str], use_gemini: UseGemini
+) -> None:
+    sent: list[httpx2.Request] = []
+    use_gemini(Events(delta("OTP"), completed()).response(), sent)
+
+    for size in (10, 20_000):
+        note = {"tool": "improve_writing", "content": "x" * size}
+        await client.post(URL, headers=auth, json=note)
+
+    limits = [json.loads(r.content)["generation_config"]["max_output_tokens"] for r in sent]
+    assert limits == [2000, 20_000]
+
+
 async def test_no_action_items_is_only_done(
     client: AsyncClient, auth: dict[str, str], use_gemini: UseGemini
 ) -> None:
