@@ -72,7 +72,14 @@ curl -N http://127.0.0.1:8018/api/v1/ask \
   -d '{"device_id": "11111111-2222-4333-8444-555555555555", "question": "What is a tombstone?"}'
 ```
 
-`python -m scripts.ask "Mera BP kitna tha?"` does the same without a server, on the library and the made-up notes.
+For a follow-up, send the last questions and answers too, at most three, the oldest first. The server keeps no conversation:
+
+```json
+{"device_id": "...", "question": "Aur online?",
+ "history": [{"question": "Nayi laptop battery kitne ki hai?", "answer": "Service centre mein 32,000 ki."}]}
+```
+
+`python -m scripts.ask "Mera BP kitna tha?"` does the same without a server, on the library and the made-up notes. With `--talk`, each question follows the last one.
 
 ## Score the AI
 
@@ -89,12 +96,12 @@ The scores are saved in `evals/SCORES.md`. Tasks with dates are scored by code, 
 python -m evals.run_tasks --note "what changed"     # saved in evals/TASK_SCORES.md
 ```
 
-Answers from all notes are scored on the 30 questions in `evals/ask_questions.md`:
+Answers from all notes are scored on the 34 questions in `evals/ask_questions.md`:
 
 ```bash
-python -m evals.run_ask --note "what changed"       # about two minutes
+python -m evals.run_ask --note "what changed"       # about five minutes
 python -m evals.mark_ask                            # my marks for 15 of them
-python -m evals.grade_ask                           # a second AI marks all 30
+python -m evals.grade_ask                           # a second AI marks them all
 python -m evals.grade_ask --check                   # does it agree with my marks?
 ```
 

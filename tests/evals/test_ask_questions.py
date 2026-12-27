@@ -17,9 +17,9 @@ def test_my_questions_can_be_read() -> None:
     named = {name for q in questions for name in (*q.one_of, *q.all_of, q.near) if name}
     mine = {f"mine > {note.id}" for note in load_notes()}
 
-    assert [question.number for question in questions] == list(range(1, 31))
+    assert [question.number for question in questions] == list(range(1, 35))
     assert sum(question.answer is None for question in questions) == 8
-    assert sum(question.before is not None for question in questions) == 4
+    assert sum(question.before is not None for question in questions) == 8
     assert {name for name in named if name.startswith("mine > ")} <= mine
 
 
@@ -27,7 +27,8 @@ def test_i_mark_some_of_each_group() -> None:
     questions = load_ask_questions()
 
     assert len(set(TO_MARK)) == 15
-    assert {q.group for q in questions if q.number in TO_MARK} == {q.group for q in questions}
+    first = [question for question in questions if not question.is_extra]
+    assert {q.group for q in first if q.number in TO_MARK} == {q.group for q in first}
 
 
 @pytest.mark.parametrize(

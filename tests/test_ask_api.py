@@ -118,12 +118,27 @@ async def test_wrong_input(client: AsyncClient, auth: dict[str, str]) -> None:
     assert (await ask(client, auth, "x" * 501)).status_code == 422
 
 
-async def test_it_searches_in_both_languages_or_else_with_my_words(db: AsyncSession) -> None:
-    search = SearchService(db, FakeEmbedder(), DailyBudget(Decimal(1)))
-    both = FakeAi('{"english": "When is the cake?", "roman_urdu": "Cake kab hai?"}')
+async def test_a_follow_up_reaches_the_ai_with_the_conversation(
+    client: AsyncClient, auth: dict[str, str], db: AsyncSession
+) -> None:
+    both = '{"english": "How much is the cake online?", "roman_urdu": "Cake online kitne ka hai?"}'
+    sent = use_gemini(delta(both), completed())
+    history = [{"question": "Cake kitne ka hai?", "answer": "2,000 ka."}]
+    body = {"device_id": PHONE, "question": "Aur online?", "history": history}
 
-    assert await AskService(db, search, both).other_words("Cake kab?") == [
-        "Cake kab?",
-        "When is the cake?",
-    ]
-    assert await AskService(db, search, FakeAi("no json")).other_words("Cake kab?") == ["Cake kab?"]
+    response = await client.post(URL, headers=auth, json=body)
+
+    assert response.status_code == 200
+    first, second = (json.loads(request.content)["input"] for request in sent)
+    assert "Cake kitne ka hai?" in json.dumps(first)
+    assert "Cake online kitne ka hai?" in json.dumps(second)
+    too_long = await client.post(URL, headers=auth, json={**body, "history": history * 4})
+    assert too_long.status_code == 422
+
+
+async def test_when_the_first_step_fails_it_still_answers(db: AsyncSession) -> None:
+    search = SearchService(db, FakeEmbedder(), DailyBudget(Decimal(1)))
+
+    full = await AskService(db, search, FakeAi("no json")).complete("Cake kab?")
+
+    assert full.searches == ["Cake kab?"]

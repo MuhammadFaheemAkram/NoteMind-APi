@@ -11,6 +11,8 @@ Correct anything: a question you would never ask, a wrong or missing answer, or 
 
 Written before the AI answered any of them. The search was already tried on 15 of them, because they are also in `search_questions.md`. Two of those are its misses: 6 and 17.
 
+31 to 34 were added after the first two runs, because the follow-ups 19 to 22 also work without the question before them. These don't. They are counted apart, so the first 30 can still be compared.
+
 ## Learning notes, asked in English
 
 1. Why do two database transactions wait for each other until one gets killed, and how do I prevent it?
@@ -124,3 +126,26 @@ Written before the AI answered any of them. The search was already tried on 15 o
 29. Apple har sale se kitna commission leta hai?
 30. How do I set up a Kubernetes cluster?
     - near: spendwise > Background Jobs (Phase 6)
+
+## Harder follow-ups
+
+31. Aur pehle kab tha?
+    - before: Harbour Foods ka launch kab hai?
+    - said: 24 March.
+    - answer: 10 March.
+    - note: mine > en-1
+32. And how many people are coming?
+    - before: Who will bring the cake on Saturday?
+    - said: Zara.
+    - answer: 12.
+    - note: mine > mix-3
+33. Aur online?
+    - before: Nayi laptop battery kitne ki hai?
+    - said: Service centre mein 32,000 ki.
+    - answer: 24,000, lekin warranty nahi hai.
+    - note: mine > mix-5
+34. Does it renew by itself?
+    - before: How long is the SSL certificate valid?
+    - said: 90 days.
+    - answer: Yes, it renews automatically, but I should check once.
+    - note: mine > mix-2

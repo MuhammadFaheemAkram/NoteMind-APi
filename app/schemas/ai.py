@@ -28,9 +28,23 @@ class StreamRequest(BaseModel):
         return self
 
 
+MOST_TURNS = 3  # enough to understand a follow-up
+
+
+class TurnIn(BaseModel):
+    question: Question
+    answer: Annotated[str, StringConstraints(strip_whitespace=True, max_length=4_000)]
+
+
 class AskRequest(BaseModel):
     device_id: DeviceId
     question: Question
+    history: list[TurnIn] = Field(
+        default=[],
+        max_length=MOST_TURNS,
+        description="The last questions and answers on the screen, the oldest first, so that "
+        "`Aur online?` can be understood. Empty for a new conversation.",
+    )
 
 
 class TasksRequest(BaseModel):

@@ -6,9 +6,11 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
+from app.ai.full_question import Turn
 from app.ai.language import Language, find_language
 
 FILE = Path(__file__).parent / "ask_questions.md"
+FIRST = 30
 QUESTION = re.compile(r"(?P<number>\d+)\. (?P<text>.+)")
 DETAIL = re.compile(r"- (?P<kind>answer|note|also|and|near|before|said): (?P<value>.+)")
 
@@ -24,6 +26,15 @@ class AskQuestion:
     near: str | None = None  # the same topic, but no answer
     before: str | None = None  # of a follow-up: the question before it, and what the AI said
     said: str | None = None
+
+    @property
+    def history(self) -> list[Turn]:
+        return [Turn(self.before, self.said)] if self.before and self.said else []
+
+    @property
+    def is_extra(self) -> bool:
+        """Added later, so it is counted apart."""
+        return self.number > FIRST
 
     def is_found_in(self, notes: Collection[str]) -> bool:
         return any(note in notes for note in self.one_of) and set(self.all_of) <= set(notes)

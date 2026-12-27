@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Request
 
+from app.ai.full_question import Turn
 from app.api.deps import Ai, Budget, Db
 from app.api.routes.ai import NO_AI
 from app.core.sse import EventStreamResponse
@@ -41,5 +42,6 @@ async def ask(
 ) -> EventStreamResponse:
     """Ask a question across the notes of this phone and the learning notes."""
     search = SearchService(db, request.app.state.embedder, budget)
-    events = await AskService(db, search, ai).ask(body.question, str(body.device_id))
+    history = [Turn(turn.question, turn.answer) for turn in body.history]
+    events = await AskService(db, search, ai).ask(body.question, str(body.device_id), history)
     return EventStreamResponse(events)

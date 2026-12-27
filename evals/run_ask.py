@@ -1,5 +1,5 @@
 """
-Ask all 30 questions with the real search and the real AI.
+Ask all questions with the real search and the real AI.
 
     python -m evals.run_ask --note "first version"
 
@@ -15,8 +15,8 @@ from datetime import date
 from functools import partial
 
 from app.ai.ask_notes import stream_answer_from_notes
-from app.ai.both_languages import ask_in_both_languages
 from app.ai.client import AiError
+from app.ai.full_question import complete_question
 from app.core.config import settings
 from app.core.database import SessionLocal
 from app.main import app, lifespan
@@ -33,10 +33,10 @@ async def answer(question: AskQuestion) -> AskAnswer:
         async with SessionLocal() as db:
             search = SearchService(db, app.state.embedder, app.state.budget)
             service = AskService(db, search, app.state.ai)
-            # Not service.other_words: it hides a failure, and we would score something else.
-            searched = await ask_in_both_languages(app.state.ai, question.text)
-            hits = await service.find(searched, MINE)
-        pieces = stream_answer_from_notes(app.state.ai, as_pieces(hits), question.text)
+            # Not service.complete: it hides a failure, and we would score something else.
+            full = await complete_question(app.state.ai, question.text, question.history)
+            hits = await service.find(full, MINE)
+        pieces = stream_answer_from_notes(app.state.ai, as_pieces(hits), full.text)
         async with aclosing(pieces):
             text = "".join([piece async for piece in pieces]).strip()
         sources = [name_of(hit.note) for hit in hits]
@@ -46,7 +46,7 @@ async def answer(question: AskQuestion) -> AskAnswer:
             sources=sources,
             found=question.is_found_in(sources) if question.answer else None,
             flags=[*check_ask_answer(question, sources, text)],
-            searched=searched,
+            searched=full.searches,
         )
 
     return await keep_trying(ask, f"question {question.number}")

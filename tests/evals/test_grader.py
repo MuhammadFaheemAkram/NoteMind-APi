@@ -77,7 +77,7 @@ def test_the_score_says_which_step_failed(capsys: pytest.CaptureFixture[str]) ->
     ]
     run = AskRun("model", "2026-12-27", "a | b", "0.01", answers)
 
-    assert score_line(run).endswith("| a / b | 1 of 4 | 0 of 1 | 2 | 3, 4 | $0.01 |")
+    assert score_line(run).endswith("| a / b | 1 of 4 | 0 of 1 | 2 | 3, 4 | - | $0.01 |")
     show_agreement({n: AskQuestion(n, "?", "") for n in range(1, 5)}, run.marked)
     printed = capsys.readouterr().out
     assert "2 of 3" in printed and "I said right. The grader: Too short." in printed

@@ -22,7 +22,7 @@ from app.main import app, lifespan
 from app.models import Note
 from app.services.library import LIBRARY
 from evals.ask_answers import FILE, MARKED_FILE, AskAnswer, AskRun, load, save
-from evals.ask_questions import AskQuestion, load_ask_questions
+from evals.ask_questions import FIRST, AskQuestion, load_ask_questions
 from evals.grader import VERSION, grade
 from evals.run import NothingLeftToday, keep_trying, one_by_one
 from evals.run_search import MINE, name_of
@@ -33,11 +33,12 @@ HEADER = """# Scores for Ask my notes
 
 30 questions from `ask_questions.md`, marked by a second AI call (`grader.md`). The goal: 26 of 30
 right, and at least 7 of the 8 that the notes can't answer. A wrong answer is the fault of the
-search when the needed notes were not among the five, and otherwise of the writing.
+search when the needed notes were not among the five, and otherwise of the writing. The four harder
+follow-ups are not in the 30.
 
-| Date | Model | What changed | Right | Not in the notes | Search failed | Writing failed | Cost |
-|---|---|---|---|---|---|---|---|
-"""
+| Date | Model | What changed | Right | Not in the notes | Search failed | Writing failed | Harder follow-ups | Cost |
+|---|---|---|---|---|---|---|---|---|
+"""  # noqa: E501
 
 
 async def read_notes() -> dict[str, str]:
@@ -48,14 +49,18 @@ async def read_notes() -> dict[str, str]:
 
 def score_line(run: AskRun) -> str:
     wrong = [one for one in run.answers if not one.grade]
+    first = [one for one in run.answers if one.number <= FIRST]
+    extra = [one for one in run.answers if one.number > FIRST]
     no_answer = [one for one in run.answers if one.found is None]
     search = [str(one.number) for one in wrong if one.found is False]
     writing = [str(one.number) for one in wrong if one.found is not False]
     return (
         f"| {run.date} | {run.model} | {run.what_changed.replace('|', '/')} "
-        f"| {len(run.answers) - len(wrong)} of {len(run.answers)} "
+        f"| {sum(bool(one.grade) for one in first)} of {len(first)} "
         f"| {sum(bool(one.grade) for one in no_answer)} of {len(no_answer)} "
-        f"| {', '.join(search) or '-'} | {', '.join(writing) or '-'} | ${run.cost_usd} |"
+        f"| {', '.join(search) or '-'} | {', '.join(writing) or '-'} "
+        f"| {f'{sum(bool(one.grade) for one in extra)} of {len(extra)}' if extra else '-'} "
+        f"| ${run.cost_usd} |"
     )
 
 

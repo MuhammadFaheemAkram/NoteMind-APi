@@ -1,4 +1,4 @@
-"""The answers to all 30 questions, with my marks and the grades, saved as JSON next to this."""
+"""The answers to all questions, with my marks and the grades, saved as JSON next to this."""
 
 import json
 from dataclasses import asdict, dataclass, field
