@@ -59,7 +59,7 @@ You record after a call:
 | **The phone stays the source of truth** | The app is offline-first today, and that is worth keeping. The server only holds a copy for AI search. Sync goes one way, from phone to server, so there are no conflicts to solve. |
 | **Each phone has its own notes** | A question searches that phone's notes plus your imported learning notes. Android and iOS don't share notes with each other. |
 | **The on-device engines stay** | They answer when you are offline |
-| **One private access token, no accounts** | You are the only user, and you have already built login in other projects |
+| **One private access token, no accounts** | You are the only user, and you have already built login in other projects. Phase 9.5 looks at this again for release builds. |
 | **Gemini, the same as OrderDesk** | You have already chosen it and written the code. See "What comes from OrderDesk" below. |
 | **Embeddings through an API** | Your EC2 server has 1 GB of RAM, which is too little for a local embedding model next to your other APIs |
 
@@ -378,7 +378,64 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 **Done when:** the final check passes and you have used it for your own notes for a few days.
 
-**Still open:** CI after the first push, and the days with your own notes, which need the paid tier first. The final check passed on 27 December 2026.
+**Still open:** CI ran after the push on 27 December 2026 and failed in "Verify Android project". The same checks pass on the Mac, and the cause is not known yet (put aside for now). Also open: the days with your own notes, which need the paid tier first. The final check passed on 27 December 2026.
+
+---
+
+## Part B2. Online
+
+### Phase 9.5. The server on Amazon EC2
+
+**Repo:** this one first, then a small change in NoteMind-Android. **Comes before phase 10**, so the iOS app is built against the real address. Not started.
+
+**The parts:** the API runs on EC2, the database is PostgreSQL on Render, and the apps reach it over https.
+
+**1. Database on Render**
+
+- [ ] A PostgreSQL database in the Render region closest to the EC2 server. Every request asks the database, so distance makes each answer slower.
+- [ ] Choose the plan. A free database stops after 30 days and is deleted 14 days later, so it is only good for a trial. Check the price of the paid plan first.
+- [ ] Let in only the fixed IP address of the EC2 server (and my own while I set it up). By default any address may try to log in.
+- [ ] An encrypted connection. Our driver (`asyncpg`) wants `ssl=require` in the address, not `sslmode=require`.
+- [ ] `alembic upgrade head`, which also switches pgvector on, then import the 158 learning notes again
+
+**2. API on EC2**
+
+- [ ] Deploy it like my other APIs, under `/notemind/`, as a service that starts again by itself
+- [ ] **One worker only.** The indexing, the daily limit and the calls per minute live in the memory of one process.
+- [ ] Nginx: `proxy_buffering off`, or streaming arrives all at once, and a read timeout longer than the slowest answer (35 seconds so far)
+- [ ] A domain name with https. A release build of the app refuses plain `http`.
+- [ ] A new `.env` on the server, with its own `ACCESS_TOKEN` (not the one from my Mac), `LOG_JSON=true`, and `DAILY_LIMIT_USD` back to 0.25 if the key can cost money
+- [ ] Python 3.15 on the server, and enough free memory next to the other APIs (1 GB in total)
+- [ ] Section 12 has the older notes. They still count.
+
+**3. Who may use the server: decide before building**
+
+Today two things are sent, and they do different jobs:
+
+| | What it answers | Today |
+|---|---|---|
+| Access token | May this app use my server? | One for everybody, only in debug builds |
+| Device id | Whose notes are these? | Random, made on each phone before the first copy |
+
+A token inside a release build can be read by anyone who has the app file. So a release build has no address and no token today, and answers on the phone.
+
+| Choice | Good for | What it means |
+|---|---|---|
+| A. Type the address and token in Settings | Only me | Small. Nothing secret is in the app file. |
+| **B. Each phone gets its own key (recommended if other people will use the app)** | A public app without login | On first use the app asks the server for a key. The server keeps only a hash of it, and finds the notes by the key. Needs a limit per phone, because anyone can ask for a key, next to the daily limit for all. |
+| C. Login | Notes on several phones, or after a new phone | The most work. Not needed now, because the phone is the source of truth. |
+
+- [ ] Decide A, B or C
+- [ ] Build it on the server. New endpoints only, so the promise in `contract/` holds.
+- [ ] Use it in the Android release build, and update its README and SECURITY
+
+With A and B, removing the app also loses the id or key, so the old copy stays on the server and nobody can reach it. The server should delete a copy that was not used for some months. How long is open.
+
+**Tests:** a request without a valid key is refused. With B, one phone can never read or delete the notes of another.
+
+**Done when:** a release build on my phone, on mobile data and without the Mac, streams a summary, finds tasks and answers from my notes. After a restart of the server everything still works, and no text of a note is in its log.
+
+**Before anyone else, or my own notes, use it:** the Gemini key must be on the paid tier. The free tier has about 500 calls a day for everybody together, and Google may use what is sent.
 
 ---
 
@@ -488,7 +545,7 @@ By now the API is stable and two apps already use it, so this part should go qui
 
 ---
 
-## 12. Deployment notes (only if you want it online)
+## 12. Deployment notes (used in phase 9.5)
 
 - Deploy it like your other APIs, under `/notemind/`.
 - Nginx collects a response before sending it, so streaming would arrive all at once. Set `proxy_buffering off` for this location.
