@@ -366,17 +366,19 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 **Repo:** NoteMind-Android. **You learn:** one-way sync, showing sources.
 
-- [ ] Room version 3 with a `tasks` table
-- [ ] Choose which suggested tasks to keep, then a Tasks tab grouped by note
-- [ ] Sync after a save and on app start, with a switch in Settings that also deletes the server copy
-- [ ] Ask my notes screen with tappable sources and thumbs up or down
-- [ ] Update README, SECURITY and the AI docs
+- [x] Room version 3 with a `tasks` table
+- [x] Choose which suggested tasks to keep, then a Tasks tab grouped by note
+- [x] Sync after a save and on app start, with a switch in Settings that also deletes the server copy
+- [x] Ask my notes screen with tappable sources and thumbs up or down
+- [x] Update README, SECURITY and the AI docs
 
 **Tests:** migration from version 2 to 3, task use cases, sync with no network, Ask screen states (loading, streaming, no answer, error), and CI is green.
 
 **Final check on a real phone:** slow network, network lost during an answer, app in the background, app closed and reopened, a very long note, a Roman Urdu note, dark mode and large text.
 
 **Done when:** the final check passes and you have used it for your own notes for a few days.
+
+**Still open:** CI after the first push, and the days with your own notes, which need the paid tier first. The final check passed on 27 December 2026.
 
 ---
 
