@@ -10,3 +10,4 @@ follow-ups are not in the 30.
 | 2026-12-27 | gemini-3.5-flash-lite | first version | 22 of 30 | 8 of 8 | 6, 14, 17 | 4, 7, 9, 13, 18 | - | $0.0105 |
 | 2026-12-27 | gemini-3.5-flash-lite | searches in both languages | 27 of 30 | 8 of 8 | 6 | 13, 18 | 1 of 4 | $0.0150 |
 | 2026-12-27 | gemini-3.5-flash-lite | follow-ups become full questions | 24 of 30 | 8 of 8 | 6 | 4, 9, 13, 18, 22 | 4 of 4 | $0.0182 |
+| 2026-12-27 | gemini-3.5-flash-lite | answers name the condition, the cause and what is open | 27 of 30 | 8 of 8 | 6 | 8, 18 | 4 of 4 | $0.0179 |
