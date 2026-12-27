@@ -339,7 +339,7 @@ Everything here is tested with scripts and `curl`. No app is needed.
 - [x] A test that fails if the API no longer matches these files
 - [x] `docs/API_GUIDE.md` with one example for every endpoint
 - [x] Limits: note length, question length, requests per minute, daily cost
-- [ ] Run it where a phone can reach it: your computer on the same Wi-Fi, or EC2 (section 12)
+- [x] Run it where a phone can reach it: your computer on the same Wi-Fi, or EC2 (section 12)
 
 **Done when:** all evals still pass, and someone who has never seen the code could build an app from the guide and the contract files.
 
