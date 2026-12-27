@@ -351,12 +351,12 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 **Repo:** NoteMind-Android. **You learn:** reading an AI stream with OkHttp and Flow.
 
-- [ ] INTERNET permission, and OkHttp with kotlinx.serialization
-- [ ] `RemoteAiService` that adds up the pieces (trap 1 in section 7)
-- [ ] A class that picks remote or on-device, and a choice in Settings
-- [ ] When offline, use the on-device engine and show which one answered
-- [ ] Stop cancels the request. An error half-way keeps the text and offers Retry.
-- [ ] Server address and token in `local.properties`, which is not committed
+- [x] INTERNET permission, and OkHttp with kotlinx.serialization
+- [x] `RemoteAiService` that adds up the pieces (trap 1 in section 7)
+- [x] A class that picks remote or on-device, and a choice in Settings
+- [x] When offline, use the on-device engine and show which one answered
+- [x] Stop cancels the request. An error half-way keeps the text and offers Retry.
+- [x] Server address and token in `local.properties`, which is not committed
 
 **Tests:** the contract files played by a local test server, cancel closes the connection, the picker, and the existing ViewModel tests still pass.
 
