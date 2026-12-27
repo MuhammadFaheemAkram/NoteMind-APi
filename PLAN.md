@@ -56,8 +56,8 @@ You record after a call:
 | **Backend first, then Android and iOS, Flutter last** | Your choice. The AI is finished and measured before any app depends on it. |
 | **One written contract for all apps** | The apps come later, so mistakes in the API would be found late. Phase 7 fixes that with recorded answers that every app tests against. |
 | **New repo: `NoteMind-APi`** | Same naming and layers as your other APIs: route, service, repository, model |
-| **The phone stays the source of truth, until phase 9.6** | The app is offline-first, and that stays. Until then the server only holds a copy for AI search. From phase 9.6 on the notes are saved in the account and sync goes both ways, so a lost phone loses nothing. |
-| **Each phone has its own notes, until phase 9.6** | A question searches that phone's notes plus your imported learning notes. From phase 9.6 on, all phones of one account share their notes. |
+| **The server has the notes, and the phone keeps a copy to read** | Since phase 9.6. A lost phone loses no notes. New, edit and delete need a connection, so there is nothing to merge. Before that the phone was the truth. |
+| **All phones of an account have the same notes** | Since phase 9.6. A question searches the notes of the account plus your imported learning notes. |
 | **The on-device engines stay** | They answer when you are offline |
 | **Accounts, from phase 9.5 on** | Some friends test the app, so everything belongs to a user. Until phase 9 there was one private access token. |
 | **Gemini, the same as OrderDesk** | You have already chosen it and written the code. See "What comes from OrderDesk" below. |
@@ -115,7 +115,7 @@ Android (Room)     iOS (SwiftData)     Flutter (drift, last)
                      embeddings  (Phase 12)
                         |
                         v
-      PostgreSQL + pgvector (copy of notes, split and indexed)
+      PostgreSQL + pgvector (the notes, split and indexed)
 ```
 
 ---
@@ -126,13 +126,14 @@ Android (Room)     iOS (SwiftData)     Flutter (drift, last)
 
 | Table | Main fields |
 |---|---|
-| `notes` | id, device_id, local_id (text), title, content, content_hash, updated_at, indexed_at |
+| `users` | id, name, email, password_hash, ask_my_notes, created_at (Phase 9.5) |
+| `notes` | id, user_id, device_id, local_id (text), title, content, content_hash, created_at, updated_at, indexed_at |
 | `note_chunks` | id, note_id, position, text, embedding, embedding_model |
 | `questions` | id (UUID), device_id, question, full_question, answer, source_note_ids, rating, created_at |
 | `llm_calls` | purpose, model, input_tokens, output_tokens, cost_usd, duration_ms, ended, created_at |
 | `agent_runs` | id, steps, proposals, created_at (Phase 13) |
 
-`device_id` plus `local_id` is unique. `device_id` is a random id made on first launch. `local_id` is stored as text, because Android and iOS use UUIDs and Flutter uses numbers. Imported learning notes use the fixed `device_id` value `library`.
+`user_id`, `device_id` and `local_id` together are unique. Since phase 9.6 the notes of an account have the fixed `device_id` value `account`. The random id of a phone is only for the older way, a copy from each phone. `local_id` is stored as text, because Android and iOS use UUIDs and Flutter uses numbers. Imported learning notes use the fixed `device_id` value `library`.
 
 ### Endpoints
 
@@ -141,9 +142,12 @@ Android (Room)     iOS (SwiftData)     Flutter (drift, last)
 | `GET /health` | Health check | 1 |
 | `POST /api/v1/ai/stream` | One tool on one note, streamed. Options: question, maximum number of points. | 1 |
 | `POST /api/v1/ai/tasks` | Tasks with dates from one note | 3 |
+| `GET /api/v1/notes` | All notes in the account | 9.6 |
+| `PUT` and `DELETE /api/v1/notes/{local_id}` | Save or delete one note | 9.6 |
+| `PUT /api/v1/me/ask-my-notes` | If Google may get all notes, for questions | 9.6 |
 | `POST /api/v1/notes/sync` | App sends its list of note ids and times. Server answers which ones it needs, and removes notes that no longer exist. | 4 |
 | `PUT /api/v1/notes` | Upload the changed notes | 4 |
-| `DELETE /api/v1/notes` | Delete this phone's server copy | 4 |
+| `DELETE /api/v1/notes` | Delete all notes in the account, or with a `device_id` only the copy of that phone | 4, 9.6 |
 | `POST /api/v1/search` | Search by meaning, and by words only when the AI is not available | 5 |
 | `POST /api/v1/ask` | Question across all notes, streamed with sources | 6 |
 | `POST /api/v1/ask/{id}/rating` | Thumbs up or down | 6 |
@@ -417,23 +421,29 @@ Decided on 27 December 2026: some friends will test the app, so everybody gets a
 
 ### Phase 9.6. Notes saved in the account
 
-**Repo:** this one first, then NoteMind-Android. **You learn:** two-way sync.
+**Repo:** this one first, then NoteMind-Android.
 
-Like Apple Notes: a note is written on the phone first, so the app is fast and works offline, and is then saved on the server by itself. **This changes a rule:** until now the phone was the truth and the server only had a copy that could be thrown away. From here on the account has the notes, and the server needs backups.
+The server has the notes. The phone keeps a copy, so that they can be read without a connection. **No two-way sync** (my decision, 28 December 2026): it is not needed for some friends, and I have built it in other projects.
 
-- [ ] Notes belong to the user, not to a phone, and every change comes down again: log in on a new phone and the notes are there
-- [ ] A deleted note leaves a mark on the server, so that other phones delete it too
-- [ ] When the same note was changed on two phones, the newer one wins, and the older text is kept as a second note
-- [ ] Tasks and saved AI answers are in the account too
-- [ ] Saving is always on. The switch "Copy my notes" goes away.
-- [ ] **Google sees a note only when the user asks for something with AI.** Saving a note does not send it to Google. "Ask my notes" needs all notes prepared by Gemini, so the user switches that on once, and reads there what it means.
-- [ ] When the AI can't answer (limit, busy, no connection), the engine on the phone takes over where it can: the five tools as today, and a simple way to find tasks and to search by words
-- [ ] Log out removes the notes from the phone, after everything is saved
-- [ ] Update the rules in `CLAUDE.md`, README and SECURITY in the same commit
+**On the server:**
 
-**Tests:** the same note changed on two phones, deleted on one and changed on the other, a first login with notes on both sides, and a connection that breaks at every step.
+- [x] Fetch all notes of an account, save one, and delete one or all. Notes belong to the account and not to a phone.
+- [x] No pages: an account has at most 1,000 notes, and all of them come in one answer. Measured: 1,000 notes of 400 words are 2.4 MB, and take the server 14 ms.
+- [x] **Google gets the notes only when the user switches on "Ask my notes".** Saving a note doesn't send it to Google.
 
-**Done when:** I remove the app, install it again, log in, and everything is there.
+**In the Android app:**
+
+- [x] Log in: fetch all notes, save them on the phone, and only then open the app
+- [x] New, edit and delete go to the server first, and then to the phone. Without a connection they are refused, and the text that was typed stays on the screen.
+- [x] Notes from before the accounts go into the account at the first login
+- [x] "Clear all data" deletes the notes in the account too
+- [x] The switch "Copy my notes" becomes the switch for "Ask my notes"
+
+**Stays as it is:** tasks and saved AI answers are only on the phone, and the engine on the phone takes over when the AI isn't available.
+
+**Known limits:** a change on another phone is seen at the next login. When a note is changed on two phones, the last one wins.
+
+**Done when:** I remove the app, install it again, log in, and all my notes are there. (Done on the emulator, still open on my phone.)
 
 ### Phase 9.7. The server on Amazon EC2
 
@@ -498,7 +508,7 @@ Like Apple Notes: a note is written on the phone first, so the app is fast and w
 - [ ] Add date, date wording and quote to `GeneratedTaskEntity`
 - [ ] Match tasks by quote when running again, so ticked tasks stay ticked (trap 2)
 - [ ] Show dates in the existing Tasks tab
-- [ ] Sync, with the same rules and the same switch as Android
+- [ ] Login, and notes in the account with the same rules as Android (phase 9.6): fetch at the login, the server first, no two-way sync
 - [ ] Ask my notes screen, like the Android one
 - [ ] Update README, SECURITY and the AI docs
 
