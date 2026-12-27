@@ -89,6 +89,13 @@ The scores are saved in `evals/SCORES.md`. Tasks with dates are scored by code, 
 python -m evals.run_tasks --note "what changed"     # saved in evals/TASK_SCORES.md
 ```
 
+Answers from all notes are scored on the 30 questions in `evals/ask_questions.md`:
+
+```bash
+python -m evals.run_ask --note "what changed"       # about two minutes
+python -m evals.mark_ask                            # my marks for 15 of them
+```
+
 ## Good to know
 
 - Every endpoint under `/api/v1` needs `Authorization: Bearer <ACCESS_TOKEN>`. `/health` doesn't.

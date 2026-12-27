@@ -1,0 +1,98 @@
+"""
+Ask all 30 questions with the real search and the real AI.
+
+    python -m evals.run_ask --note "first version"
+
+It shows only totals, so that you mark with fresh eyes. Then: python -m evals.mark_ask
+"""
+
+import argparse
+import asyncio
+from collections import Counter
+from contextlib import aclosing
+from datetime import date
+from functools import partial
+
+from app.ai.ask_notes import stream_answer_from_notes
+from app.ai.client import AiError
+from app.core.config import settings
+from app.core.database import SessionLocal
+from app.main import app, lifespan
+from app.services.ask_service import AskService, as_pieces
+from app.services.search_service import SearchService
+from evals.ask_answers import FILE, AskAnswer, AskRun, load, save
+from evals.ask_questions import AskQuestion, check_ask_answer, load_ask_questions
+from evals.run import NothingLeftToday, keep_trying, one_by_one
+from evals.run_search import MINE, name_of
+
+
+async def answer(question: AskQuestion) -> AskAnswer:
+    async def ask() -> AskAnswer:
+        async with SessionLocal() as db:
+            search = SearchService(db, app.state.embedder, app.state.budget)
+            hits = await AskService(db, search, app.state.ai).find(question.text, MINE)
+        pieces = stream_answer_from_notes(app.state.ai, as_pieces(hits), question.text)
+        async with aclosing(pieces):
+            text = "".join([piece async for piece in pieces]).strip()
+        sources = [name_of(hit.note) for hit in hits]
+        return AskAnswer(
+            number=question.number,
+            text=text,
+            sources=sources,
+            found=question.is_found_in(sources) if question.answer else None,
+            flags=[*check_ask_answer(question, sources, text)],
+        )
+
+    return await keep_trying(ask, f"question {question.number}")
+
+
+def show_totals(run: AskRun) -> None:
+    searched = [one for one in run.answers if one.found is not None]
+    missed = [str(one.number) for one in searched if not one.found]
+    print(f"The search found the notes for {len(searched) - len(missed)} of {len(searched)}.")
+    print(f"Not for question {', '.join(missed)}." if missed else "")
+    flags = Counter(flag for one in run.answers for flag in one.flags)
+    print("Flags: " + (", ".join(f"{flag} {count}" for flag, count in flags.items()) or "none"))
+    print(f"Cost: ${run.cost_usd}")
+
+
+async def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--note", required=True, help="what you changed since the last run")
+    parser.add_argument("--pause", type=float, default=4.2, help="seconds between two calls")
+    parser.add_argument("--replace", action="store_true", help="drop marks that aren't finished")
+    options = parser.parse_args()
+    if FILE.exists() and not options.replace and load().unmarked:
+        parser.exit(1, "Some answers still need your mark. Use --replace to drop them.\n")
+
+    questions = load_ask_questions()
+    async with lifespan(app):
+        if app.state.ai is None:
+            parser.exit(1, "Add GEMINI_API_KEY to .env first.\n")
+        before = app.state.budget.spent_usd
+        try:
+            results = await one_by_one([partial(answer, one) for one in questions], options.pause)
+        except NothingLeftToday as error:
+            parser.exit(1, f"Nothing saved: the calls of today are used up. {error}.\n")
+        cost = app.state.budget.spent_usd - before
+
+    failed = [
+        f"{question.number}: {result.problem}. {result}"
+        for question, result in zip(questions, results, strict=True)
+        if isinstance(result, AiError)
+    ]
+    if failed:  # half a run gives no score
+        parser.exit(1, "\n".join(["Nothing saved. These failed:", *failed]) + "\n")
+    run = AskRun(
+        model=settings.gemini_model,
+        date=date.today().isoformat(),
+        what_changed=options.note,
+        cost_usd=f"{cost:.4f}",
+        answers=results,
+    )
+    save(run)
+    show_totals(run)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

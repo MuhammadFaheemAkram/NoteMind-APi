@@ -1,0 +1,43 @@
+"""The answers to all 30 questions, with my marks, saved as JSON next to the scripts."""
+
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+FILE = Path(__file__).parent / "answers" / "ask_notes.json"
+
+# Chosen before the first run: some from each group, and mostly those where an AI can go wrong.
+TO_MARK = (3, 4, 5, 6, 8, 10, 13, 14, 17, 18, 20, 22, 24, 27, 28)
+
+
+@dataclass
+class AskAnswer:
+    number: int
+    text: str
+    sources: list[str]  # the notes that the AI got, as in ask_questions.md
+    found: bool | None  # the notes with the answer were among them. None: there is no such note
+    flags: list[str]
+    right: bool | None = None  # my mark
+
+
+@dataclass
+class AskRun:
+    model: str
+    date: str
+    what_changed: str
+    cost_usd: str
+    answers: list[AskAnswer] = field(default_factory=list)
+
+    @property
+    def unmarked(self) -> list[AskAnswer]:
+        return [one for one in self.answers if one.number in TO_MARK and one.right is None]
+
+
+def save(run: AskRun, file: Path = FILE) -> None:
+    text = json.dumps(asdict(run), ensure_ascii=False, indent=2)
+    file.write_text(text + "\n", encoding="utf-8")
+
+
+def load(file: Path = FILE) -> AskRun:
+    data = json.loads(file.read_text(encoding="utf-8"))
+    return AskRun(**{**data, "answers": [AskAnswer(**answer) for answer in data["answers"]]})

@@ -1,0 +1,440 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "what_changed": "first version",
+  "cost_usd": "0.0105",
+  "answers": [
+    {
+      "number": 1,
+      "text": "Two transactions each hold a lock the other wants, which causes PostgreSQL to kill one with a `deadlock detected` error [1]. You prevent this by making sure everyone locks rows in the same order, such as by sorting by topic id [1].",
+      "sources": [
+        "devjourney > Deadlocks",
+        "devjourney > A lock you didn't know you released",
+        "spendwise > Job Queues in PostgreSQL: FOR UPDATE SKIP LOCKED (Phase 6)",
+        "devjourney > Advisory locks",
+        "devjourney > One lock order"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 2,
+      "text": "Excel shows strange letters instead of correct ones, like \"CafÃ©\" instead of \"Café\", because the file does not start with a UTF-8 BOM (`\\ufeff`). [1]",
+      "sources": [
+        "spendwise > CSV for Humans (Phase 7)",
+        "devjourney > Files",
+        "spendwise > Streaming Responses (Phase 7)",
+        "mine > mix-1",
+        "notemind-ios > Explicit mapping"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 3,
+      "text": "When a revoked token is used again, it indicates a replay that could be either theft or a client bug [1]. The server revokes the whole family, which includes that login and that device, and answers with 401 [1]. This also kills the thief's copy [1].",
+      "sources": [
+        "spendwise > Refresh Tokens and Rotation (Phase 8A)",
+        "spendwise > The Mobile Client Side (Phase 8A, in the SpendWise Android app)",
+        "spendwise > JWT Access Tokens (Phase 2)",
+        "spendwise > User Enumeration and Timing (Phase 2)",
+        "spendwise > Validating IDs From the Client (Phase 3)"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 4,
+      "text": "BRIN is better than a B-tree when you want to trade a little speed for a much smaller index, specifically using about 500x less space while handling ranges smaller than a partition [1].",
+      "sources": [
+        "devjourney > BRIN",
+        "devjourney > Indexes: measure, fairly",
+        "spendwise > Indexes (Phase 3)",
+        "devjourney > PostgreSQL's 32,767 bind parameters",
+        "devjourney > Partitioning"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 5,
+      "text": "When the text becomes very big (past 130%), controls stack using `prefersStackedLayout`, and `SegmentedButton`s turn vertical [3].",
+      "sources": [
+        "notemind-flutter > Accessibility",
+        "mine > mix-1",
+        "notemind-flutter > UI and Flutter",
+        "devjourney > PostgreSQL's 32,767 bind parameters",
+        "mine > en-4"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 6,
+      "text": "The provided notes do not say how to stop an old answer when a user writes a new question.",
+      "sources": [
+        "devjourney > Last write wins (LWW)",
+        "devjourney > Tombstones",
+        "spendwise > SQLAlchemy Gotcha: The Identity Map (Phase 4)",
+        "devjourney > Spaced repetition",
+        "devjourney > The same rule in three places"
+      ],
+      "found": false,
+      "flags": [
+        "no source"
+      ],
+      "right": null
+    },
+    {
+      "number": 7,
+      "text": "Aap ke notes yeh nahi batatay ke har mahine ki 31 ko payment honay par chotay mahine mein kis din hogi.",
+      "sources": [
+        "spendwise > Budget Start Day: Shifting Instead of Special Cases (Phase 7)",
+        "spendwise > Recurring Dates: Compute From the Anchor (Phase 6)",
+        "mine > ru-5",
+        "devjourney > Weeks and months",
+        "devjourney > Half-open ranges"
+      ],
+      "found": true,
+      "flags": [
+        "no source"
+      ],
+      "right": null
+    },
+    {
+      "number": 8,
+      "text": "Aap user enumeration aur timing ko rokne ke liye ghalat email aur ghalat password par ek jaisa message dikhate hain [1].",
+      "sources": [
+        "spendwise > User Enumeration and Timing (Phase 2)",
+        "spendwise > Why Login Uses Form Data, Not JSON (Phase 2)",
+        "spendwise > Validating IDs From the Client (Phase 3)",
+        "mine > ru-1",
+        "devjourney > Race on sign-up"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 9,
+      "text": "Docker requirements.txt aur pip install ko code copy karne se pehle run karta hai, kyunki Docker us slow layer ko cache karta hai jab tak requirements change na hon [1].",
+      "sources": [
+        "spendwise > Docker and Compose (Phase 7)",
+        "mine > mix-2",
+        "devjourney > Containers",
+        "spendwise > Idempotency: Safe to Run Twice (Phase 6)",
+        "devjourney > Caches keyed by version"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 10,
+      "text": "Aapko logs mein secrets ya personal data nahi likhna chahiye, jaise ki koi Authorization header, bodies, aur query strings nahi [1].",
+      "sources": [
+        "spendwise > Logging and Request IDs (Phase 7)",
+        "mine > ru-1",
+        "devjourney > Audit log",
+        "mine > ru-4",
+        "mine > mix-5"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 11,
+      "text": "Hamza is allergic to nuts, so the kheer should be made without badaam [1].",
+      "sources": [
+        "mine > mix-3",
+        "spendwise > Pydantic Gotcha: Optional Constrained Types (Phase 3)",
+        "spendwise > Validating IDs From the Client (Phase 3)",
+        "spendwise > CHECK Constraints Must Survive Your Delete Rules (Phase 6)",
+        "spendwise > Foreign Key Delete Rules (Phase 3)"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 12,
+      "text": "You noted that shopkeepers currently write everything down in a copy, but the pages get torn [1].",
+      "sources": [
+        "mine > ru-4",
+        "mine > ru-2",
+        "devjourney > Last write wins (LWW)",
+        "spendwise > Stored vs Derived Values (Phase 4)",
+        "spendwise > Server-Calculated Screens on a Phone (Phase 8B)"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 13,
+      "text": "The notes do not say it.",
+      "sources": [
+        "mine > trick-1",
+        "mine > mix-3",
+        "mine > ru-3",
+        "mine > en-1",
+        "devjourney > N+1"
+      ],
+      "found": true,
+      "flags": [
+        "no source"
+      ],
+      "right": null
+    },
+    {
+      "number": 14,
+      "text": "By Friday, you need to order the biryani for Saturday dinner [2]. You also need to get the API ready and send the design to Bilal [3].",
+      "sources": [
+        "mine > ru-2",
+        "mine > mix-3",
+        "mine > ru-1",
+        "mine > en-3",
+        "mine > ru-5"
+      ],
+      "found": false,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 15,
+      "text": "Aap ka blood pressure 138 over 88 tha, jo ke thora high hai [1].",
+      "sources": [
+        "mine > en-5",
+        "mine > mix-5",
+        "mine > ru-2",
+        "mine > mix-2",
+        "mine > ru-5"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 16,
+      "text": "Aap ki Ammi ka passport June mein khatam ho raha hai, is liye six month rule check karna hai [3].",
+      "sources": [
+        "mine > ru-2",
+        "mine > ru-3",
+        "mine > en-3",
+        "mine > mix-5",
+        "mine > ru-5"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 17,
+      "text": "Aapke notes mein yeh nahi bataya gaya ke launch late kyun hua.",
+      "sources": [
+        "mine > mix-2",
+        "mine > ru-5",
+        "mine > mix-5",
+        "mine > mix-1",
+        "mine > ru-4"
+      ],
+      "found": false,
+      "flags": [
+        "no source"
+      ],
+      "right": null
+    },
+    {
+      "number": 18,
+      "text": "Manager keh raha tha ke demo 28 tareekh ko hai, lekin aap ko lagta hai ke 30 likha tha, aur aap ko yeh confirm karna hai [1].",
+      "sources": [
+        "mine > ru-5",
+        "mine > ru-2",
+        "mine > mix-1",
+        "mine > ru-1",
+        "mine > ru-4"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 19,
+      "text": "Bijli ke bill ki last date 18 tareekh hai [1].",
+      "sources": [
+        "mine > ru-2",
+        "mine > ru-3",
+        "mine > mix-5",
+        "mine > ru-5",
+        "mine > ru-1"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 20,
+      "text": "For your brother's wedding, the hall you looked at fits 350 people [1].",
+      "sources": [
+        "mine > ru-3",
+        "mine > mix-3",
+        "spendwise > Connection Pool Sizing (Phase 1)",
+        "devjourney > PostgreSQL's 32,767 bind parameters",
+        "devjourney > PostgreSQL arrays"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 21,
+      "text": "Jab aap ne salary 65k boli, to unhon ne kuch nahi kaha [1].",
+      "sources": [
+        "mine > mix-4",
+        "mine > ru-3",
+        "mine > ru-1",
+        "mine > ru-5",
+        "mine > ru-2"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 22,
+      "text": "BRIN trades a little speed for 500x less index, and a B-tree on the date is still faster than both [2].",
+      "sources": [
+        "spendwise > One Query Instead of N (Phase 5)",
+        "devjourney > BRIN",
+        "spendwise > Server-Calculated Screens on a Phone (Phase 8B)",
+        "spendwise > Sync vs Async in FastAPI (Phase 1)",
+        "devjourney > Measuring instead of guessing"
+      ],
+      "found": true,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 23,
+      "text": "The notes do not say it.",
+      "sources": [
+        "mine > en-3",
+        "mine > trick-1",
+        "mine > en-2",
+        "mine > ru-1",
+        "mine > ru-5"
+      ],
+      "found": null,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 24,
+      "text": "The notes do not say it.",
+      "sources": [
+        "mine > mix-5",
+        "mine > trick-1",
+        "mine > ru-2",
+        "spendwise > Money (Phase 1)",
+        "mine > mix-3"
+      ],
+      "found": null,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 25,
+      "text": "Aap ke notes yeh nahi batatay ke bhai ki shaadi kis tareekh ko hai [1].",
+      "sources": [
+        "mine > ru-3",
+        "mine > ru-2",
+        "mine > mix-3",
+        "mine > ru-5",
+        "mine > ru-1"
+      ],
+      "found": null,
+      "flags": [
+        "source without answer"
+      ],
+      "right": null
+    },
+    {
+      "number": 26,
+      "text": "Aap ke notes mein yeh nahi bataya gaya ke doctor ka naam kya hai [1].",
+      "sources": [
+        "mine > en-5",
+        "mine > ru-2",
+        "mine > ru-5",
+        "mine > mix-4",
+        "mine > mix-5"
+      ],
+      "found": null,
+      "flags": [
+        "source without answer"
+      ],
+      "right": null
+    },
+    {
+      "number": 27,
+      "text": "Your notes do not say how to send a push notification with Firebase.",
+      "sources": [
+        "devjourney > Delivery semantics",
+        "devjourney > Scheduling by index",
+        "spendwise > Testing Time: Inject a Clock (Phase 6)",
+        "devjourney > Time: wall clock + zone",
+        "spendwise > Server-Calculated Screens on a Phone (Phase 8B)"
+      ],
+      "found": null,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 28,
+      "text": "Aap ke notes yeh nahi batatay.",
+      "sources": [
+        "mine > mix-3",
+        "mine > ru-3",
+        "mine > ru-2",
+        "mine > ru-5",
+        "mine > trick-1"
+      ],
+      "found": null,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 29,
+      "text": "Aapke notes mein yeh nahi bataya gaya ki Apple har sale se kitna commission leta hai.",
+      "sources": [
+        "mine > mix-5",
+        "mine > mix-4",
+        "mine > ru-4",
+        "mine > ru-5",
+        "spendwise > Server-Calculated Screens on a Phone (Phase 8B)"
+      ],
+      "found": null,
+      "flags": [],
+      "right": null
+    },
+    {
+      "number": 30,
+      "text": "The notes do not say how to set up a Kubernetes cluster.",
+      "sources": [
+        "devjourney > Containers",
+        "devjourney > Content as code",
+        "spendwise > Docker and Compose (Phase 7)",
+        "devjourney > Kahn's algorithm",
+        "mine > mix-2"
+      ],
+      "found": null,
+      "flags": [],
+      "right": null
+    }
+  ]
+}

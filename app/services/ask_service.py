@@ -12,7 +12,7 @@ from app.core.sse import Event
 from app.schemas.search import Source
 from app.services.ai_service import stream_events
 from app.services.library import LIBRARY
-from app.services.search_service import SearchService
+from app.services.search_service import Hit, SearchService
 
 NOTES = 5  # the search was scored on the first five
 
@@ -25,12 +25,15 @@ class AskService:
 
     async def ask(self, question: str, device_id: str) -> AsyncGenerator[Event]:
         """The search is done when this returns, so without a database there is a real 503."""
-        _, hits = await self._search.search(question, device_ids=[device_id, LIBRARY], limit=NOTES)
+        hits = await self.find(question, device_id)
         await self._db.close()  # the answer takes seconds, and doesn't need the connection
         sources = [Source.numbered(number, hit) for number, hit in enumerate(hits, start=1)]
-        # A note that was found by words comes whole, and could be very long.
-        pieces = [FoundPiece(hit.note.title, hit.text[:MOST_CHARS]) for hit in hits]
-        return self._stream(sources, pieces, question)
+        return self._stream(sources, as_pieces(hits), question)
+
+    async def find(self, question: str, device_id: str) -> list[Hit]:
+        """The notes that the AI gets."""
+        _, hits = await self._search.search(question, device_ids=[device_id, LIBRARY], limit=NOTES)
+        return hits
 
     async def _stream(
         self, sources: list[Source], pieces: list[FoundPiece], question: str
@@ -42,3 +45,8 @@ class AskService:
         async with aclosing(answer):
             async for event in answer:
                 yield event
+
+
+def as_pieces(hits: list[Hit]) -> list[FoundPiece]:
+    # A note that was found by words comes whole, and could be very long.
+    return [FoundPiece(hit.note.title, hit.text[:MOST_CHARS]) for hit in hits]
