@@ -31,6 +31,7 @@ class AskRun:
     what_changed: str
     cost_usd: str
     answers: list[AskAnswer] = field(default_factory=list)
+    graded_by: str = ""  # the model and the prompt. Other grades than these don't count
 
     @property
     def unmarked(self) -> list[AskAnswer]:

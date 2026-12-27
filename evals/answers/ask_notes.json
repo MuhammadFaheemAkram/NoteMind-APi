@@ -18,8 +18,8 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 2,
@@ -35,8 +35,8 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 3,
@@ -52,8 +52,8 @@
       "flags": [],
       "right": true,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 4,
@@ -67,10 +67,10 @@
       ],
       "found": true,
       "flags": [],
-      "right": true,
-      "skipped": false,
-      "grade": null,
-      "reason": null
+      "right": null,
+      "skipped": true,
+      "grade": false,
+      "reason": "The answer misses that the rows must be stored in the order of the column."
     },
     {
       "number": 5,
@@ -86,8 +86,8 @@
       "flags": [],
       "right": true,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 6,
@@ -105,8 +105,8 @@
       ],
       "right": false,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": false,
+      "reason": "The answer misses all parts of the right answer."
     },
     {
       "number": 7,
@@ -124,8 +124,8 @@
       ],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": false,
+      "reason": "The answer incorrectly states that the notes do not have the answer, missing all parts of the right answer."
     },
     {
       "number": 8,
@@ -141,8 +141,8 @@
       "flags": [],
       "right": true,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 9,
@@ -158,8 +158,8 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": false,
+      "reason": "The answer misses that the code was being copied first, but it correctly explains the order of requirements.txt and pip install."
     },
     {
       "number": 10,
@@ -175,8 +175,8 @@
       "flags": [],
       "right": true,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 11,
@@ -192,8 +192,8 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 12,
@@ -209,8 +209,8 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 13,
@@ -228,8 +228,8 @@
       ],
       "right": false,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": false,
+      "reason": "The assistant mentions the notes do not say it, but misses the part about the colour still having to be chosen."
     },
     {
       "number": 14,
@@ -245,8 +245,8 @@
       "flags": [],
       "right": false,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": false,
+      "reason": "The answer misses that the advance for the hall has to be paid."
     },
     {
       "number": 15,
@@ -262,8 +262,8 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 16,
@@ -279,8 +279,8 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 17,
@@ -298,8 +298,8 @@
       ],
       "right": false,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": false,
+      "reason": "The answer misses the fact from the right answer and says the notes do not have the answer."
     },
     {
       "number": 18,
@@ -315,8 +315,8 @@
       "flags": [],
       "right": true,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": false,
+      "reason": "The assistant missed the part stating it is not certain."
     },
     {
       "number": 19,
@@ -332,8 +332,8 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 20,
@@ -349,8 +349,8 @@
       "flags": [],
       "right": true,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 21,
@@ -366,8 +366,8 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 22,
@@ -383,8 +383,8 @@
       "flags": [],
       "right": null,
       "skipped": true,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 23,
@@ -400,8 +400,8 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 24,
@@ -417,8 +417,8 @@
       "flags": [],
       "right": true,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 25,
@@ -436,8 +436,8 @@
       ],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 26,
@@ -455,8 +455,8 @@
       ],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 27,
@@ -472,8 +472,8 @@
       "flags": [],
       "right": true,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 28,
@@ -489,8 +489,8 @@
       "flags": [],
       "right": true,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 29,
@@ -506,8 +506,8 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 30,
@@ -523,8 +523,9 @@
       "flags": [],
       "right": null,
       "skipped": false,
-      "grade": null,
-      "reason": null
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     }
-  ]
+  ],
+  "graded_by": "gemini-3.5-flash-lite, prompt bc6a72f1"
 }

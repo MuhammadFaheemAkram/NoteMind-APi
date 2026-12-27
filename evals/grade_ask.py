@@ -4,7 +4,9 @@ Let the grader mark the answers of the last run, and save the score.
     python -m evals.grade_ask
     python -m evals.grade_ask --check    # does it still agree with my own marks?
 
-Use --check after every change of grader.md. It marks the first run again, where I marked 14.
+Every grade is saved at once, so when something fails, run it again and it goes on.
+
+Use --check after every change of grader.md. It marks the first run again, where I marked 13.
 """
 
 import argparse
@@ -21,7 +23,7 @@ from app.models import Note
 from app.services.library import LIBRARY
 from evals.ask_answers import FILE, MARKED_FILE, AskAnswer, AskRun, load, save
 from evals.ask_questions import AskQuestion, load_ask_questions
-from evals.grader import Grade, grade
+from evals.grader import VERSION, grade
 from evals.run import NothingLeftToday, keep_trying, one_by_one
 from evals.run_search import MINE, name_of
 
@@ -79,7 +81,12 @@ async def main() -> None:
     options = parser.parse_args()
     file = MARKED_FILE if options.check else FILE
     run = load(file)
-    todo = run.marked if options.check else run.answers
+    if run.graded_by != VERSION:
+        run.graded_by = VERSION
+        for one in run.answers:
+            one.grade = one.reason = None
+    needed = run.marked if options.check else run.answers
+    todo = [one for one in needed if one.grade is None]
     questions = {question.number: question for question in load_ask_questions()}
 
     async with lifespan(app):
@@ -87,21 +94,21 @@ async def main() -> None:
             parser.exit(1, "Add GEMINI_API_KEY to .env first.\n")
         texts = await read_notes()
 
-        async def grade_one(one: AskAnswer) -> Grade:
+        async def grade_one(one: AskAnswer) -> None:
             notes = [texts[name] for name in one.sources]
             call = partial(grade, app.state.ai, questions[one.number], notes, one.text)
-            return await keep_trying(call, f"question {one.number}")
+            result = await keep_trying(call, f"question {one.number}")
+            one.grade, one.reason = result.right, result.reason
+            save(run, file)
 
         try:
-            grades = await one_by_one([partial(grade_one, one) for one in todo], options.pause)
+            results = await one_by_one([partial(grade_one, one) for one in todo], options.pause)
         except NothingLeftToday as error:
-            parser.exit(1, f"Nothing saved: the calls of today are used up. {error}.\n")
-    failed = [str(result) for result in grades if isinstance(result, AiError)]
+            left = sum(one.grade is None for one in todo)
+            parser.exit(1, f"The calls of today are used up, {left} are left. {error}.\n")
+    failed = [str(result) for result in results if isinstance(result, AiError)]
     if failed:
-        parser.exit(1, "\n".join(["Nothing saved. These failed:", *failed]) + "\n")
-    for one, result in zip(todo, grades, strict=True):
-        one.grade, one.reason = result.right, result.reason
-    save(run, file)
+        parser.exit(1, "\n".join(["Run it again. These failed:", *failed]) + "\n")
 
     if run.marked:
         show_agreement(questions, run.marked)

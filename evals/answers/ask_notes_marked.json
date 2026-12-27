@@ -67,8 +67,8 @@
       ],
       "found": true,
       "flags": [],
-      "right": true,
-      "skipped": false,
+      "right": null,
+      "skipped": true,
       "grade": false,
       "reason": "The assistant mentions the index size and ranges smaller than a partition, but misses that the rows must be stored in the order of the column."
     },

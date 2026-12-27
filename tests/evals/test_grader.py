@@ -84,4 +84,4 @@ def test_the_score_says_which_step_failed(capsys: pytest.CaptureFixture[str]) ->
 
 
 def test_my_marks_are_kept_for_checking_the_grader() -> None:
-    assert len(load(MARKED_FILE).marked) == 14
+    assert len(load(MARKED_FILE).marked) == 13

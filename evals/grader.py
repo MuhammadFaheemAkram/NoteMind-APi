@@ -1,15 +1,21 @@
 """A second AI call that marks the answer of the first one, with a right answer next to it."""
 
+import hashlib
 from contextlib import aclosing
 from pathlib import Path
 
 from pydantic import BaseModel, ValidationError
 
 from app.ai.client import AiClient, AiError, AiProblem
+from app.core.config import settings
 from evals.ask_questions import AskQuestion
 
+# The same model that writes the answers. gemini-3.8-flash is stronger and free too, but the free
+# tier allows only 20 calls a day (27 December 2026), and one run needs 30.
+MODEL = settings.gemini_model
 NO_ANSWER = "The notes do not have the answer."
 PROMPT = (Path(__file__).parent / "grader.md").read_text(encoding="utf-8")
+VERSION = f"{MODEL}, prompt {hashlib.sha256(PROMPT.encode()).hexdigest()[:8]}"
 
 
 class Part(BaseModel):
