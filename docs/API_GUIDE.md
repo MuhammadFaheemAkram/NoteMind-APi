@@ -1,0 +1,381 @@
+# API guide
+
+Everything an app needs to use the NoteMind API. Every answer below is a file from [`contract/`](../contract/README.md), so it is what the server really sends. The examples run from the root of this repo.
+
+## The basics
+
+- **Address:** `http://127.0.0.1:8018` on your own computer. The Android emulator reaches it at `http://10.0.2.2:8018`. A real phone on the same Wi-Fi uses the address of the computer: [the README](../README.md#build-an-app-with-it) says how. There is no server on the internet yet, so make the address a setting of the app. This is plain `http`, which both platforms block: allow it for this address in debug builds only.
+- **Token:** every request needs `Authorization: Bearer <ACCESS_TOKEN>`, except `GET /health`. It is one private token for all my apps, so never commit it.
+- **`device_id`:** a random UUID that the app makes at its first launch and keeps. It says whose notes these are.
+- **`local_id`:** the id of a note in the app: 1 to 64 letters, digits, `.`, `_` or `-`.
+- **Times** have a time zone: `2027-03-03T10:15:00Z`. **Dates** are `2027-03-03`.
+- **The engine on the phone** is the simple one that each app already has for the five tools. Use it without a connection or without an AI. Everything else here needs the server.
+- **Unknown fields and events:** ignore them. New ones can come later.
+- **Notes stay the truth on the phone.** The server has a copy that can be deleted and sent again at any time.
+
+```bash
+export SERVER=http://127.0.0.1:8018
+```
+
+## Reading a stream
+
+`POST /api/v1/ai/stream` and `POST /api/v1/ask` answer piece by piece. Each event is one line that starts with `data: `, then JSON, then an empty line.
+
+| Event | Meaning | What the app does |
+|---|---|---|
+| `{"sources": [...]}` | Only `/ask`, and always first | Keep them for the links under the answer |
+| `{"delta": "..."}` | The next piece of text | **Add it** to the text so far |
+| `{"done": true}` | Finished. From `/ask` also with an `id` | Save the answer |
+| `{"error": "AI_BUSY"}` | It failed, and the stream ends | Keep the text, offer "Try again", don't save |
+
+- **A stream that ends without `done` or `error` is broken.** Treat it like an error.
+- **The status is 200 also when the AI fails later.** Only the last event tells.
+- **Stop:** close the connection. The server then stops the AI too, and it costs nothing more.
+- **Bytes:** a network can cut anywhere, also inside a letter. Collect bytes until a line is complete, and decode after that.
+- **Waiting:** the first piece usually needs 1 to 3 seconds, and sometimes 20 or more. Give up after 60 seconds of silence.
+
+## One note
+
+### `POST /api/v1/ai/stream`
+
+One tool on the text of one note. Nothing is saved on the server.
+
+```bash
+curl -N $SERVER/api/v1/ai/stream \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d @contract/requests/summary.json
+```
+
+```json
+{
+  "tool": "summary",
+  "content": "Login ke liye OTP use karenge, password (پاس ورڈ) nahi. Friday tak API ready karni hai. Logo Bilal se lena hai.",
+  "max_points": 3
+}
+```
+
+```text
+data: {"delta": "Login ke liye OTP use hoga, password (پاس ورڈ) nahi"}
+
+data: {"delta": ".\nAPI Fri"}
+
+data: {"delta": "day tak ready."}
+
+data: {"done": true}
+```
+
+| `tool` | Gives | Also send |
+|---|---|---|
+| `summary` | Short points, one on each line | `max_points`, 1 to 10. Without it, at most 3 |
+| `key_points` | The main points, one on each line | `max_points`, 1 to 10. Without it, at most 5 |
+| `action_items` | One thing to do on each line | |
+| `improve_writing` | The same note, cleaned up | |
+| `ask` | A short answer from this note | `question` |
+
+Lines come without bullets, so add your own. When there is nothing to do, `action_items` gives only `done`.
+
+### `POST /api/v1/ai/tasks`
+
+The things to do in one note, with dates. They come all at once and are only suggestions: save one when the user accepts it. `written_on` is the day the note was written, as the phone shows it. "Kal" counts from there.
+
+```bash
+curl $SERVER/api/v1/ai/tasks \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d @contract/requests/tasks.json
+```
+
+```json
+{
+  "content": "Login ke liye OTP use karenge, password (پاس ورڈ) nahi. Friday tak API ready karni hai. Logo Bilal se lena hai.",
+  "written_on": "2027-03-03"
+}
+```
+
+```json
+{
+  "tasks": [
+    {
+      "title": "API ready karni hai",
+      "quote": "Friday tak API ready karni hai",
+      "due_text": "Friday tak",
+      "due_date": "2027-03-05"
+    },
+    {
+      "title": "Bilal se logo lena",
+      "quote": "Logo Bilal se lena hai",
+      "due_text": null,
+      "due_date": null
+    }
+  ]
+}
+```
+
+- **`quote`** is really in the note. When you look for tasks again, two quotes that overlap in the note are the same task. Don't compare titles: the AI words them differently every time.
+- **`due_text`** has the words of the note. **`due_date`** is only there when they mean one exact day.
+
+## Keep a copy of the notes on the server
+
+`/ask` and `/search` only know notes that were sent. Do this when the app opens and after a change:
+
+1. `POST /api/v1/notes/sync` with the id and time of **all** notes.
+2. `PUT /api/v1/notes` with the notes that came back in `needed`, at most 50 at a time.
+
+When it breaks half-way, just start again. Neither step needs the AI, so they also work when its limit is reached. The server prepares new notes for the search in the background: that usually takes some seconds, or until the AI is back.
+
+### `POST /api/v1/notes/sync`
+
+```bash
+curl $SERVER/api/v1/notes/sync \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d @contract/requests/sync.json
+```
+
+```json
+{
+  "device_id": "11111111-2222-4333-8444-555555555555",
+  "notes": [
+    {
+      "local_id": "7f3a",
+      "updated_at": "2027-03-03T10:15:00Z"
+    },
+    {
+      "local_id": "81bc",
+      "updated_at": "2027-03-04T18:00:00Z"
+    }
+  ]
+}
+```
+
+```json
+{
+  "needed": [
+    "7f3a",
+    "81bc"
+  ],
+  "deleted": 0
+}
+```
+
+**Careful:** the server deletes its copy of every note that is not in this list, together with the saved answers about it. Never send only a part of the notes.
+
+A note is needed when its time is **different**, older or newer. So a restored backup or a wrong clock is no problem. The server keeps microseconds and drops the rest.
+
+### `PUT /api/v1/notes`
+
+```bash
+curl -X PUT $SERVER/api/v1/notes \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d @contract/requests/upload.json
+```
+
+```json
+{
+  "device_id": "11111111-2222-4333-8444-555555555555",
+  "notes": [
+    {
+      "local_id": "7f3a",
+      "updated_at": "2027-03-03T10:15:00Z",
+      "title": "Client call",
+      "content": "Login ke liye OTP use karenge, password (پاس ورڈ) nahi. Friday tak API ready karni hai. Logo Bilal se lena hai."
+    },
+    {
+      "local_id": "81bc",
+      "updated_at": "2027-03-04T18:00:00Z",
+      "title": "Laptop",
+      "content": "Nayi battery service centre se 32,000 ki hai, 6 months warranty. Online 24,000 ki, lekin warranty nahi."
+    }
+  ]
+}
+```
+
+```json
+{
+  "saved": 2
+}
+```
+
+Send the same `updated_at` here as in the sync. Otherwise the server asks for the note again every time. `title` and `content` can be empty (`""`), but not null and not left out. An empty title comes back as an empty title in `sources` and in a search.
+
+### `DELETE /api/v1/notes`
+
+Deletes all notes and questions of one phone, such as when sync is switched off. The answer is 204, without a body.
+
+```bash
+curl -X DELETE "$SERVER/api/v1/notes?device_id=11111111-2222-4333-8444-555555555555" \
+  -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+## All notes
+
+### `POST /api/v1/ask`
+
+```bash
+curl -N $SERVER/api/v1/ask \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d @contract/requests/ask.json
+```
+
+```json
+{
+  "device_id": "11111111-2222-4333-8444-555555555555",
+  "question": "Nayi battery kitne ki hai?"
+}
+```
+
+```text
+data: {"sources": [{"local_id": "81bc", "title": "Laptop", "snippet": "Nayi battery service centre se 32,000 ki hai, 6 months warranty. Online 24,000 ki, lekin warranty nahi.", "project": null, "n": 1}, {"local_id": "7f3a", "title": "Client call", "snippet": "Login ke liye OTP use karenge, password (پاس ورڈ) nahi. Friday tak API ready karni hai. Logo Bilal se lena hai.", "project": null, "n": 2}, {"local_id": "devjourney.ebde93922f671ac1", "title": "Tombstones", "snippet": "A deleted row stays as a mark, so that other phones hear about it.", "project": "devjourney", "n": 3}]}
+
+data: {"delta": "Service centre se 32,000 ki, "}
+
+data: {"delta": "6 months warranty ke saath [1]."}
+
+data: {"done": true, "id": "0b6f1c1e-7d0c-4a52-9a53-5d1f0c1f2a77"}
+```
+
+- **`[1]`** in the text is the source with `n` 1. The sources are the notes that were found, not the ones that were used: show only those with a number in the text.
+- **Two sources** are usually written `[1][2]`. An AI writes this text, so also read `[1, 2]`, and leave out a number that is not in the sources.
+- **`project`** is null for a note of this phone, and `local_id` opens it. Otherwise it is a learning note that is only on the server, so it can't be opened.
+- **When the notes don't have the answer,** the text says so and has no `[1]`.
+- **`id`** is for the rating. When it is null, the answer could not be saved: hide the thumbs.
+
+For a follow-up, send the last questions and answers on the screen too: at most 3, the oldest first. The server keeps no conversation.
+
+```json
+{
+  "device_id": "11111111-2222-4333-8444-555555555555",
+  "question": "Aur online?",
+  "history": [
+    {
+      "question": "Nayi battery kitne ki hai?",
+      "answer": "Service centre se 32,000 ki, 6 months warranty ke saath [1]."
+    }
+  ]
+}
+```
+
+### `POST /api/v1/ask/{id}/rating`
+
+`up`, `down`, or null to take it back. The answer is 204, without a body. A 404 means that the answer was deleted, so hide the thumbs.
+
+```bash
+curl $SERVER/api/v1/ask/0b6f1c1e-7d0c-4a52-9a53-5d1f0c1f2a77/rating \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d @contract/requests/rating.json
+```
+
+```json
+{
+  "rating": "down"
+}
+```
+
+### `POST /api/v1/search`
+
+Finds notes by meaning, in any language. `limit` is 1 to 20, and 5 when it is not there.
+
+```bash
+curl $SERVER/api/v1/search \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d @contract/requests/search.json
+```
+
+```json
+{
+  "device_id": "11111111-2222-4333-8444-555555555555",
+  "query": "battery kitne ki hai",
+  "limit": 2
+}
+```
+
+```json
+{
+  "found_by": "meaning",
+  "results": [
+    {
+      "local_id": "81bc",
+      "title": "Laptop",
+      "snippet": "Nayi battery service centre se 32,000 ki hai, 6 months warranty. Online 24,000 ki, lekin warranty nahi.",
+      "project": null
+    },
+    {
+      "local_id": "7f3a",
+      "title": "Client call",
+      "snippet": "Login ke liye OTP use karenge, password (پاس ورڈ) nahi. Friday tak API ready karni hai. Logo Bilal se lena hai.",
+      "project": null
+    }
+  ]
+}
+```
+
+`found_by` is `words` when the AI is not available: then only notes with the same words are found. By meaning there is always a result, even when no note really fits.
+
+## Is it running?
+
+### `GET /health`
+
+```bash
+curl $SERVER/health
+```
+
+```json
+{
+  "status": "ok",
+  "version": "0.7.0"
+}
+```
+
+## Errors
+
+Every error before a stream starts has the same shape. Use `code` in the app. `detail` is for people, and its words can change.
+
+
+```json
+{
+  "detail": "Some fields are invalid.",
+  "code": "VALIDATION_ERROR",
+  "errors": [
+    {
+      "field": "written_on",
+      "location": "body",
+      "message": "Field required"
+    }
+  ],
+  "requestId": "5f2c9a7be1d04c3f"
+}
+```
+
+`errors` is only there for `VALIDATION_ERROR`. `requestId` is also in the header `X-Request-ID`, and finds the request in the server's log.
+
+| Status | `code` | What the app does |
+|---|---|---|
+| 401 | `UNAUTHORIZED` | The token is wrong. Trying again doesn't help |
+| 404 | `NOT_FOUND` | It is gone |
+| 422 | `VALIDATION_ERROR` | A mistake in the app, or a text that is too long |
+| 429 | `TOO_MANY_REQUESTS` | Wait for the seconds in the header `Retry-After` |
+| 429 | `DAILY_LIMIT_REACHED` | No AI until tomorrow. Use the engine on the phone |
+| 500 | `INTERNAL_ERROR` | A mistake on our side. Offer "Try again" |
+| 502 | `AI_BUSY` | Google has too many calls. Offer "Try again" |
+| 502 | `AI_BAD_ANSWER` | The AI gave something we can't use. Offer "Try again" |
+| 502 | `AI_UNAVAILABLE` | The AI failed. Offer "Try again" |
+| 503 | `AI_UNAVAILABLE` | This server has no AI. Use the engine on the phone |
+| 503 | `UNAVAILABLE` | The server has no database. Try again later |
+
+The 502 errors only come from `/ai/tasks`. In a stream, the same codes come in the `error` event. Without a connection, use the engine on the phone.
+
+## Limits
+
+| What | Limit |
+|---|---|
+| Text of a note for `/ai/stream` and `/ai/tasks` | 20,000 characters |
+| Text of a note in an upload | 100,000 characters, and 1,000 for the title |
+| Notes in one upload | 50 |
+| Notes in one sync | 10,000 |
+| A question | 500 characters |
+| A search | 1,000 characters |
+| Questions before this one, in `history` | 3, with answers of at most 10,000 characters |
+| Requests to `/ai/stream`, `/ai/tasks` and `/ask` | 15 in one minute, for all phones together |
+| AI cost | $0.25 a day. A new day starts at midnight UTC, 05:00 in Pakistan |
+
+A character is one Unicode code point. In Kotlin, `length` is the same or more, so it is safe. In Swift, use `unicodeScalars.count`, because `count` can be less.
+
+One note that is too long makes the whole upload fail. So cut it in the app before you send it, and tell the user. The last two can be changed on the server, with `AI_REQUESTS_PER_MINUTE` and `DAILY_LIMIT_USD`.

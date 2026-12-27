@@ -144,7 +144,7 @@ Android (Room)     iOS (SwiftData)     Flutter (drift, last)
 | `POST /api/v1/notes/sync` | App sends its list of note ids and times. Server answers which ones it needs, and removes notes that no longer exist. | 4 |
 | `PUT /api/v1/notes` | Upload the changed notes | 4 |
 | `DELETE /api/v1/notes` | Delete this phone's server copy | 4 |
-| `GET /api/v1/search` | Search by meaning, and by words only when the AI is not available | 5 |
+| `POST /api/v1/search` | Search by meaning, and by words only when the AI is not available | 5 |
 | `POST /api/v1/ask` | Question across all notes, streamed with sources | 6 |
 | `POST /api/v1/ask/{id}/rating` | Thumbs up or down | 6 |
 | `POST /api/v1/voice` | Recording in, transcript and tidy note out | 12 |
@@ -152,13 +152,13 @@ Android (Room)     iOS (SwiftData)     Flutter (drift, last)
 
 ### Stream format
 
-The same for every app. Each `delta` is only the next piece of text:
+The same for every app. Each `delta` is only the next piece of text. `sources` and `id` only come from `/ask`:
 
 ```text
 data: {"sources": [{"n": 1, "local_id": "7f3a...", "title": "Client call", "snippet": "login ke liye OTP"}]}
 data: {"delta": "You decided "}
 data: {"delta": "to use OTP"}
-data: {"done": true}
+data: {"done": true, "id": "0b6f1c1e-..."}
 data: {"error": "AI_UNAVAILABLE"}
 ```
 
@@ -335,10 +335,10 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 **You learn:** designing an AI API that several apps can rely on.
 
-- [ ] A `contract/` folder with recorded answers: a normal stream, an error half-way, a stream that just stops, an answer with sources, a "not in your notes" answer, tasks, and each error code
-- [ ] A test that fails if the API no longer matches these files
-- [ ] `docs/API_GUIDE.md` with one example for every endpoint
-- [ ] Limits: note length, question length, requests per minute, daily cost
+- [x] A `contract/` folder with recorded answers: a normal stream, an error half-way, a stream that just stops, an answer with sources, a "not in your notes" answer, tasks, and each error code
+- [x] A test that fails if the API no longer matches these files
+- [x] `docs/API_GUIDE.md` with one example for every endpoint
+- [x] Limits: note length, question length, requests per minute, daily cost
 - [ ] Run it where a phone can reach it: your computer on the same Wi-Fi, or EC2 (section 12)
 
 **Done when:** all evals still pass, and someone who has never seen the code could build an app from the guide and the contract files.

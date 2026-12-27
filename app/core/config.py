@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     """Each attribute is read from the env variable with the same (upper-case) name."""
 
     app_name: str = "NoteMind API"
-    app_version: str = "0.1.0"  # the phase, shown in /docs and /health
+    app_version: str = "0.7.0"  # the phase, shown in /docs and /health
 
     # All business endpoints live under this prefix.
     api_v1_prefix: str = "/api/v1"
@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     # New AI calls stop for the day (UTC) after this much. About 1,300 short summaries.
     daily_limit_usd: Decimal = Field(default=Decimal("0.25"), ge=0)
+
+    # For the AI endpoints together. Google's free tier takes about 15 calls a minute.
+    ai_requests_per_minute: int = Field(default=15, ge=1)
 
     # LOG_JSON=true for servers (one JSON object per line).
     log_level: str = "INFO"

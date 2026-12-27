@@ -1,5 +1,6 @@
 import os
 from collections.abc import AsyncIterator
+from decimal import Decimal
 
 TEST_TOKEN = "only-for-tests-0123456789-0123456789"
 
@@ -27,6 +28,8 @@ from app.core.exceptions import register_exception_handlers  # noqa: E402
 from app.core.middleware import RequestContextMiddleware  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Base  # noqa: E402
+from app.services.daily_budget import DailyBudget  # noqa: E402
+from app.services.rate_limit import RateLimit  # noqa: E402
 
 # Every test has its own event loop, and a connection can't move to another one: no pool.
 test_engine = create_async_engine(TEST_DATABASE_URL, poolclass=NullPool, hide_parameters=True)
@@ -72,6 +75,17 @@ async def probe_client() -> AsyncIterator[AsyncClient]:
     api.include_router(probe, prefix="/api/v1")
     async with client_for(api) as client:
         yield client
+
+
+@pytest.fixture(autouse=True)
+def new_state() -> None:
+    """
+    As when the server starts, but all tests run in the same minute, so the limit is high. Not
+    with monkeypatch: it deletes from app.state what it should put back.
+    """
+    app.state.ai = app.state.embedder = app.state.indexer = None
+    app.state.budget = DailyBudget(Decimal(1))
+    app.state.rate_limit = RateLimit(1_000)
 
 
 @pytest.fixture

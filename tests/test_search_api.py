@@ -40,9 +40,9 @@ async def write(
     await db.commit()
 
 
-async def ask(client: AsyncClient, auth: dict[str, str], q: str, **more: object) -> Response:
-    params = {"device_id": PHONE, "q": q, **more}
-    return await client.get("/api/v1/search", headers=auth, params=params)
+async def ask(client: AsyncClient, auth: dict[str, str], query: str, **more: object) -> Response:
+    body = {"device_id": PHONE, "query": query, **more}
+    return await client.post("/api/v1/search", headers=auth, json=body)
 
 
 async def test_finds_notes_of_this_phone_and_the_library(
@@ -86,13 +86,19 @@ async def test_without_an_ai_it_says_that_it_used_words(
 
 @pytest.mark.parametrize(
     "wrong",
-    [{"q": ""}, {"q": " \x00 "}, {"q": "x" * 1001}, {"limit": 0}, {"device_id": "library"}],
+    [
+        {"query": ""},
+        {"query": " \x00 "},
+        {"query": "x" * 1001},
+        {"limit": 0},
+        {"device_id": "library"},
+    ],
     ids=["empty", "only spaces", "too long", "no results", "not a phone"],
 )
 async def test_wrong_input(
     client: AsyncClient, auth: dict[str, str], wrong: dict[str, object]
 ) -> None:
-    response = await ask(client, auth, **{"q": "cake", **wrong})
+    response = await ask(client, auth, **{"query": "cake", **wrong})
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"

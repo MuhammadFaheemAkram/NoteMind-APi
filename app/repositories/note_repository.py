@@ -109,7 +109,7 @@ class NoteRepository:
             select(Note, NoteChunk, (1 - distance).label("closeness"))
             .join(NoteChunk, NoteChunk.note_id == Note.id)
             .where(Note.device_id.in_(device_ids), Note.indexed_at.is_not(None))
-            .order_by(distance)
+            .order_by(distance, Note.id)  # the same question, the same order
             .limit(limit)
         )
         return [Match(note, chunk, closeness) for note, chunk, closeness in rows]

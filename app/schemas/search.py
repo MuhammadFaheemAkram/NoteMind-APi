@@ -2,7 +2,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, BeforeValidator, Field, StringConstraints
 
-from app.schemas.notes import without_nul
+from app.schemas.notes import DeviceId, without_nul
 from app.services.library import LIBRARY
 from app.services.search_service import FoundBy, Hit
 
@@ -13,6 +13,12 @@ SearchText = Annotated[
     StringConstraints(strip_whitespace=True, min_length=1, max_length=1_000),
     BeforeValidator(without_nul),  # the last one runs first
 ]
+
+
+class SearchRequest(BaseModel):
+    device_id: DeviceId
+    query: SearchText = Field(description="A question, or a few words.")
+    limit: int = Field(default=5, ge=1, le=20)
 
 
 class SearchResult(BaseModel):

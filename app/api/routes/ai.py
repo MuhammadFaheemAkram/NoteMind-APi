@@ -12,7 +12,12 @@ EXAMPLE = 'data: {"delta": "Use "}\n\ndata: {"delta": "OTP."}\n\ndata: {"done": 
 
 
 NO_AI = {
-    429: {"model": ErrorResponse, "description": "Nothing left today (`DAILY_LIMIT_REACHED`)."},
+    429: {
+        "model": ErrorResponse,
+        "description": "Nothing left today "
+        "(`DAILY_LIMIT_REACHED`), or too many in one minute (`TOO_MANY_REQUESTS`). `Retry-After` "
+        "has the seconds to wait.",
+    },
     503: {"model": ErrorResponse, "description": "No AI on this server (`AI_UNAVAILABLE`)."},
 }
 

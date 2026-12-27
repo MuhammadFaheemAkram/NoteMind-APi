@@ -217,7 +217,7 @@ async def test_an_upload_wakes_the_indexer(phone: Phone, monkeypatch: pytest.Mon
             self.woken += 1
 
     indexer = FakeIndexer()
-    monkeypatch.setattr(app.state, "indexer", indexer)
+    app.state.indexer = indexer
     phone.write("1", "Bank jana hai")
 
     await phone.sync()

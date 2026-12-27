@@ -76,6 +76,17 @@ class DailyLimitError(AppError):
         self.headers = {"Retry-After": str(retry_after_seconds)}
 
 
+class TooManyRequestsError(AppError):
+    """Retry-After says when the next one is fine."""
+
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "TOO_MANY_REQUESTS"
+
+    def __init__(self, retry_after_seconds: int) -> None:
+        super().__init__("Too many questions in one minute. Please wait a moment.")
+        self.headers = {"Retry-After": str(retry_after_seconds)}
+
+
 # Codes for errors raised by FastAPI and Starlette themselves.
 CODES_BY_STATUS = {
     400: "BAD_REQUEST",

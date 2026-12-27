@@ -14,11 +14,12 @@ async def get_budget(request: Request) -> DailyBudget:
 
 
 async def get_ai(request: Request, budget: Annotated[DailyBudget, Depends(get_budget)]) -> AiClient:
-    """The AI, when it is set up and there is money left for today."""
+    """The AI, when it is set up, there is money left for today, and nobody asks too fast."""
     ai: AiClient | None = request.app.state.ai
     if ai is None:
         raise AiUnavailableError("The AI is not set up on this server.")
     budget.check()
+    request.app.state.rate_limit.check()
     return ai
 
 

@@ -11,7 +11,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.full_question import Turn
 from app.core.database import SessionLocal
-from app.main import app
 from app.models import Note, Question
 from app.services.ask_service import AskService
 from app.services.daily_budget import DailyBudget
@@ -22,11 +21,6 @@ from tests.test_indexer import FakeEmbedder, make_indexer
 from tests.test_search_api import PHONE, write
 
 NOTES = "/api/v1/notes"
-
-
-@pytest.fixture(autouse=True)
-def no_indexer(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(app.state, "indexer", None, raising=False)
 
 
 async def ask(question: str = "Cake kab?", history: tuple[Turn, ...] = ()) -> dict:

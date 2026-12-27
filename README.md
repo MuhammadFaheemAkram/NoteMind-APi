@@ -2,7 +2,7 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Built with FastAPI, in small phases: see [PLAN.md](PLAN.md).
 
-**Status:** Phase 5 is finished: five AI tools and a task finder work on one note, and the notes can be searched by meaning. See [the summary](docs/PHASE_5_SUMMARY.md).
+**Status:** the backend works: five AI tools and a task finder for one note, search by meaning, and questions to all notes with sources. The apps come next. See [the last summary](docs/PHASE_6_SUMMARY.md).
 
 ## Run it
 
@@ -16,6 +16,19 @@ uvicorn app.main:app --reload --port 8018
 ```
 
 Docs: http://127.0.0.1:8018/docs
+
+## Build an app with it
+
+- [The API guide](docs/API_GUIDE.md) has one example for every endpoint, the errors and the limits.
+- [`contract/`](contract/README.md) has recorded answers to test an app against. A test fails when the API doesn't match them any more.
+
+To reach the server from a phone on the same Wi-Fi, let it listen to more than this computer:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port 8018
+```
+
+`ipconfig getifaddr en0` prints the address of the Mac. Then http://ADDRESS:8018/health must open in the browser of the phone. Only do this in a network that you trust: without https, others in it could read the token and the notes.
 
 ## Check it
 
@@ -54,13 +67,10 @@ curl http://127.0.0.1:8018/api/v1/ai/tasks \
 Finds notes of one phone and the learning notes. `found_by` is `meaning`, or `words` when the AI is not available:
 
 ```bash
-curl -G http://127.0.0.1:8018/api/v1/search \
-  -H "Authorization: Bearer $ACCESS_TOKEN" \
-  -d "device_id=11111111-2222-4333-8444-555555555555" \
-  --data-urlencode "q=Cache ko kab saaf karna chahiye?"
+curl http://127.0.0.1:8018/api/v1/search \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"device_id": "11111111-2222-4333-8444-555555555555", "query": "Cache ko kab saaf karna chahiye?"}'
 ```
-
-The question is part of the address. This server doesn't log it, but a proxy in front of it might: switch that off there.
 
 ## Ask all notes
 

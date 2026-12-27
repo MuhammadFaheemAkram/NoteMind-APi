@@ -44,7 +44,8 @@ MOST_TURNS = 3  # enough to understand a follow-up
 
 class TurnIn(BaseModel):
     question: Question
-    answer: Annotated[str, StringConstraints(strip_whitespace=True, max_length=4_000)]
+    # Longer than any answer of ours, so sending one back always works.
+    answer: Annotated[str, StringConstraints(strip_whitespace=True, max_length=10_000)]
 
 
 class AskRequest(BaseModel):
