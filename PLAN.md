@@ -311,11 +311,11 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 **You learn:** search quality, hybrid search.
 
-- [ ] Write 30 questions and the note that answers each. Include Roman Urdu questions about English notes.
-- [ ] Measure how often the right note is in the top 5
-- [ ] Compare three ways: words only, meaning only, both combined. Reuse your full-text search from DevJourney.
-- [ ] Compare two embedding models, for example `gemini-embedding-001` and `gemini-embedding-2`
-- [ ] Keep the best, and write down the numbers
+- [x] Write 30 questions and the note that answers each. Include Roman Urdu questions about English notes.
+- [x] Measure how often the right note is in the top 5
+- [x] Compare three ways: words only, meaning only, both combined. Reuse your full-text search from DevJourney.
+- [x] Compare two embedding models, for example `gemini-embedding-001` and `gemini-embedding-2`
+- [x] Keep the best, and write down the numbers
 
 **Done when:** the right note is in the top 5 for at least 27 of 30, and you can explain the misses.
 
