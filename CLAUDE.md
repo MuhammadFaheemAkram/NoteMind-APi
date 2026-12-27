@@ -2,8 +2,8 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
-**Next phase:** 7
-**Handoff note:** phases 1 to 6 are finished (`docs/PHASE_6_SUMMARY.md`). Phase 7 is in progress: `contract/` with its test, `docs/API_GUIDE.md` with its test, a limit of 15 AI requests a minute, and search as `POST` are done. My phone reaches the server over Wi-Fi. The whole path worked once with the real AI: sync, upload, ask, follow-up, "not in your notes", rating, forget. Left: finish the phase.
+**Next phase:** 8
+**Handoff note:** phases 1 to 7 are finished (`docs/PHASE_7_SUMMARY.md`), so the backend is ready. Phase 8 is not started: it is in the NoteMind-Android repo, and starts with section 7 of `PLAN.md`, `docs/API_GUIDE.md` and `contract/`. The API is a promise now: new things are fine, removing or renaming needs my OK. For a phone, start the server with `--host 0.0.0.0` (README).
 - **Works:** five tools in `POST /api/v1/ai/stream` (all above 80%, `evals/SCORES.md`), `POST /api/v1/ai/tasks` (95% found, 97% right, `evals/TASK_SCORES.md`), sync with indexing in the background, search, and `POST /api/v1/ask` with follow-ups, saved answers and a rating. Databases: `notemind_db` (the library with 158 public learning notes, and the made-up notes as the phone `evals`) and `notemind_test_db`.
 - **Search:** `POST /api/v1/search` goes by meaning (28 of 30 in the first five, `evals/SEARCH_SCORES.md`), and by words only when the AI can't answer in 5 s. Meaning and words together was not better (27), and the older model neither (25).
 - **Ask:** 27 of 30, 8 of 8 refused, harder follow-ups 4 of 4 (`evals/ASK_SCORES.md`). One run is only sure to about 3 answers. Wrong: 6 (search), 8, and 18 (the grader is too strict). At most 5 embedding calls at once.
