@@ -11,6 +11,7 @@ from app.models import Note
 from app.repositories.note_repository import NoteRepository
 
 CANDIDATES = 50  # from each search, before they are combined
+WORDS_COUNT = 0.5  # next to meaning. Common words such as "tha" find many wrong notes
 
 
 @dataclass(frozen=True)
@@ -38,5 +39,9 @@ class SearchService:
         # A long note has several pieces. Its best one decides the place of the note.
         meaning = list({piece.note.id: piece.note for piece in pieces}.values())
         by_id = {note.id: note for note in [*words, *meaning]}
-        order = combine_by_place([note.id for note in meaning], [note.id for note in words])
+        order = combine_by_place(
+            [note.id for note in meaning],
+            [note.id for note in words],
+            words_count=WORDS_COUNT,
+        )
         return Found(words, meaning, [by_id[id] for id in order])
