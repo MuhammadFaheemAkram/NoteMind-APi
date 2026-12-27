@@ -403,13 +403,13 @@ Decided on 27 December 2026: some friends will test the app, so everybody gets a
 
 **In the Android app:**
 
-- [ ] Sign up and log in screens. Without a login there is no way into the app.
-- [ ] The login stays after closing the app, and the app opens without a connection
-- [ ] The tokens are encrypted with the Android Keystore, and a new access token is fetched by itself
-- [ ] When the login has ended, the app asks for it again and keeps the notes
-- [ ] Settings: who is logged in, log out, delete my account
-- [ ] The notes on the phone belong to one account. When somebody else logs in, the app asks before it removes them.
-- [ ] A release build has the address of the server too, because it holds no secret now
+- [x] Sign up and log in screens. Without a login there is no way into the app.
+- [x] The login stays after closing the app, and the app opens without a connection
+- [x] The tokens are encrypted with the Android Keystore, and a new access token is fetched by itself
+- [x] When the login has ended, the app asks for it again and keeps the notes
+- [x] Settings: who is logged in, log out, delete my account
+- [x] The notes on the phone belong to one account. When somebody else logs in, the app asks before it removes them.
+- [x] A release build has the address of the server too, because it holds no secret now
 
 **Tests:** one user can never reach the notes of another, two refreshes at the same time, a login that ended, the app without a connection, and a second user on the same phone.
 
