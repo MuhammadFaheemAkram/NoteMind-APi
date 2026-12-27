@@ -354,7 +354,7 @@ Every error before a stream starts has the same shape. Use `code` in the app. `d
 | 429 | `TOO_MANY_REQUESTS` | Wait for the seconds in the header `Retry-After` |
 | 429 | `DAILY_LIMIT_REACHED` | No AI until tomorrow. Use the engine on the phone |
 | 500 | `INTERNAL_ERROR` | A mistake on our side. Offer "Try again" |
-| 502 | `AI_BUSY` | Google has too many calls. Offer "Try again" |
+| 502 | `AI_BUSY` | Google has too many calls, or our free calls of today are used up. Offer "Try again", and the engine on the phone |
 | 502 | `AI_BAD_ANSWER` | The AI gave something we can't use. Offer "Try again" |
 | 502 | `AI_UNAVAILABLE` | The AI failed. Offer "Try again" |
 | 503 | `AI_UNAVAILABLE` | This server has no AI. Use the engine on the phone |

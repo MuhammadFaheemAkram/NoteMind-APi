@@ -11,7 +11,7 @@ The backend that gives the NoteMind apps a real AI assistant. Order of work: bac
 - **Open:** is the moved design review (`en-2`) a task? The AI says yes, my list doesn't have it.
 - **Known limits:** the summary still makes up a reason sometimes (`ru-3`). Next week's call (`ru-1`) is never found. A few calls take 20 to 35 seconds, probably a stuck first try.
 - **Decisions:** the app sends the day the note was written, not today, and matches old tasks by overlapping quotes. No exact day, no date. Ask answers in the language of the question. A flag from code means "look at this", not "wrong".
-- **Free tier:** 500 calls a day for this model, probably shared with OrderDesk. New ones at 13:00 in Pakistan. The evals also count for `DAILY_LIMIT_USD` (0.25), which starts again at 05:00. Only made-up and public notes.
+- **Free tier:** 500 calls a day for this model, probably shared with OrderDesk. New ones at 13:00 in Pakistan. `DAILY_LIMIT_USD` is 10 in my `.env` while the key is free, because Google blocks by itself (`AI_BUSY`). **Remove that line before the key can cost money**: then it is 0.25 again. Only made-up and public notes.
 - **To learn:** six topics are in "Come back to this" (`docs/LEARNING_NOTES.md`).
 
 Update both lines at the end of every session. Keep the note under 10 lines: what works, what is left, any decision made.
