@@ -3,7 +3,7 @@
 The backend that gives the NoteMind apps a real AI assistant. Order of work: backend and AI first, then Android, then iOS, and Flutter last. The full plan is in `PLAN.md`. Read only the sections the current phase needs.
 
 **Next phase:** 6
-**Handoff note:** phases 1 to 5 are finished (`docs/PHASE_5_SUMMARY.md`).
+**Handoff note:** phases 1 to 5 are finished (`docs/PHASE_5_SUMMARY.md`). Phase 6 is in progress: I check the 30 questions in `evals/ask_questions.md`, then the smallest `POST /api/v1/ask` is built.
 - **Works:** five tools in `POST /api/v1/ai/stream` (all above 80%, `evals/SCORES.md`), `POST /api/v1/ai/tasks` (95% found, 97% right, `evals/TASK_SCORES.md`), sync with indexing in the background, and search. Databases: `notemind_db` (the library with 158 public learning notes, and the made-up notes as the phone `evals`) and `notemind_test_db`.
 - **Search:** `GET /api/v1/search` goes by meaning (28 of 30 in the first five, `evals/SEARCH_SCORES.md`), and by words only when the AI can't answer in 5 s. Meaning and words together was not better (27), and the older model neither (25).
 - **For phase 6:** both misses are Roman Urdu questions about English notes (12 and 30), so try the question in English too. Search always returns something: biryani gets 0.54 and a right note only 0.62, so no fixed limit. At most 5 embedding calls at once. Decide `GET` or `POST` for search before phase 7: a proxy logs the address.
