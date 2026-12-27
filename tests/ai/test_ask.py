@@ -8,12 +8,15 @@ NOTE = "Kal bank jana hai, {password}"
 
 
 class FakeAi:
-    def __init__(self) -> None:
+    def __init__(self, answer: str = "Tomorrow.") -> None:
+        self.answer = answer
         self.sent: dict[str, str] = {}
 
-    async def stream(self, *, purpose: str, instructions: str, content: str) -> AsyncGenerator[str]:
+    async def stream(
+        self, *, purpose: str, instructions: str, content: str, json_schema: dict | None = None
+    ) -> AsyncGenerator[str]:
         self.sent = {"purpose": purpose, "instructions": instructions, "content": content}
-        yield "Tomorrow."
+        yield self.answer
 
 
 async def test_sends_the_note_and_the_question_apart_from_the_instructions() -> None:

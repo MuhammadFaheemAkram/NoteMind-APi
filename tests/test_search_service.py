@@ -106,3 +106,15 @@ async def test_without_the_ai_it_searches_by_words(
     found = await search(db, "Which cake?", embedder, budget)
 
     assert found == (FoundBy.WORDS, [("1", "Kal cake order karna hai")])
+
+
+async def test_two_questions_find_the_notes_of_both(db: AsyncSession) -> None:
+    await add_note(db, "milk", "Doodh")
+    await add_note(db, "car", "Gaari")
+    await add_note(db, "cake", "Cake")
+    await make_indexer(FakeEmbedder()).index_all()
+    service = SearchService(db, FakeEmbedder(), DailyBudget(Decimal(1)))
+
+    _, hits = await service.search("gaari", "cake", device_ids=["phone"], limit=2)
+
+    assert {hit.note.local_id for hit in hits} == {"car", "cake"}

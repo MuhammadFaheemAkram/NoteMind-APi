@@ -69,7 +69,7 @@ async def test_the_sources_come_first_and_then_the_answer(
         {"delta": "[1]."},
         {"done": True},
     ]
-    assert "Kal cake order karna hai" in sent[0].content.decode()
+    assert "Kal cake order karna hai" in sent[-1].content.decode()
 
 
 async def test_only_five_notes_and_no_long_ones_go_to_the_ai(
@@ -83,7 +83,7 @@ async def test_only_five_notes_and_no_long_ones_go_to_the_ai(
     response = await ask(client, auth)
 
     assert len(read_events(response.text)[0]["sources"]) == 5
-    assert len(json.dumps(json.loads(sent[0].content)["input"])) < 5 * 1_600
+    assert len(json.dumps(json.loads(sent[-1].content)["input"])) < 5 * 1_600
 
 
 async def test_a_failure_is_the_last_event(
@@ -116,3 +116,14 @@ async def test_wrong_input(client: AsyncClient, auth: dict[str, str]) -> None:
 
     assert (await ask(client, auth, " ")).status_code == 422
     assert (await ask(client, auth, "x" * 501)).status_code == 422
+
+
+async def test_it_searches_in_both_languages_or_else_with_my_words(db: AsyncSession) -> None:
+    search = SearchService(db, FakeEmbedder(), DailyBudget(Decimal(1)))
+    both = FakeAi('{"english": "When is the cake?", "roman_urdu": "Cake kab hai?"}')
+
+    assert await AskService(db, search, both).other_words("Cake kab?") == [
+        "Cake kab?",
+        "When is the cake?",
+    ]
+    assert await AskService(db, search, FakeAi("no json")).other_words("Cake kab?") == ["Cake kab?"]

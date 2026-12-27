@@ -17,6 +17,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 from app.ai.embeddings import MODEL, Embedder
+from app.ai.ranking import combine_by_place
 from app.core.database import SessionLocal
 from app.main import app, lifespan
 from app.models import Note
@@ -24,7 +25,6 @@ from app.repositories.note_repository import NoteRepository
 from app.services.library import LIBRARY
 from app.services.note_service import hash_text
 from app.services.search_service import SearchService
-from evals.combine import combine_by_place
 from evals.notes import load_notes
 from evals.run import keep_trying
 from evals.search_questions import SearchQuestion, in_top, load_questions, place_of
@@ -42,6 +42,7 @@ for at least 27 of 30. With so few questions, a difference of one or two can be 
 |---|---|---|---|---|---|---|---|
 """
 CANDIDATES = 50  # from each search, before they are combined
+WORDS_COUNT = 0.5  # next to meaning. Common words such as "tha" find many wrong notes
 Places = dict[str, list[int | None]]  # for each way of searching, one place for each question
 
 
@@ -86,7 +87,9 @@ async def find_three_ways(embedder: Embedder, question: str, device_ids: list[st
         words = [hit.note for hit in await search.by_words(question, device_ids, CANDIDATES)]
         meaning = [hit.note for hit in await search.by_meaning(embedding, device_ids, CANDIDATES)]
     by_id = {note.id: note for note in [*words, *meaning]}
-    order = combine_by_place([note.id for note in meaning], [note.id for note in words])
+    order = combine_by_place(
+        [[note.id for note in meaning], [note.id for note in words]], [1, WORDS_COUNT]
+    )
     return Found(words, meaning, [by_id[id] for id in order])
 
 

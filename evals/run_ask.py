@@ -15,6 +15,7 @@ from datetime import date
 from functools import partial
 
 from app.ai.ask_notes import stream_answer_from_notes
+from app.ai.both_languages import ask_in_both_languages
 from app.ai.client import AiError
 from app.core.config import settings
 from app.core.database import SessionLocal
@@ -31,7 +32,10 @@ async def answer(question: AskQuestion) -> AskAnswer:
     async def ask() -> AskAnswer:
         async with SessionLocal() as db:
             search = SearchService(db, app.state.embedder, app.state.budget)
-            hits = await AskService(db, search, app.state.ai).find(question.text, MINE)
+            service = AskService(db, search, app.state.ai)
+            # Not service.other_words: it hides a failure, and we would score something else.
+            searched = await ask_in_both_languages(app.state.ai, question.text)
+            hits = await service.find(searched, MINE)
         pieces = stream_answer_from_notes(app.state.ai, as_pieces(hits), question.text)
         async with aclosing(pieces):
             text = "".join([piece async for piece in pieces]).strip()
@@ -42,6 +46,7 @@ async def answer(question: AskQuestion) -> AskAnswer:
             sources=sources,
             found=question.is_found_in(sources) if question.answer else None,
             flags=[*check_ask_answer(question, sources, text)],
+            searched=searched,
         )
 
     return await keep_trying(ask, f"question {question.number}")
@@ -60,7 +65,7 @@ def show_totals(run: AskRun) -> None:
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--note", required=True, help="what you changed since the last run")
-    parser.add_argument("--pause", type=float, default=4.2, help="seconds between two calls")
+    parser.add_argument("--pause", type=float, default=8.4, help="seconds between two questions")
     parser.add_argument("--replace", action="store_true", help="drop marks that aren't finished")
     options = parser.parse_args()
     if FILE.exists() and not options.replace and load().marked and load().unmarked:

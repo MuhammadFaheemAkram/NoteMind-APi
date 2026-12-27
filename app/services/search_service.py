@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.client import AiError
 from app.ai.embeddings import Embedder, Embedding
+from app.ai.ranking import combine_by_place
 from app.core.exceptions import DailyLimitError
 from app.models import Note
 from app.repositories.note_repository import NoteRepository
@@ -42,13 +43,21 @@ class SearchService:
         self._budget = budget
 
     async def search(
-        self, question: str, *, device_ids: Collection[str], limit: int
+        self, *questions: str, device_ids: Collection[str], limit: int
     ) -> tuple[FoundBy, list[Hit]]:
-        """The best note comes first, and each note comes once."""
-        embedding = await self._try_embed(question)
-        if embedding is None:
-            return FoundBy.WORDS, await self.by_words(question, device_ids, limit)
-        return FoundBy.MEANING, await self.by_meaning(embedding, device_ids, limit)
+        """
+        The best note comes first, and each note comes once. Several questions are the same one
+        in other words: a note that is high for all of them wins.
+        """
+        embeddings = await self._try_embed(questions)
+        if embeddings is None:
+            return FoundBy.WORDS, await self.by_words(" ".join(questions), device_ids, limit)
+        found = [await self.by_meaning(one, device_ids, PIECES) for one in embeddings]
+        hits: dict[int, Hit] = {}
+        for hit in (hit for ranking in found for hit in ranking):
+            hits.setdefault(hit.note.id, hit)
+        order = combine_by_place([[hit.note.id for hit in ranking] for ranking in found])
+        return FoundBy.MEANING, [hits[id] for id in order[:limit]]
 
     async def by_words(self, question: str, device_ids: Collection[str], limit: int) -> list[Hit]:
         notes = await self._notes.find_by_words(question, device_ids=device_ids, limit=limit)
@@ -63,13 +72,13 @@ class SearchService:
             best.setdefault(piece.note.id, Hit(piece.note, piece.chunk.text))
         return list(best.values())[:limit]
 
-    async def _try_embed(self, question: str) -> Embedding | None:
+    async def _try_embed(self, questions: Collection[str]) -> list[Embedding] | None:
         if self._embedder is None:
             return None
         try:
             self._budget.check()
             async with asyncio.timeout(PATIENCE):
-                return await self._embedder.embed_question(question)
+                return await asyncio.gather(*map(self._embedder.embed_question, questions))
         except (AiError, DailyLimitError, TimeoutError) as error:
             reason = error.problem if isinstance(error, AiError) else type(error).__name__
             logger.warning("Search by words, because the AI failed: %s", reason)

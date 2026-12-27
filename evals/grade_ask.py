@@ -116,6 +116,9 @@ async def main() -> None:
         return
     show_wrong(questions, run.answers)
     line = score_line(run)
+    if not todo:
+        print(f"\nNothing new to grade. The score was:\n{line}")
+        return
     before = SCORES.read_text(encoding="utf-8") if SCORES.exists() else HEADER
     SCORES.write_text(f"{before}{line}\n", encoding="utf-8")
     print(f"\n{line}")

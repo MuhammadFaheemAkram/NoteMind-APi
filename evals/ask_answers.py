@@ -18,6 +18,7 @@ class AskAnswer:
     sources: list[str]  # the notes that the AI got, as in ask_questions.md
     found: bool | None  # the notes with the answer were among them. None: there is no such note
     flags: list[str]
+    searched: list[str] = field(default_factory=list)  # the question, also in other words
     right: bool | None = None  # my mark
     skipped: bool = False  # I know too little about the topic to mark it
     grade: bool | None = None  # what the grader says
