@@ -46,7 +46,12 @@ async def test_a_new_account_is_logged_in(client: AsyncClient, db: AsyncSession)
     assert response.status_code == 201
     session = response.json()
     assert (session["expires_in"], session["refresh_expires_in"]) == (3_600, 30 * 86_400)
-    assert {**session["user"], "id": ""} == {"id": "", "name": "Ali", "email": "ali@example.com"}
+    assert {**session["user"], "id": ""} == {
+        "id": "",
+        "name": "Ali",
+        "email": "ali@example.com",
+        "ask_my_notes": False,
+    }
     assert (await who(client, session)).json() == session["user"]
 
 

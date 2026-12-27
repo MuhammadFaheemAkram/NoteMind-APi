@@ -2,7 +2,8 @@ from fastapi import APIRouter, Request, status
 
 from app.api.deps import CurrentUser, Db
 from app.api.routes.auth import TOO_MANY
-from app.schemas.auth import DeleteAccountRequest, UserOut
+from app.api.routes.notes import Service as Notes
+from app.schemas.auth import AskMyNotesRequest, DeleteAccountRequest, UserOut
 from app.schemas.errors import ErrorResponse
 from app.services.auth_service import AuthService
 from app.services.rate_limit import LoginLimit
@@ -16,6 +17,16 @@ router = APIRouter(
 
 @router.get("")
 async def me(user: CurrentUser) -> UserOut:
+    return UserOut.model_validate(user)
+
+
+@router.put("/ask-my-notes")
+async def ask_my_notes(body: AskMyNotesRequest, user: CurrentUser, notes: Notes) -> UserOut:
+    """
+    On: Gemini gets all notes of this account, now and after every change, to prepare them for
+    questions. Off: the notes stay, but what was prepared and all saved answers are deleted.
+    """
+    await notes.ask_my_notes(user, body.on)
     return UserOut.model_validate(user)
 
 

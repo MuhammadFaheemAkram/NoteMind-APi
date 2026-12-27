@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, String, func
+from sqlalchemy import DateTime, String, false, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -17,3 +17,5 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(50))
     email: Mapped[str] = mapped_column(String(320), unique=True)  # always in small letters
     password_hash: Mapped[str] = mapped_column(String(255))
+    # Only then Gemini gets all notes of this user, to prepare them for questions.
+    ask_my_notes: Mapped[bool] = mapped_column(default=False, server_default=false())

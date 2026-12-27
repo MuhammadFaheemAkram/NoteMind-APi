@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     """Each attribute is read from the env variable with the same (upper-case) name."""
 
     app_name: str = "NoteMind API"
-    app_version: str = "0.9.5"  # the phase, shown in /docs and /health
+    app_version: str = "0.9.6"  # the phase, shown in /docs and /health
 
     # All business endpoints live under this prefix.
     api_v1_prefix: str = "/api/v1"

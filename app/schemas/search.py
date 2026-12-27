@@ -16,7 +16,11 @@ SearchText = Annotated[
 
 
 class SearchRequest(BaseModel):
-    device_id: DeviceId
+    device_id: DeviceId | None = Field(
+        default=None,
+        description="Leave it out for the notes in the account. Only a phone that uploads its "
+        "notes with `PUT /notes` sends its id.",
+    )
     query: SearchText = Field(description="A question, or a few words.")
     limit: int = Field(default=5, ge=1, le=20)
 
@@ -26,7 +30,7 @@ class SearchResult(BaseModel):
     title: str
     snippet: str = Field(description="The start of the part that fits best, on one line.")
     project: str | None = Field(
-        description="Null for a note of this phone. Otherwise a learning note of this project, "
+        description="Null for a note of the user. Otherwise a learning note of this project, "
         "which is only on the server."
     )
 

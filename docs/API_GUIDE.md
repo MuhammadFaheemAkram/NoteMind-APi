@@ -6,12 +6,12 @@ Everything an app needs to use the NoteMind API. Every answer below is a file fr
 
 - **Address:** `http://127.0.0.1:8018` on your own computer. The Android emulator reaches it at `http://10.0.2.2:8018`. A real phone on the same Wi-Fi uses the address of the computer: [the README](../README.md#build-an-app-with-it) says how. There is no server on the internet yet, so make the address a setting of the app. This is plain `http`, which both platforms block: allow it for this address in debug builds only.
 - **Token:** every request needs `Authorization: Bearer <access_token>` from a login, except `/auth/...` and `GET /health`. See [Accounts](#accounts).
-- **`device_id`:** a random UUID that the app makes at its first launch and keeps. It says which phone the notes come from. Whose they are, the token says.
+- **`device_id`:** only for an app that keeps [its own copy](#the-older-way-a-copy-from-each-phone) on the server. An app that saves its notes in the account leaves it out everywhere.
 - **`local_id`:** the id of a note in the app: 1 to 64 letters, digits, `.`, `_` or `-`.
 - **Times** have a time zone: `2027-03-03T10:15:00Z`. **Dates** are `2027-03-03`.
 - **The engine on the phone** is the simple one that each app already has for the five tools. Use it without a connection or without an AI. Everything else here needs the server.
 - **Unknown fields and events:** ignore them. New ones can come later.
-- **Notes stay the truth on the phone.** The server has a copy that can be deleted and sent again at any time.
+- **The server has the notes.** The phone keeps a copy, so that they can be read without a connection.
 
 ```bash
 export SERVER=http://127.0.0.1:8018
@@ -57,7 +57,8 @@ curl $SERVER/api/v1/auth/register \
   "user": {
     "id": "3c1d5a52-8f0e-4b7e-9a57-0d6f2b1c4e88",
     "name": "Sara Ahmed",
-    "email": "sara.ahmed@example.com"
+    "email": "sara.ahmed@example.com",
+    "ask_my_notes": false
   }
 }
 ```
@@ -117,9 +118,37 @@ curl $SERVER/api/v1/me -H "Authorization: Bearer $ACCESS_TOKEN"
 {
   "id": "3c1d5a52-8f0e-4b7e-9a57-0d6f2b1c4e88",
   "name": "Sara Ahmed",
-  "email": "sara.ahmed@example.com"
+  "email": "sara.ahmed@example.com",
+  "ask_my_notes": false
 }
 ```
+
+### `PUT /api/v1/me/ask-my-notes`
+
+Off for a new account. Switch it on only when the user has said yes: from then on, Google's AI gets **all** notes of the account and every change, to prepare them for `/ask` and `/search`. Without it, those two find no notes of the user.
+
+```bash
+curl -X PUT $SERVER/api/v1/me/ask-my-notes \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d @contract/requests/ask_my_notes.json
+```
+
+```json
+{
+  "on": true
+}
+```
+
+```json
+{
+  "id": "3c1d5a52-8f0e-4b7e-9a57-0d6f2b1c4e88",
+  "name": "Sara Ahmed",
+  "email": "sara.ahmed@example.com",
+  "ask_my_notes": true
+}
+```
+
+Switching it off deletes what was prepared and all saved answers. The notes stay.
 
 ### `POST /api/v1/me/delete`
 
@@ -237,7 +266,81 @@ curl $SERVER/api/v1/ai/tasks \
 - **`quote`** is really in the note. When you look for tasks again, two quotes that overlap in the note are the same task. Don't compare titles: the AI words them differently every time.
 - **`due_text`** has the words of the note. **`due_date`** is only there when they mean one exact day.
 
-## Keep a copy of the notes on the server
+## The notes in the account
+
+The server has the notes, and every phone of the user sees the same ones. No two-way sync is needed:
+
+1. **After a login:** fetch all notes and save them on the phone. Open the app only when that worked.
+2. **New, edit, delete:** first the server, and when it says yes, the phone.
+3. **Without a connection:** the notes can be read. Refuse the other three, and keep the text that was typed on the screen.
+
+A change on another phone is seen after the next fetch. When a note is changed on two phones, the last one wins.
+
+### `GET /api/v1/notes`
+
+```bash
+curl $SERVER/api/v1/notes -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+```json
+{
+  "notes": [
+    {
+      "title": "Client call",
+      "content": "Login ke liye OTP use karenge, password (پاس ورڈ) nahi. Friday tak API ready karni hai. Logo Bilal se lena hai.",
+      "created_at": "2027-03-03T10:00:00Z",
+      "updated_at": "2027-03-03T10:15:00Z",
+      "local_id": "7f3a"
+    }
+  ]
+}
+```
+
+All of them, the newest first. There are no pages, because an account has at most 1,000 notes.
+
+### `PUT /api/v1/notes/{local_id}`
+
+Saves a new note, or replaces one. The answer is 204, without a body. The app makes the id, so when the answer gets lost, sending it again makes no second note.
+
+```bash
+curl -X PUT $SERVER/api/v1/notes/7f3a \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d @contract/requests/save_note.json
+```
+
+```json
+{
+  "title": "Client call",
+  "content": "Login ke liye OTP use karenge, password (پاس ورڈ) nahi. Friday tak API ready karni hai. Logo Bilal se lena hai.",
+  "created_at": "2027-03-03T10:00:00Z",
+  "updated_at": "2027-03-03T10:15:00Z"
+}
+```
+
+`title` and `content` can be empty (`""`), but not null and not left out. A new note in a full account gives 409 with `TOO_MANY_NOTES`.
+
+### `DELETE /api/v1/notes/{local_id}`
+
+Deletes a note, and the saved answers about it. The answer is 204, also when the note is already gone.
+
+```bash
+curl -X DELETE $SERVER/api/v1/notes/7f3a -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+### `DELETE /api/v1/notes`
+
+Deletes **all** notes in the account, and all saved answers. It can't be undone. The answer is 204, without a body.
+
+```bash
+curl -X DELETE $SERVER/api/v1/notes -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+With `?device_id=...` it only deletes the copy of that phone, and not the notes in the account.
+
+## The older way: a copy from each phone
+
+For an app that keeps its own notes and only wants to ask questions about them. **A new app doesn't need this.** The copy is not part of the account's notes, and always prepared for questions.
+
 
 `/ask` and `/search` only know notes that were sent. Do this when the app opens and after a change:
 
@@ -320,15 +423,6 @@ curl -X PUT $SERVER/api/v1/notes \
 
 Send the same `updated_at` here as in the sync. Otherwise the server asks for the note again every time. `title` and `content` can be empty (`""`), but not null and not left out. An empty title comes back as an empty title in `sources` and in a search.
 
-### `DELETE /api/v1/notes`
-
-Deletes all notes and questions of one phone, such as when sync is switched off. The answer is 204, without a body.
-
-```bash
-curl -X DELETE "$SERVER/api/v1/notes?device_id=11111111-2222-4333-8444-555555555555" \
-  -H "Authorization: Bearer $ACCESS_TOKEN"
-```
-
 ## All notes
 
 ### `POST /api/v1/ask`
@@ -336,12 +430,11 @@ curl -X DELETE "$SERVER/api/v1/notes?device_id=11111111-2222-4333-8444-555555555
 ```bash
 curl -N $SERVER/api/v1/ask \
   -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
-  -d @contract/requests/ask.json
+  -d @contract/requests/ask_the_account.json
 ```
 
 ```json
 {
-  "device_id": "11111111-2222-4333-8444-555555555555",
   "question": "Nayi battery kitne ki hai?"
 }
 ```
@@ -358,9 +451,11 @@ data: {"done": true, "id": "0b6f1c1e-7d0c-4a52-9a53-5d1f0c1f2a77"}
 
 - **`[1]`** in the text is the source with `n` 1. The sources are the notes that were found, not the ones that were used: show only those with a number in the text.
 - **Two sources** are usually written `[1][2]`. An AI writes this text, so also read `[1, 2]`, and leave out a number that is not in the sources.
-- **`project`** is null for a note of this phone, and `local_id` opens it. Otherwise it is a learning note that is only on the server, so it can't be opened.
+- **`project`** is null for a note of the user, and `local_id` opens it. Otherwise it is a learning note that is only on the server, so it can't be opened.
 - **When the notes don't have the answer,** the text says so and has no `[1]`.
 - **`id`** is for the rating. When it is null, the answer could not be saved: hide the thumbs.
+
+The notes of the account are only searched after [the user has switched that on](#put-apiv1meask-my-notes). `device_id` in the examples below is for the older way.
 
 For a follow-up, send the last questions and answers on the screen too: at most 3, the oldest first. The server keeps no conversation.
 
@@ -444,7 +539,7 @@ curl $SERVER/health
 ```json
 {
   "status": "ok",
-  "version": "0.9.5"
+  "version": "0.9.6"
 }
 ```
 
@@ -474,6 +569,7 @@ Every error before a stream starts has the same shape. Use `code` in the app. `d
 |---|---|---|
 | 401 | `UNAUTHORIZED` | The access token is too old: refresh once and try again. From a log in: the email or the password is wrong |
 | 404 | `NOT_FOUND` | It is gone |
+| 409 | `TOO_MANY_NOTES` | The account is full. The user has to delete a note first |
 | 409 | `EMAIL_TAKEN` | Offer to log in instead |
 | 422 | `WRONG_PASSWORD` | Only when deleting the account. Ask again |
 | 422 | `VALIDATION_ERROR` | A mistake in the app, or a text that is too long |
@@ -493,7 +589,8 @@ The 502 errors only come from `/ai/tasks`. In a stream, the same codes come in t
 | What | Limit |
 |---|---|
 | Text of a note for `/ai/stream` and `/ai/tasks` | 20,000 characters |
-| Text of a note in an upload | 100,000 characters, and 1,000 for the title |
+| Notes in one account | 1,000 |
+| Text of a note in an upload, or in the account | 100,000 characters, and 1,000 for the title |
 | Notes in one upload | 50 |
 | Notes in one sync | 10,000 |
 | A question | 500 characters |

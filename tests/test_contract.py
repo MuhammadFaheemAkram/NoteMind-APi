@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from app.core.database import SessionLocal
 from app.core.exceptions import AppError
 from app.main import app
+from app.repositories.note_repository import NoteRepository
 from app.services.ai_service import ERROR_CODES
 from app.services.daily_budget import DailyBudget
 from app.services.library import import_project
@@ -242,6 +243,17 @@ async def upload(api: Api) -> Response:
     return await api.send("PUT", "/api/v1/notes", "upload")
 
 
+@case("answers/notes.json")
+async def notes(api: Api) -> Response:
+    await api.send("PUT", "/api/v1/notes/7f3a", "save_note")
+    return await api.send("GET", "/api/v1/notes")
+
+
+@case("answers/no_notes.json")
+async def no_notes(api: Api) -> Response:
+    return await api.send("GET", "/api/v1/notes")
+
+
 @case("answers/search.json")
 async def search(api: Api) -> Response:
     await api.with_notes()
@@ -280,7 +292,20 @@ async def me(api: Api) -> Response:
     return await api.send("GET", "/api/v1/me")
 
 
+@case("answers/ask_my_notes.json")
+async def ask_my_notes(api: Api) -> Response:
+    await me(api)
+    return await api.send("PUT", "/api/v1/me/ask-my-notes", "ask_my_notes")
+
+
 # Errors
+
+
+@case("errors/409_TOO_MANY_NOTES.json")
+async def too_many_notes(api: Api) -> Response:
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(NoteRepository, "count_others", AsyncMock(return_value=1_000))
+        return await api.send("PUT", "/api/v1/notes/7f3a", "save_note")
 
 
 @case("errors/409_EMAIL_TAKEN.json")
@@ -441,6 +466,24 @@ async def test_these_two_have_no_body(api: Api) -> None:
 
     assert (rated.status_code, rated.content) == (204, b"")
     assert (forgotten.status_code, forgotten.content) == (204, b"")
+
+
+async def test_saving_and_deleting_a_note_have_no_body(api: Api) -> None:
+    for method, path, request in (
+        ("PUT", "/api/v1/notes/7f3a", "save_note"),
+        ("DELETE", "/api/v1/notes/7f3a", None),
+        ("DELETE", "/api/v1/notes", None),
+    ):
+        response = await api.send(method, path, request)
+        assert (response.status_code, response.content) == (204, b"")
+
+
+async def test_a_question_to_the_account_needs_no_phone(api: Api) -> None:
+    use_gemini(
+        Events(delta("{}"), completed()).response(),
+        Events(delta("Nahi."), completed()).response(),
+    )
+    assert (await api.send("POST", "/api/v1/ask", "ask_the_account")).status_code == 200
 
 
 def test_every_file_is_used_and_explained() -> None:

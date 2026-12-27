@@ -4,11 +4,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, and_, case, delete, func, literal_column, select, update
+from sqlalchemy import ColumnElement, and_, case, delete, func, literal_column, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Note, NoteChunk
+from app.models import Note, NoteChunk, User
+from app.models.note import ACCOUNT
 
 # Word endings and stop words are English. Roman Urdu words are only compared as they are.
 LANGUAGE = literal_column("'english'::regconfig")
@@ -28,12 +29,19 @@ def _of(user_id: UUID | None, device_id: str) -> ColumnElement[bool]:
     return and_(Note.user_id.is_not_distinct_from(user_id), Note.device_id == device_id)
 
 
+def _for_the_ai() -> ColumnElement[bool]:
+    """The notes of an account are only for the AI when its user has switched that on."""
+    return or_(
+        Note.device_id != ACCOUNT, Note.user_id.in_(select(User.id).where(User.ask_my_notes))
+    )
+
+
 def _readable(user_id: UUID | None, device_ids: Collection[str]) -> ColumnElement[bool]:
     """Notes of this user, and those of nobody, such as the library. Never of somebody else."""
     mine_or_nobodys = Note.user_id.is_(None)
     if user_id is not None:
         mine_or_nobodys |= Note.user_id == user_id
-    return and_(Note.device_id.in_(device_ids), mine_or_nobodys)
+    return and_(Note.device_id.in_(device_ids), mine_or_nobodys, _for_the_ai())
 
 
 class NoteRepository:
@@ -46,6 +54,16 @@ class NoteRepository:
             select(Note.local_id, Note.updated_at).where(_of(user_id, device_id))
         )
         return {local_id: updated_at for local_id, updated_at in rows}
+
+    async def get_all(self, user_id: UUID) -> list[Note]:
+        """Every note in the account, the newest first."""
+        mine = select(Note).where(_of(user_id, ACCOUNT))
+        return list(await self._db.scalars(mine.order_by(Note.updated_at.desc(), Note.id)))
+
+    async def count_others(self, user_id: UUID, local_id: str) -> int:
+        """How many notes the account has, without this one."""
+        others = select(func.count()).where(_of(user_id, ACCOUNT), Note.local_id != local_id)
+        return await self._db.scalar(others) or 0
 
     async def save(self, notes: list[dict[str, object]]) -> None:
         """
@@ -61,6 +79,7 @@ class NoteRepository:
                     "title": new.excluded.title,
                     "content": new.excluded.content,
                     "content_hash": new.excluded.content_hash,
+                    "created_at": new.excluded.created_at,
                     "updated_at": new.excluded.updated_at,
                     "indexed_at": case((same_text, Note.indexed_at), else_=None),
                 },
@@ -79,7 +98,7 @@ class NoteRepository:
 
     async def get_waiting(self, limit: int) -> list[Note]:
         """In a random order, so that one note that always fails can't block the others."""
-        waiting = select(Note).where(Note.indexed_at.is_(None))
+        waiting = select(Note).where(Note.indexed_at.is_(None), _for_the_ai())
         return list(await self._db.scalars(waiting.order_by(func.random()).limit(limit)))
 
     async def count_waiting(self, device_id: str) -> int:
@@ -92,6 +111,9 @@ class NoteRepository:
         """Replace the pieces. Does nothing when the note was changed or deleted meanwhile."""
         same_text = (Note.id == note.id, Note.content_hash == note.content_hash)
         if await self._db.scalar(select(Note.id).where(*same_text).with_for_update()) is None:
+            return
+        # Only now, with the note locked: the user may have switched it off while Gemini worked.
+        if await self._db.scalar(select(Note.id).where(Note.id == note.id, _for_the_ai())) is None:
             return
         await self._db.execute(delete(NoteChunk).where(NoteChunk.note_id == note.id))
         self._db.add_all(
@@ -106,6 +128,15 @@ class NoteRepository:
         )
         await self._db.flush()
         await self._db.execute(update(Note).where(Note.id == note.id).values(indexed_at=func.now()))
+
+    async def forget_index(self, user_id: UUID) -> None:
+        """The notes stay, and only the pieces for the search go."""
+        mine = _of(user_id, ACCOUNT)
+        # First the notes: this waits for the indexer, when it is just saving pieces.
+        await self._db.execute(update(Note).where(mine).values(indexed_at=None))
+        await self._db.execute(
+            delete(NoteChunk).where(NoteChunk.note_id.in_(select(Note.id).where(mine)))
+        )
 
     async def forget_other_models(self, embedding_model: str) -> int:
         """Let notes wait again when their pieces come from a model that we don't use now."""

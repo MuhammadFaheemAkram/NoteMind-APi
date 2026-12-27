@@ -54,6 +54,11 @@ class UserOut(BaseModel):
     id: UUID
     name: str
     email: str
+    ask_my_notes: bool = Field(description="If Gemini may prepare all notes for questions.")
+
+
+class AskMyNotesRequest(BaseModel):
+    on: bool
 
 
 class SessionResponse(BaseModel):

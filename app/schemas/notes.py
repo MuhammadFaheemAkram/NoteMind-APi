@@ -1,11 +1,12 @@
 from typing import Annotated, Self
 from uuid import UUID
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, model_validator
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 MAX_NOTES_IN_SYNC = 10_000  # only ids and times, so a long list is still small
 MAX_NOTES_IN_UPLOAD = 50
 MAX_NOTE_LENGTH = 100_000
+MAX_NOTES_IN_ACCOUNT = 1_000  # they all come in one answer
 
 
 def without_nul(text: str) -> str:
@@ -29,6 +30,23 @@ class NoteVersion(BaseModel):
 class NoteUpload(NoteVersion):
     title: Text = Field(max_length=1_000)
     content: Text = Field(max_length=MAX_NOTE_LENGTH)
+
+
+class NoteToSave(BaseModel):
+    title: Text = Field(max_length=1_000)
+    content: Text = Field(max_length=MAX_NOTE_LENGTH)
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+
+
+class SavedNote(NoteToSave):
+    model_config = ConfigDict(from_attributes=True)
+
+    local_id: str
+
+
+class NotesResponse(BaseModel):
+    notes: list[SavedNote] = Field(description="All of them, the newest first.")
 
 
 def _check_ids(notes: list[NoteVersion]) -> None:

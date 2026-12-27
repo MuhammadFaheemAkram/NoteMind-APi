@@ -6,6 +6,7 @@ from app.ai.full_question import Turn
 from app.api.deps import Ai, Budget, CurrentUser, Db
 from app.api.routes.ai import NO_AI
 from app.core.sse import EventStreamResponse
+from app.models.note import ACCOUNT
 from app.schemas.ai import AskRequest, RatingRequest
 from app.schemas.errors import ErrorResponse
 from app.services.ask_service import AskService
@@ -45,11 +46,11 @@ EXAMPLE = (
 async def ask(
     body: AskRequest, request: Request, user: CurrentUser, db: Db, budget: Budget, ai: Ai
 ) -> EventStreamResponse:
-    """Ask a question across the notes of this phone and the learning notes."""
+    """Ask a question across the notes in the account and the learning notes."""
     search = SearchService(db, request.app.state.embedder, budget)
     history = [Turn(turn.question, turn.answer) for turn in body.history]
     events = await AskService(db, search, ai).ask(
-        body.question, str(body.device_id), history, user_id=user.id
+        body.question, str(body.device_id or ACCOUNT), history, user_id=user.id
     )
     return EventStreamResponse(events)
 

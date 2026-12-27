@@ -49,7 +49,11 @@ class TurnIn(BaseModel):
 
 
 class AskRequest(BaseModel):
-    device_id: DeviceId
+    device_id: DeviceId | None = Field(
+        default=None,
+        description="Leave it out for the notes in the account. Only a phone that uploads its "
+        "notes with `PUT /notes` sends its id.",
+    )
     question: Question
     history: list[TurnIn] = Field(
         default=[],

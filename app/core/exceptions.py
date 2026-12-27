@@ -51,6 +51,11 @@ class EmailTakenError(AppError):
     code = "EMAIL_TAKEN"
 
 
+class TooManyNotesError(AppError):
+    status_code = status.HTTP_409_CONFLICT
+    code = "TOO_MANY_NOTES"
+
+
 class NotFoundError(AppError):
     status_code = status.HTTP_404_NOT_FOUND
     code = "NOT_FOUND"

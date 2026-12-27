@@ -44,11 +44,17 @@ These are the whole body, with status 200.
 | `answers/health.json` | `GET /health`, without a token |
 | `answers/tasks.json` | `POST /api/v1/ai/tasks` with `requests/tasks.json` |
 | `answers/no_tasks.json` | the same, when there is nothing to do |
+| `answers/notes.json` | `GET /api/v1/notes`: all notes in the account |
+| `answers/no_notes.json` | the same, in a new account |
 | `answers/sync.json` | `POST /api/v1/notes/sync` with `requests/sync.json`, the first time |
 | `answers/upload.json` | `PUT /api/v1/notes` with `requests/upload.json` |
 | `answers/sync_nothing_new.json` | the same sync again, after the upload |
 | `answers/search.json` | `POST /api/v1/search` with `requests/search.json` |
 | `answers/search_by_words.json` | the same, when the AI is not available |
+
+`requests/ask_the_account.json` is a question to the notes in the account, so without a `device_id`. The other questions and searches here are from a phone that uploads its own copy.
+
+`PUT /api/v1/notes/{local_id}` with `requests/save_note.json`, `DELETE /api/v1/notes/{local_id}` and `DELETE /api/v1/notes` answer 204 without a body.
 
 `POST /api/v1/ask/{id}/rating` with `requests/rating.json` and `DELETE /api/v1/notes?device_id=...` answer 204 without a body.
 
@@ -62,6 +68,7 @@ The tokens in these files are not real ones. Sign up answers with 201, the other
 | `answers/login.json` | `POST /api/v1/auth/login` with `requests/login.json`, without a token |
 | `answers/refresh.json` | `POST /api/v1/auth/refresh` with `requests/refresh.json`, without a token |
 | `answers/me.json` | `GET /api/v1/me` |
+| `answers/ask_my_notes.json` | `PUT /api/v1/me/ask-my-notes` with `requests/ask_my_notes.json` |
 
 `POST /api/v1/auth/logout` with `requests/refresh.json` and `POST /api/v1/me/delete` with the right password answer 204 without a body. `requests/delete_account.json` has the wrong one.
 
@@ -73,6 +80,7 @@ Each file has the `status`, the `headers` that matter, and the `body`.
 |---|---|
 | `errors/401_UNAUTHORIZED.json` | The access token is missing, wrong or too old. From `/auth/login`: the email or the password is wrong. From `/auth/refresh`: the login has ended |
 | `errors/404_NOT_FOUND.json` | Rating an answer that was deleted |
+| `errors/409_TOO_MANY_NOTES.json` | Saving a new note in an account that is full |
 | `errors/409_EMAIL_TAKEN.json` | Sign up with an email that has an account |
 | `errors/422_WRONG_PASSWORD.json` | Deleting the account with a wrong password |
 | `errors/422_VALIDATION_ERROR.json` | A field is missing, too long or wrong |

@@ -50,6 +50,7 @@ def test_every_error_is_explained() -> None:
 @pytest.mark.parametrize(
     ("row", "limit"),
     [
+        ("Notes in one account", notes.MAX_NOTES_IN_ACCOUNT),
         ("Notes in one upload", notes.MAX_NOTES_IN_UPLOAD),
         ("Notes in one sync", notes.MAX_NOTES_IN_SYNC),
         ("Text of a note in an upload", notes.MAX_NOTE_LENGTH),

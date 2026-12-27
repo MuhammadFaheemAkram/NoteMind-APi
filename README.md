@@ -2,7 +2,7 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Built with FastAPI, in small phases: see [PLAN.md](PLAN.md).
 
-**Status:** the backend works: accounts, five AI tools and a task finder for one note, search by meaning, and questions to all notes with sources. The Android app uses all of it. Next, the notes are saved in the account. See [the last summary](docs/PHASE_9.5_SUMMARY.md).
+**Status:** the backend works: accounts, five AI tools and a task finder for one note, search by meaning, and questions to all notes with sources. The Android app uses all of it. The notes are saved in the account. Next, the server goes online. See [the last summary](docs/PHASE_9.5_SUMMARY.md).
 
 ## Run it
 
@@ -71,12 +71,12 @@ curl http://127.0.0.1:8018/api/v1/ai/tasks \
 
 ## Search the notes
 
-Finds notes of one phone and the learning notes. `found_by` is `meaning`, or `words` when the AI is not available:
+Finds the learning notes, and the notes in the account when the user has switched on "Ask my notes" (`PUT /me/ask-my-notes`). `found_by` is `meaning`, or `words` when the AI is not available:
 
 ```bash
 curl http://127.0.0.1:8018/api/v1/search \
   -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
-  -d '{"device_id": "11111111-2222-4333-8444-555555555555", "query": "Cache ko kab saaf karna chahiye?"}'
+  -d '{"query": "Cache ko kab saaf karna chahiye?"}'
 ```
 
 ## Ask all notes
@@ -86,13 +86,13 @@ The first event has the notes that were found, and `[1]` in the answer is the so
 ```bash
 curl -N http://127.0.0.1:8018/api/v1/ask \
   -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
-  -d '{"device_id": "11111111-2222-4333-8444-555555555555", "question": "What is a tombstone?"}'
+  -d '{"question": "What is a tombstone?"}'
 ```
 
 For a follow-up, send the last questions and answers too, at most three, the oldest first. The server keeps no conversation:
 
 ```json
-{"device_id": "...", "question": "Aur online?",
+{"question": "Aur online?",
  "history": [{"question": "Nayi laptop battery kitne ki hai?", "answer": "Service centre mein 32,000 ki."}]}
 ```
 
@@ -138,8 +138,9 @@ python -m evals.grade_ask --check                   # does it agree with my mark
 - Somebody forgot the password? `python -m scripts.set_password friend@example.com` prints a new one.
 - Every error has the same shape: `detail`, `code` and `requestId`.
 - The text of a note is never logged, and no email or password either.
-- The server only has a copy of the notes. An app sends its list to `POST /notes/sync`, and uploads what comes back in `needed`.
+- The notes are saved in the account, and a phone keeps a copy to read. The app fetches all of them at the login with `GET /notes`, and changes one at a time. No pages: 1,000 notes, the most in one account, are about 2 MB.
+- Saving a note doesn't send it to Google. Only "Ask my notes" does, and switching it off deletes what was prepared.
 - New AI calls stop for the day after `DAILY_LIMIT_USD`. Every call is saved in `llm_calls`, so a restart goes on counting. Run only one server process.
-- After an upload, notes are split and indexed in the background. A note with an empty `indexed_at` is still waiting.
+- After that, notes are split and indexed in the background. A note with an empty `indexed_at` is still waiting.
 - `python -m scripts.import_library name=file.md` imports learning notes, one for each heading, and `python -m scripts.search "question"` prints the closest pieces.
 - `python -m evals.run_search --note "what changed"` scores three ways to search on 30 questions. `python -m evals.compare_models` tries an older embedding model on the same questions, and takes about two minutes on the free tier.
