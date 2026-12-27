@@ -40,15 +40,15 @@ async def main() -> None:
                 result = await import_project(db, name, path.read_text(), changed)
             print(f"{name}: {result.saved} notes, {result.deleted} old ones deleted")
         app.state.indexer.wake()
-        await wait_until_indexed()
+        await wait_until_indexed(LIBRARY)
 
 
-async def wait_until_indexed() -> None:
+async def wait_until_indexed(device_id: str) -> None:
     """The indexer tries again by itself when Gemini is busy. Its log says why it waits."""
     before = -1
     while True:
         async with SessionLocal() as db:
-            waiting = await NoteRepository(db).count_waiting(LIBRARY)
+            waiting = await NoteRepository(db).count_waiting(device_id)
         if waiting != before:
             print(f"{waiting} notes left to index")
         if waiting == 0:

@@ -2,11 +2,16 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import case, delete, func, select, update
+from sqlalchemy import ColumnElement, case, delete, func, literal_column, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.ranking import any_word
 from app.models import Note, NoteChunk
+
+# Word endings and stop words are English. Roman Urdu words are only compared as they are.
+LANGUAGE = literal_column("'english'::regconfig")
+TITLE, TEXT = literal_column("'A'"), literal_column("'C'")  # A counts five times as much as C
 
 
 @dataclass(frozen=True)
@@ -108,3 +113,26 @@ class NoteRepository:
             .limit(limit)
         )
         return [Match(note, chunk, closeness) for note, chunk, closeness in rows]
+
+    async def find_by_words(
+        self, question: str, *, device_ids: Collection[str], limit: int
+    ) -> list[Note]:
+        """
+        Notes with at least one word of the question. More of them, and words in the title, put
+        a note higher. Waiting notes are in here too, because this reads the note itself.
+        """
+        words = _weighted(Note.title, TITLE).op("||")(_weighted(Note.content, TEXT))
+        query = func.websearch_to_tsquery(LANGUAGE, any_word(question))
+        return list(
+            await self._db.scalars(
+                select(Note)
+                .where(Note.device_id.in_(device_ids), words.op("@@")(query))
+                .order_by(func.ts_rank(words, query).desc(), Note.id)
+                .limit(limit)
+            )
+        )
+
+
+def _weighted(text: ColumnElement[str], weight: ColumnElement[str]) -> ColumnElement[str]:
+    # PostgreSQL reads "async/await" as one file path, so "async" alone would not find it.
+    return func.setweight(func.to_tsvector(LANGUAGE, func.translate(text, "/", " ")), weight)
