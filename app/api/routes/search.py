@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Request
 
-from app.api.deps import Budget, Db
+from app.api.deps import Budget, CurrentUser, Db
 from app.schemas.errors import ErrorResponse
 from app.schemas.search import SearchRequest, SearchResponse, SearchResult
 from app.services.library import LIBRARY
@@ -14,7 +14,9 @@ router = APIRouter(
 
 
 @router.post("")
-async def search(body: SearchRequest, request: Request, db: Db, budget: Budget) -> SearchResponse:
+async def search(
+    body: SearchRequest, request: Request, user: CurrentUser, db: Db, budget: Budget
+) -> SearchResponse:
     """
     Search the notes of this phone and the learning notes, by meaning and in any language.
     Without the AI it still works, by words. A note that was just uploaded needs some seconds.
@@ -22,6 +24,9 @@ async def search(body: SearchRequest, request: Request, db: Db, budget: Budget) 
     """
     service = SearchService(db, request.app.state.embedder, budget)
     found_by, hits = await service.search(
-        body.query, device_ids=[str(body.device_id), LIBRARY], limit=body.limit
+        body.query,
+        device_ids=[str(body.device_id), LIBRARY],
+        limit=body.limit,
+        user_id=user.id,
     )
     return SearchResponse(found_by=found_by, results=[SearchResult.of(hit) for hit in hits])

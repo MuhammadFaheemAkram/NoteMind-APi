@@ -5,8 +5,8 @@ Everything an app needs to use the NoteMind API. Every answer below is a file fr
 ## The basics
 
 - **Address:** `http://127.0.0.1:8018` on your own computer. The Android emulator reaches it at `http://10.0.2.2:8018`. A real phone on the same Wi-Fi uses the address of the computer: [the README](../README.md#build-an-app-with-it) says how. There is no server on the internet yet, so make the address a setting of the app. This is plain `http`, which both platforms block: allow it for this address in debug builds only.
-- **Token:** every request needs `Authorization: Bearer <ACCESS_TOKEN>`, except `GET /health`. It is one private token for all my apps, so never commit it.
-- **`device_id`:** a random UUID that the app makes at its first launch and keeps. It says whose notes these are.
+- **Token:** every request needs `Authorization: Bearer <access_token>` from a login, except `/auth/...` and `GET /health`. See [Accounts](#accounts).
+- **`device_id`:** a random UUID that the app makes at its first launch and keeps. It says which phone the notes come from. Whose they are, the token says.
 - **`local_id`:** the id of a note in the app: 1 to 64 letters, digits, `.`, `_` or `-`.
 - **Times** have a time zone: `2027-03-03T10:15:00Z`. **Dates** are `2027-03-03`.
 - **The engine on the phone** is the simple one that each app already has for the five tools. Use it without a connection or without an AI. Everything else here needs the server.
@@ -15,7 +15,131 @@ Everything an app needs to use the NoteMind API. Every answer below is a file fr
 
 ```bash
 export SERVER=http://127.0.0.1:8018
+export ACCESS_TOKEN=...   # from a login
 ```
+
+## Accounts
+
+Everybody needs an account, and everything on the server belongs to one user. Sign up, log in and refresh all give the same answer:
+
+| Field | What the app does |
+|---|---|
+| `access_token` | Send it with every request. It works for 60 minutes (`expires_in`) |
+| `refresh_token` | Keep it safe: Android Keystore or iOS Keychain. It works for 30 days (`refresh_expires_in`), and **only once** |
+| `user` | Show who is logged in |
+
+**When a request gives 401:** refresh, save **both** new tokens, and send the request again, one time. When the refresh gives 401 too, the login has ended: show the log in screen, and keep the notes on the phone. Any other failure of the refresh, such as no connection, is not the end of the login.
+
+**Only one refresh at a time.** When two requests get a 401 together, the second one waits for the new token of the first. A refresh token that comes back a second time looks like a copy in the hands of a thief, so the server ends that login.
+
+### `POST /api/v1/auth/register`
+
+```bash
+curl $SERVER/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d @contract/requests/register.json
+```
+
+```json
+{
+  "name": "Sara Ahmed",
+  "email": "sara.ahmed@example.com",
+  "password": "kitabein aur chai"
+}
+```
+
+```json
+{
+  "access_token": "THE-ACCESS-TOKEN",
+  "expires_in": 3600,
+  "refresh_token": "THE-REFRESH-TOKEN",
+  "refresh_expires_in": 2592000,
+  "user": {
+    "id": "3c1d5a52-8f0e-4b7e-9a57-0d6f2b1c4e88",
+    "name": "Sara Ahmed",
+    "email": "sara.ahmed@example.com"
+  }
+}
+```
+
+The status is 201. A name has 1 to 50 characters, a password 8 to 128. An email works once: a second time gives 409 with `EMAIL_TAKEN`.
+
+### `POST /api/v1/auth/login`
+
+```bash
+curl $SERVER/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d @contract/requests/login.json
+```
+
+```json
+{
+  "email": "sara.ahmed@example.com",
+  "password": "kitabein aur chai"
+}
+```
+
+The answer is the same as for a sign up, with status 200. A 401 means that the email or the password is wrong. It doesn't say which one.
+
+### `POST /api/v1/auth/refresh`
+
+```bash
+curl $SERVER/api/v1/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d @contract/requests/refresh.json
+```
+
+```json
+{
+  "refresh_token": "THE-REFRESH-TOKEN"
+}
+```
+
+The answer has the same shape again, with two new tokens.
+
+### `POST /api/v1/auth/logout`
+
+Ends the login on this phone only. The answer is 204, also for an unknown token.
+
+```bash
+curl $SERVER/api/v1/auth/logout \
+  -H "Content-Type: application/json" \
+  -d @contract/requests/refresh.json
+```
+
+### `GET /api/v1/me`
+
+```bash
+curl $SERVER/api/v1/me -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+```json
+{
+  "id": "3c1d5a52-8f0e-4b7e-9a57-0d6f2b1c4e88",
+  "name": "Sara Ahmed",
+  "email": "sara.ahmed@example.com"
+}
+```
+
+### `POST /api/v1/me/delete`
+
+Deletes the account and everything in it, at once and for ever. It needs the password again, so that nobody can do it who only finds the phone unlocked. The answer is 204.
+
+```bash
+curl $SERVER/api/v1/me/delete \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d @contract/requests/delete_account.json
+```
+
+```json
+{
+  "password": "not the right one"
+}
+```
+
+A wrong password gives 422 with `WRONG_PASSWORD`, and not 401, because the login is still good.
+
+**A forgotten password:** there is no email service, so the app can't send a new one. The owner of the server can set one with `scripts/set_password.py`.
 
 ## Reading a stream
 
@@ -320,7 +444,7 @@ curl $SERVER/health
 ```json
 {
   "status": "ok",
-  "version": "0.7.0"
+  "version": "0.9.5"
 }
 ```
 
@@ -348,8 +472,10 @@ Every error before a stream starts has the same shape. Use `code` in the app. `d
 
 | Status | `code` | What the app does |
 |---|---|---|
-| 401 | `UNAUTHORIZED` | The token is wrong. Trying again doesn't help |
+| 401 | `UNAUTHORIZED` | The access token is too old: refresh once and try again. From a log in: the email or the password is wrong |
 | 404 | `NOT_FOUND` | It is gone |
+| 409 | `EMAIL_TAKEN` | Offer to log in instead |
+| 422 | `WRONG_PASSWORD` | Only when deleting the account. Ask again |
 | 422 | `VALIDATION_ERROR` | A mistake in the app, or a text that is too long |
 | 429 | `TOO_MANY_REQUESTS` | Wait for the seconds in the header `Retry-After` |
 | 429 | `DAILY_LIMIT_REACHED` | No AI until tomorrow. Use the engine on the phone |
@@ -374,8 +500,9 @@ The 502 errors only come from `/ai/tasks`. In a stream, the same codes come in t
 | A search | 1,000 characters |
 | Questions before this one, in `history` | 3, with answers of at most 10,000 characters |
 | Requests to `/ai/stream`, `/ai/tasks` and `/ask` | 15 in one minute, for all phones together |
+| Tries to log in | 5 in one minute for one email, and 20 for one address |
 | AI cost | $0.25 a day. A new day starts at midnight UTC, 05:00 in Pakistan |
 
 A character is one Unicode code point. In Kotlin, `length` is the same or more, so it is safe. In Swift, use `unicodeScalars.count`, because `count` can be less.
 
-One note that is too long makes the whole upload fail. So cut it in the app before you send it, and tell the user. The last two can be changed on the server, with `AI_REQUESTS_PER_MINUTE` and `DAILY_LIMIT_USD`.
+One note that is too long makes the whole upload fail. So cut it in the app before you send it, and tell the user. The last three can be changed on the server, with `AI_REQUESTS_PER_MINUTE`, `LOGINS_PER_MINUTE_PER_EMAIL`, `LOGINS_PER_MINUTE_PER_ADDRESS` and `DAILY_LIMIT_USD`.

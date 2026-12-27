@@ -7,6 +7,11 @@ uvicorn==0.58.0
 # The official Gemini SDK: every AI call goes through app/ai/client.py
 google-genai==3.12.0
 
+# Accounts: Argon2 password hashes, access tokens (JWT), and checking email addresses
+pwdlib[argon2]==0.4.2
+PyJWT==2.15.1
+email-validator==2.4.0
+
 # The copy of the notes in PostgreSQL. The [asyncio] extra lets it work with `await`
 SQLAlchemy[asyncio]==2.1.9
 # The async PostgreSQL driver

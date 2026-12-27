@@ -27,7 +27,7 @@ from app.core.middleware import RequestContextMiddleware
 from app.services.call_log import CallLog
 from app.services.daily_budget import DailyBudget
 from app.services.indexer import Indexer
-from app.services.rate_limit import RateLimit
+from app.services.rate_limit import LoginLimit, RateLimit
 
 # Configure logging first, so everything below can log.
 setup_logging(settings.log_level, settings.log_json)
@@ -95,6 +95,9 @@ app = FastAPI(
 app.state.ai = app.state.embedder = app.state.indexer = None
 app.state.budget = DailyBudget(settings.daily_limit_usd)
 app.state.rate_limit = RateLimit(settings.ai_requests_per_minute)
+app.state.login_limit = LoginLimit(
+    settings.logins_per_minute_per_email, settings.logins_per_minute_per_address
+)
 register_exception_handlers(app)
 app.add_middleware(RequestContextMiddleware)
 app.include_router(health.router)

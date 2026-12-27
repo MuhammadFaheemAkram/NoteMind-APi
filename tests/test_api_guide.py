@@ -58,6 +58,7 @@ def test_every_error_is_explained() -> None:
         ("A search", 1_000),
         ("Questions before this one", ai.MOST_TURNS),
         ("Requests to", Settings.model_fields["ai_requests_per_minute"].default),
+        ("Tries to log in", Settings.model_fields["logins_per_minute_per_email"].default),
         ("AI cost", Settings.model_fields["daily_limit_usd"].default),
     ],
 )

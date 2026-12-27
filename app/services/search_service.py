@@ -8,6 +8,7 @@ import logging
 from collections.abc import Collection
 from dataclasses import dataclass
 from enum import StrEnum
+from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -43,30 +44,51 @@ class SearchService:
         self._budget = budget
 
     async def search(
-        self, *questions: str, device_ids: Collection[str], limit: int
+        self,
+        *questions: str,
+        device_ids: Collection[str],
+        limit: int,
+        user_id: UUID | None = None,
     ) -> tuple[FoundBy, list[Hit]]:
         """
         The best note comes first, and each note comes once. Several questions are the same one
-        in other words: a note that is high for all of them wins.
+        in other words: a note that is high for all of them wins. Without a user, only notes
+        that belong to nobody are found.
         """
         embeddings = await self._try_embed(questions)
         if embeddings is None:
-            return FoundBy.WORDS, await self.by_words(" ".join(questions), device_ids, limit)
-        found = [await self.by_meaning(one, device_ids, PIECES) for one in embeddings]
+            return FoundBy.WORDS, await self.by_words(
+                " ".join(questions), device_ids, limit, user_id
+            )
+        found = [await self.by_meaning(one, device_ids, PIECES, user_id) for one in embeddings]
         hits: dict[int, Hit] = {}
         for hit in (hit for ranking in found for hit in ranking):
             hits.setdefault(hit.note.id, hit)
         order = combine_by_place([[hit.note.id for hit in ranking] for ranking in found])
         return FoundBy.MEANING, [hits[id] for id in order[:limit]]
 
-    async def by_words(self, question: str, device_ids: Collection[str], limit: int) -> list[Hit]:
-        notes = await self._notes.find_by_words(question, device_ids=device_ids, limit=limit)
+    async def by_words(
+        self,
+        question: str,
+        device_ids: Collection[str],
+        limit: int,
+        user_id: UUID | None = None,
+    ) -> list[Hit]:
+        notes = await self._notes.find_by_words(
+            question, device_ids=device_ids, limit=limit, user_id=user_id
+        )
         return [Hit(note, note.content) for note in notes]
 
     async def by_meaning(
-        self, embedding: Embedding, device_ids: Collection[str], limit: int
+        self,
+        embedding: Embedding,
+        device_ids: Collection[str],
+        limit: int,
+        user_id: UUID | None = None,
     ) -> list[Hit]:
-        pieces = await self._notes.find_closest(embedding, device_ids=device_ids, limit=PIECES)
+        pieces = await self._notes.find_closest(
+            embedding, device_ids=device_ids, limit=PIECES, user_id=user_id
+        )
         best: dict[int, Hit] = {}
         for piece in pieces:  # the closest first
             best.setdefault(piece.note.id, Hit(piece.note, piece.chunk.text))

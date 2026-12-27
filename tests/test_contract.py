@@ -37,6 +37,7 @@ from tests.test_indexer import FakeEmbedder, make_indexer
 CONTRACT = Path(__file__).parent.parent / "contract"
 RECORD = os.environ.get("RECORD") == "1"
 REQUEST_ID = "5f2c9a7be1d04c3f"
+USER = "3c1d5a52-8f0e-4b7e-9a57-0d6f2b1c4e88"
 ANSWER_ID = "0b6f1c1e-7d0c-4a52-9a53-5d1f0c1f2a77"
 UNKNOWN_ID = "9d2e4b60-1f3a-4c8e-8b57-2a6c0f9e1d34"
 LIBRARY_NOTE = "## Tombstones\nA deleted row stays as a mark, so that other phones hear about it."
@@ -60,11 +61,11 @@ class Api:
     def __init__(self, client: AsyncClient, auth: dict[str, str], db: AsyncSession) -> None:
         self.db = db
         self.headers = {**auth, "X-Request-ID": REQUEST_ID}
-        self._client = client
+        self.client = client
 
     async def send(self, method: str, path: str, request: str | None = None) -> Response:
         body = {} if request is None else {"json": read_json(f"requests/{request}.json")}
-        return await self._client.request(method, path, headers=self.headers, **body)
+        return await self.client.request(method, path, headers=self.headers, **body)
 
     async def tool(self, request: str, *gemini: dict) -> Response:
         use_gemini(Events(*gemini).response())
@@ -253,7 +254,45 @@ async def search_by_words(api: Api) -> Response:
     return await search(api)
 
 
+# Accounts
+
+
+@case("answers/register.json")
+async def register(api: Api) -> Response:
+    return await api.send("POST", "/api/v1/auth/register", "register")
+
+
+@case("answers/login.json")
+async def login(api: Api) -> Response:
+    await register(api)
+    return await api.send("POST", "/api/v1/auth/login", "login")
+
+
+@case("answers/refresh.json")
+async def refresh(api: Api) -> Response:
+    body = {"refresh_token": (await register(api)).json()["refresh_token"]}
+    return await api.client.post("/api/v1/auth/refresh", json=body)
+
+
+@case("answers/me.json")
+async def me(api: Api) -> Response:
+    api.headers["Authorization"] = f"Bearer {(await register(api)).json()['access_token']}"
+    return await api.send("GET", "/api/v1/me")
+
+
 # Errors
+
+
+@case("errors/409_EMAIL_TAKEN.json")
+async def email_taken(api: Api) -> Response:
+    await register(api)
+    return await register(api)
+
+
+@case("errors/422_WRONG_PASSWORD.json")
+async def wrong_password(api: Api) -> Response:
+    await me(api)
+    return await api.send("POST", "/api/v1/me/delete", "delete_account")
 
 
 @case("errors/401_UNAUTHORIZED.json")
@@ -350,8 +389,17 @@ def as_file(name: str, response: Response) -> str:
         kept = {key: response.headers[key] for key in ("Retry-After",) if key in response.headers}
         body = {"status": response.status_code, "headers": kept, "body": body}
     else:
-        assert response.status_code == 200
+        assert response.status_code == (201 if file == "register.json" else 200)
+        body = without_secrets(body)
     return json.dumps(body, indent=2, ensure_ascii=False) + "\n"
+
+
+def without_secrets(body: dict) -> dict:
+    """The tokens and the id of the user are new every time."""
+    if "access_token" in body:
+        body = {**body, "access_token": "THE-ACCESS-TOKEN", "refresh_token": "THE-REFRESH-TOKEN"}
+        return {**body, "user": {**body["user"], "id": USER}}
+    return {**body, "id": USER} if "email" in body else body
 
 
 def compare(name: str, text: str) -> None:
@@ -370,6 +418,17 @@ async def test_the_api_still_gives_this(api: Api, name: str) -> None:
 async def test_a_stream_that_stops_is_the_start_of_a_whole_one(api: Api, name: str) -> None:
     whole = as_file("streams/summary.sse", await summary(api))
     compare(name, CUT_OFF[name](whole))
+
+
+async def test_logging_out_has_no_body(api: Api) -> None:
+    session = (await register(api)).json()
+    api.headers["Authorization"] = f"Bearer {session['access_token']}"
+    body = {"refresh_token": session["refresh_token"]}
+
+    logged_out = await api.client.post("/api/v1/auth/logout", json=body)
+
+    assert read_json("requests/refresh.json").keys() == body.keys()
+    assert (logged_out.status_code, logged_out.content) == (204, b"")
 
 
 async def test_these_two_have_no_body(api: Api) -> None:
@@ -393,7 +452,7 @@ def test_every_file_is_used_and_explained() -> None:
     for file in files:
         assert f"`{file}`" in readme
         if file.startswith("requests/"):
-            assert f'"{Path(file).stem}"' in source
+            assert f'"{Path(file).stem}"' in source or f'"{file}"' in source
 
 
 def test_every_error_code_has_a_file() -> None:

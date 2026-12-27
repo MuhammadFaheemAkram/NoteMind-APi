@@ -1,11 +1,10 @@
 import os
 from collections.abc import AsyncIterator
 from decimal import Decimal
-
-TEST_TOKEN = "only-for-tests-0123456789-0123456789"
+from uuid import UUID
 
 # Before the app is imported, and stronger than .env: the tests never see my real token or key.
-os.environ["ACCESS_TOKEN"] = TEST_TOKEN
+os.environ["JWT_SECRET_KEY"] = "only-for-tests-0123456789-0123456789"
 os.environ["GEMINI_API_KEY"] = ""
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+asyncpg://localhost:5432/notemind_test_db"
@@ -22,18 +21,31 @@ from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 from sqlalchemy.pool import NullPool  # noqa: E402
 
-from app.api.router import api_router  # noqa: E402
+from app.api.router import private_router  # noqa: E402
 from app.core.database import SessionLocal  # noqa: E402
 from app.core.exceptions import register_exception_handlers  # noqa: E402
 from app.core.middleware import RequestContextMiddleware  # noqa: E402
+from app.core.security import create_access_token  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import Base  # noqa: E402
+from app.models import Base, User  # noqa: E402
 from app.services.daily_budget import DailyBudget  # noqa: E402
-from app.services.rate_limit import RateLimit  # noqa: E402
+from app.services.rate_limit import LoginLimit, RateLimit  # noqa: E402
+
+USER_ID = UUID("5e5e5e5e-1111-4222-8333-444444444444")  # in every test with a database
 
 # Every test has its own event loop, and a connection can't move to another one: no pool.
 test_engine = create_async_engine(TEST_DATABASE_URL, poolclass=NullPool, hide_parameters=True)
 SessionLocal.configure(bind=test_engine)
+
+
+def bearer(user_id: UUID) -> dict[str, str]:
+    return {"Authorization": f"Bearer {create_access_token(user_id)}"}
+
+
+async def add_user(db: AsyncSession, id: UUID, email: str) -> None:
+    """Without a password: hashing is slow, and only the tests of the login need one."""
+    db.add(User(id=id, name="Sara", email=email, password_hash="none"))
+    await db.commit()
 
 
 def client_for(api: FastAPI) -> AsyncClient:
@@ -55,7 +67,7 @@ async def probe_client() -> AsyncIterator[AsyncClient]:
     A small app with the real token check, errors and middleware, plus
     endpoints that only exist to test those.
     """
-    probe = APIRouter(dependencies=api_router.dependencies)
+    probe = APIRouter(dependencies=private_router.dependencies)
 
     @probe.get("/hello")
     async def hello() -> dict[str, str]:
@@ -86,11 +98,13 @@ def new_state() -> None:
     app.state.ai = app.state.embedder = app.state.indexer = None
     app.state.budget = DailyBudget(Decimal(1))
     app.state.rate_limit = RateLimit(1_000)
+    app.state.login_limit = LoginLimit(1_000, 1_000)
 
 
 @pytest.fixture
-def auth() -> dict[str, str]:
-    return {"Authorization": f"Bearer {TEST_TOKEN}"}
+def auth(db: AsyncSession) -> dict[str, str]:
+    """USER_ID is logged in."""
+    return bearer(USER_ID)
 
 
 @pytest.fixture(scope="session")
@@ -108,9 +122,10 @@ def tables() -> None:
 
 @pytest.fixture
 async def db(tables: None) -> AsyncIterator[AsyncSession]:
-    """An empty database, the same one that the app uses."""
+    """Only one user in the database, the same database that the app uses."""
     names = ", ".join(table.name for table in Base.metadata.sorted_tables)
     async with test_engine.begin() as connection:
         await connection.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))
     async with SessionLocal() as session:
+        await add_user(session, USER_ID, "sara@example.com")
         yield session

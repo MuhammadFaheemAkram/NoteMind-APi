@@ -15,10 +15,12 @@ class QuestionRepository:
         self._db.add(question)
         await self._db.flush()
 
-    async def rate(self, id: UUID, rating: str | None) -> bool:
-        """False when there is no such question."""
+    async def rate(self, user_id: UUID, id: UUID, rating: str | None) -> bool:
+        """False when this user has no such question."""
         result = await self._db.execute(
-            update(Question).where(Question.id == id).values(rating=rating)
+            update(Question)
+            .where(Question.id == id, Question.user_id == user_id)
+            .values(rating=rating)
         )
         return result.rowcount > 0
 
@@ -28,5 +30,7 @@ class QuestionRepository:
             delete(Question).where(Question.source_note_ids.overlap(list(note_ids)))
         )
 
-    async def delete_all(self, device_id: str) -> None:
-        await self._db.execute(delete(Question).where(Question.device_id == device_id))
+    async def delete_all(self, user_id: UUID, device_id: str) -> None:
+        await self._db.execute(
+            delete(Question).where(Question.user_id == user_id, Question.device_id == device_id)
+        )

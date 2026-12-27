@@ -19,7 +19,7 @@ class QuestionService:
         await self._db.commit()
         return question.id
 
-    async def rate(self, id: UUID, rating: str | None) -> None:
-        if not await self._questions.rate(id, rating):
+    async def rate(self, user_id: UUID, id: UUID, rating: str | None) -> None:
+        if not await self._questions.rate(user_id, id, rating):
             raise NotFoundError("This question is not on the server any more.")
         await self._db.commit()

@@ -7,6 +7,7 @@ import asyncio
 import logging
 from collections.abc import AsyncGenerator, Sequence
 from contextlib import aclosing
+from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -36,17 +37,23 @@ class AskService:
         self._ai = ai
 
     async def ask(
-        self, question: str, device_id: str, history: Sequence[Turn] = ()
+        self,
+        question: str,
+        device_id: str,
+        history: Sequence[Turn] = (),
+        *,
+        user_id: UUID | None = None,
     ) -> AsyncGenerator[Event]:
         """The search is done when this returns, so without a database there is a real 503."""
         full = await self.complete(question, history)
-        hits = await self.find(full, device_id)
+        hits = await self.find(full, device_id, user_id)
         await self._db.close()  # the answer takes seconds, and doesn't need the connection
         sources = [Source.numbered(number, hit) for number, hit in enumerate(hits, start=1)]
         return self._stream(
             sources,
             as_pieces(hits),
             Question(
+                user_id=user_id,
                 device_id=device_id,
                 question=question,
                 full_question=full.text,
@@ -64,10 +71,15 @@ class AskService:
             logger.warning("Search with the plain question, because the AI failed: %s", reason)
             return without_ai(question, history)
 
-    async def find(self, question: FullQuestion, device_id: str) -> list[Hit]:
+    async def find(
+        self, question: FullQuestion, device_id: str, user_id: UUID | None = None
+    ) -> list[Hit]:
         """The notes that the AI gets."""
         _, hits = await self._search.search(
-            *question.searches, device_ids=[device_id, LIBRARY], limit=NOTES
+            *question.searches,
+            device_ids=[device_id, LIBRARY],
+            limit=NOTES,
+            user_id=user_id,
         )
         return hits
 

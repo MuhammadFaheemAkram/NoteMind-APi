@@ -56,10 +56,10 @@ You record after a call:
 | **Backend first, then Android and iOS, Flutter last** | Your choice. The AI is finished and measured before any app depends on it. |
 | **One written contract for all apps** | The apps come later, so mistakes in the API would be found late. Phase 7 fixes that with recorded answers that every app tests against. |
 | **New repo: `NoteMind-APi`** | Same naming and layers as your other APIs: route, service, repository, model |
-| **The phone stays the source of truth** | The app is offline-first today, and that is worth keeping. The server only holds a copy for AI search. Sync goes one way, from phone to server, so there are no conflicts to solve. |
-| **Each phone has its own notes** | A question searches that phone's notes plus your imported learning notes. Android and iOS don't share notes with each other. |
+| **The phone stays the source of truth, until phase 9.6** | The app is offline-first, and that stays. Until then the server only holds a copy for AI search. From phase 9.6 on the notes are saved in the account and sync goes both ways, so a lost phone loses nothing. |
+| **Each phone has its own notes, until phase 9.6** | A question searches that phone's notes plus your imported learning notes. From phase 9.6 on, all phones of one account share their notes. |
 | **The on-device engines stay** | They answer when you are offline |
-| **One private access token, no accounts** | You are the only user, and you have already built login in other projects. Phase 9.5 looks at this again for release builds. |
+| **Accounts, from phase 9.5 on** | Some friends test the app, so everything belongs to a user. Until phase 9 there was one private access token. |
 | **Gemini, the same as OrderDesk** | You have already chosen it and written the code. See "What comes from OrderDesk" below. |
 | **Embeddings through an API** | Your EC2 server has 1 GB of RAM, which is too little for a local embedding model next to your other APIs |
 
@@ -382,9 +382,60 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 ---
 
-## Part B2. Online
+## Part B2. Accounts, notes in the account, and online
 
-### Phase 9.5. The server on Amazon EC2
+Decided on 27 December 2026: some friends will test the app, so everybody gets an account, and notes must survive a lost phone. Three steps, in this order, before the iOS app.
+
+### Phase 9.5. Accounts
+
+**Repo:** this one first, then NoteMind-Android.
+
+**On the server**, in the style of my other APIs:
+
+- [x] Tables `users` and `refresh_tokens`. Passwords only as an Argon2 hash, refresh tokens only as a SHA-256 hash.
+- [x] Sign up, log in, refresh, log out, "who am I", and delete my account with everything in it
+- [x] An access token for 60 minutes and a refresh token for 30 days. A refresh token works once. When an old one comes back, that login ends.
+- [x] A limit for guessing passwords, for each email and each address
+- [x] Every other endpoint needs a login. The one shared `ACCESS_TOKEN` goes away.
+- [x] Notes and questions belong to a user, and nobody can read, change, rate or delete those of another
+- [x] A script to set a new password for a friend who forgot it, because there is no email service
+- [x] The new requests, answers and errors in `contract/` and in the guide
+
+**In the Android app:**
+
+- [ ] Sign up and log in screens. Without a login there is no way into the app.
+- [ ] The login stays after closing the app, and the app opens without a connection
+- [ ] The tokens are encrypted with the Android Keystore, and a new access token is fetched by itself
+- [ ] When the login has ended, the app asks for it again and keeps the notes
+- [ ] Settings: who is logged in, log out, delete my account
+- [ ] The notes on the phone belong to one account. When somebody else logs in, the app asks before it removes them.
+- [ ] A release build has the address of the server too, because it holds no secret now
+
+**Tests:** one user can never reach the notes of another, two refreshes at the same time, a login that ended, the app without a connection, and a second user on the same phone.
+
+**Done when:** two accounts on the emulator each see only their own notes, answers and tasks.
+
+### Phase 9.6. Notes saved in the account
+
+**Repo:** this one first, then NoteMind-Android. **You learn:** two-way sync.
+
+Like Apple Notes: a note is written on the phone first, so the app is fast and works offline, and is then saved on the server by itself. **This changes a rule:** until now the phone was the truth and the server only had a copy that could be thrown away. From here on the account has the notes, and the server needs backups.
+
+- [ ] Notes belong to the user, not to a phone, and every change comes down again: log in on a new phone and the notes are there
+- [ ] A deleted note leaves a mark on the server, so that other phones delete it too
+- [ ] When the same note was changed on two phones, the newer one wins, and the older text is kept as a second note
+- [ ] Tasks and saved AI answers are in the account too
+- [ ] Saving is always on. The switch "Copy my notes" goes away.
+- [ ] **Google sees a note only when the user asks for something with AI.** Saving a note does not send it to Google. "Ask my notes" needs all notes prepared by Gemini, so the user switches that on once, and reads there what it means.
+- [ ] When the AI can't answer (limit, busy, no connection), the engine on the phone takes over where it can: the five tools as today, and a simple way to find tasks and to search by words
+- [ ] Log out removes the notes from the phone, after everything is saved
+- [ ] Update the rules in `CLAUDE.md`, README and SECURITY in the same commit
+
+**Tests:** the same note changed on two phones, deleted on one and changed on the other, a first login with notes on both sides, and a connection that breaks at every step.
+
+**Done when:** I remove the app, install it again, log in, and everything is there.
+
+### Phase 9.7. The server on Amazon EC2
 
 **Repo:** this one first, then a small change in NoteMind-Android. **Comes before phase 10**, so the iOS app is built against the real address. Not started.
 
@@ -396,46 +447,29 @@ Everything here is tested with scripts and `curl`. No app is needed.
 - [ ] Choose the plan. A free database stops after 30 days and is deleted 14 days later, so it is only good for a trial. Check the price of the paid plan first.
 - [ ] Let in only the fixed IP address of the EC2 server (and my own while I set it up). By default any address may try to log in.
 - [ ] An encrypted connection. Our driver (`asyncpg`) wants `ssl=require` in the address, not `sslmode=require`.
-- [ ] `alembic upgrade head`, which also switches pgvector on, then import the 158 learning notes again
+- [ ] `alembic upgrade head`, which also switches pgvector on, then import the 158 learning notes again. For a trial only: a free database would lose the notes of my friends after 44 days.
 
 **2. API on EC2**
 
 - [ ] Deploy it like my other APIs, under `/notemind/`, as a service that starts again by itself
 - [ ] **One worker only.** The indexing, the daily limit and the calls per minute live in the memory of one process.
 - [ ] Nginx: `proxy_buffering off`, or streaming arrives all at once, and a read timeout longer than the slowest answer (35 seconds so far)
+- [ ] `uvicorn --proxy-headers`, so that the limit for guessing passwords sees the real address and not the one of Nginx
 - [ ] A domain name with https. A release build of the app refuses plain `http`.
-- [ ] A new `.env` on the server, with its own `ACCESS_TOKEN` (not the one from my Mac), `LOG_JSON=true`, and `DAILY_LIMIT_USD` back to 0.25 if the key can cost money
+- [ ] A new `.env` on the server, with its own `JWT_SECRET_KEY` (not the one from my Mac), `LOG_JSON=true`, and `DAILY_LIMIT_USD` back to 0.25 if the key can cost money
 - [ ] Python 3.15 on the server, and enough free memory next to the other APIs (1 GB in total)
 - [ ] Section 12 has the older notes. They still count.
 
-**3. Who may use the server: decide before building**
+**3. Ready for friends**
 
-Today two things are sent, and they do different jobs:
+- [ ] Backups of the database, tested once by restoring one. From phase 9.6 on, the notes are only safe when the server is.
+- [ ] Only my friends can sign up: an invitation code in the `.env` of the server
+- [ ] A daily number of AI calls for each user, so that one friend can't use up the free tier (about 500 calls a day for everybody together)
+- [ ] The address of the server in the Android release build
 
-| | What it answers | Today |
-|---|---|---|
-| Access token | May this app use my server? | One for everybody, only in debug builds |
-| Device id | Whose notes are these? | Random, made on each phone before the first copy |
+**Done when:** a release build on my phone, on mobile data and without the Mac, signs up, streams a summary, finds tasks and answers from my notes. After a restart of the server everything still works, and no text of a note is in its log.
 
-A token inside a release build can be read by anyone who has the app file. So a release build has no address and no token today, and answers on the phone.
-
-| Choice | Good for | What it means |
-|---|---|---|
-| A. Type the address and token in Settings | Only me | Small. Nothing secret is in the app file. |
-| **B. Each phone gets its own key (recommended if other people will use the app)** | A public app without login | On first use the app asks the server for a key. The server keeps only a hash of it, and finds the notes by the key. Needs a limit per phone, because anyone can ask for a key, next to the daily limit for all. |
-| C. Login | Notes on several phones, or after a new phone | The most work. Not needed now, because the phone is the source of truth. |
-
-- [ ] Decide A, B or C
-- [ ] Build it on the server. New endpoints only, so the promise in `contract/` holds.
-- [ ] Use it in the Android release build, and update its README and SECURITY
-
-With A and B, removing the app also loses the id or key, so the old copy stays on the server and nobody can reach it. The server should delete a copy that was not used for some months. How long is open.
-
-**Tests:** a request without a valid key is refused. With B, one phone can never read or delete the notes of another.
-
-**Done when:** a release build on my phone, on mobile data and without the Mac, streams a summary, finds tasks and answers from my notes. After a restart of the server everything still works, and no text of a note is in its log.
-
-**Before anyone else, or my own notes, use it:** the Gemini key must be on the paid tier. The free tier has about 500 calls a day for everybody together, and Google may use what is sent.
+**While the Gemini key is free:** Google may use what is sent to improve its products. So my friends and I only write made-up notes, and the app says so on the sign up screen. Real notes need the paid tier.
 
 ---
 
@@ -545,7 +579,7 @@ By now the API is stable and two apps already use it, so this part should go qui
 
 ---
 
-## 12. Deployment notes (used in phase 9.5)
+## 12. Deployment notes (used in phase 9.7)
 
 - Deploy it like your other APIs, under `/notemind/`.
 - Nginx collects a response before sending it, so streaming would arrive all at once. Set `proxy_buffering off` for this location.

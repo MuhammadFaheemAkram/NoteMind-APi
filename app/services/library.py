@@ -73,10 +73,10 @@ async def import_project(
             "updated_at": updated_at,
         }
 
-    ours = await notes.get_versions(LIBRARY)
+    ours = await notes.get_versions(None, LIBRARY)
     gone = [id for id in ours if id.startswith(prefix) and id not in rows]
     if gone:
-        await notes.delete(LIBRARY, gone)
+        await notes.delete(None, LIBRARY, gone)
     if rows:
         await notes.save(list(rows.values()))
     await db.commit()

@@ -11,6 +11,7 @@ from app.core.database import SessionLocal
 from app.main import app
 from app.models import Note
 from app.services.library import import_project
+from tests.conftest import USER_ID
 from tests.test_indexer import FakeEmbedder, make_indexer
 
 PHONE = str(uuid4())
@@ -29,6 +30,7 @@ async def write(
     now = datetime(2026, 12, 27, tzinfo=UTC)
     db.add(
         Note(
+            user_id=USER_ID,
             device_id=device_id,
             local_id=local_id or f"id-{device_id[:4]}",
             title="Zara",

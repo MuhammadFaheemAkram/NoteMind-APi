@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Request, status
 
 from app.ai.full_question import Turn
-from app.api.deps import Ai, Budget, Db
+from app.api.deps import Ai, Budget, CurrentUser, Db
 from app.api.routes.ai import NO_AI
 from app.core.sse import EventStreamResponse
 from app.schemas.ai import AskRequest, RatingRequest
@@ -43,12 +43,14 @@ EXAMPLE = (
     },
 )
 async def ask(
-    body: AskRequest, request: Request, db: Db, budget: Budget, ai: Ai
+    body: AskRequest, request: Request, user: CurrentUser, db: Db, budget: Budget, ai: Ai
 ) -> EventStreamResponse:
     """Ask a question across the notes of this phone and the learning notes."""
     search = SearchService(db, request.app.state.embedder, budget)
     history = [Turn(turn.question, turn.answer) for turn in body.history]
-    events = await AskService(db, search, ai).ask(body.question, str(body.device_id), history)
+    events = await AskService(db, search, ai).ask(
+        body.question, str(body.device_id), history, user_id=user.id
+    )
     return EventStreamResponse(events)
 
 
@@ -60,6 +62,6 @@ async def ask(
         503: {"model": ErrorResponse, "description": "No database (`UNAVAILABLE`)."},
     },
 )
-async def rate(id: UUID, body: RatingRequest, db: Db) -> None:
+async def rate(id: UUID, body: RatingRequest, user: CurrentUser, db: Db) -> None:
     """Thumbs up or down for an answer. The last one counts."""
-    await QuestionService(db).rate(id, body.rating)
+    await QuestionService(db).rate(user.id, id, body.rating)

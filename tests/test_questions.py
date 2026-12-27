@@ -17,6 +17,7 @@ from app.services.daily_budget import DailyBudget
 from app.services.question_service import QuestionService
 from app.services.search_service import SearchService
 from tests.ai.test_ask import FakeAi
+from tests.conftest import USER_ID
 from tests.test_indexer import FakeEmbedder, make_indexer
 from tests.test_search_api import PHONE, write
 
@@ -27,7 +28,8 @@ async def ask(question: str = "Cake kab?", history: tuple[Turn, ...] = ()) -> di
     """The last event."""
     async with SessionLocal() as session:
         search = SearchService(session, FakeEmbedder(), DailyBudget(Decimal(1)))
-        events = await AskService(session, search, FakeAi()).ask(question, PHONE, history)
+        service = AskService(session, search, FakeAi())
+        events = await service.ask(question, PHONE, history, user_id=USER_ID)
         return [event async for event in events][-1]
 
 

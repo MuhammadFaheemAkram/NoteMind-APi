@@ -28,3 +28,40 @@ class RateLimit:
             wait = self._times[0] + WINDOW_SECONDS - now
             raise TooManyRequestsError(retry_after_seconds=math.ceil(wait))
         self._times.append(now)
+
+    @property
+    def is_empty(self) -> bool:
+        return not self._times or self._times[-1] <= self._now() - WINDOW_SECONDS
+
+
+class LoginLimit:
+    """
+    Against guessing passwords: a limit for each email, and a higher one for each address, because
+    a whole family can be behind one.
+    """
+
+    def __init__(
+        self, per_email: int, per_address: int, now: Callable[[], float] = time.monotonic
+    ) -> None:
+        self._now = now
+        self._per_minute = {"email": per_email, "address": per_address}
+        self._limits: dict[tuple[str, str], RateLimit] = {}
+
+    def check_email(self, email: str) -> None:
+        self._check("email", email)
+
+    def check_address(self, address: str) -> None:
+        self._check("address", address)
+
+    def _check(self, kind: str, value: str) -> None:
+        for key in [key for key, limit in self._limits.items() if limit.is_empty]:
+            del self._limits[key]
+        limit = self._limits.setdefault(
+            (kind, value), RateLimit(self._per_minute[kind], now=self._now)
+        )
+        try:
+            limit.check()
+        except TooManyRequestsError as error:
+            raise TooManyRequestsError(
+                error.retry_after_seconds, "Too many tries. Please wait a moment."
+            ) from None

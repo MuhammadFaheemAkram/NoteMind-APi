@@ -39,6 +39,18 @@ class UnauthorizedError(AppError):
     headers = {"WWW-Authenticate": "Bearer"}
 
 
+class WrongPasswordError(AppError):
+    """Not a 401, because the login is still good and the app would ask for a new one."""
+
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    code = "WRONG_PASSWORD"
+
+
+class EmailTakenError(AppError):
+    status_code = status.HTTP_409_CONFLICT
+    code = "EMAIL_TAKEN"
+
+
 class NotFoundError(AppError):
     status_code = status.HTTP_404_NOT_FOUND
     code = "NOT_FOUND"
@@ -82,8 +94,13 @@ class TooManyRequestsError(AppError):
     status_code = status.HTTP_429_TOO_MANY_REQUESTS
     code = "TOO_MANY_REQUESTS"
 
-    def __init__(self, retry_after_seconds: int) -> None:
-        super().__init__("Too many questions in one minute. Please wait a moment.")
+    def __init__(
+        self,
+        retry_after_seconds: int,
+        message: str = "Too many questions in one minute. Please wait a moment.",
+    ) -> None:
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
         self.headers = {"Retry-After": str(retry_after_seconds)}
 
 

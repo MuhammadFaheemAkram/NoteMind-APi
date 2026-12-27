@@ -14,14 +14,19 @@ class Settings(BaseSettings):
     """Each attribute is read from the env variable with the same (upper-case) name."""
 
     app_name: str = "NoteMind API"
-    app_version: str = "0.7.0"  # the phase, shown in /docs and /health
+    app_version: str = "0.9.5"  # the phase, shown in /docs and /health
 
     # All business endpoints live under this prefix.
     api_v1_prefix: str = "/api/v1"
 
-    # The one private token the apps send: "Authorization: Bearer <token>".
-    # Required, so the API can't start unprotected by accident.
-    access_token: SecretStr = Field(min_length=32)
+    # Signs the access tokens. Whoever has it can be any user. Required, so the API can't start
+    # unprotected by accident. A new one ends every access token, but not the logins.
+    jwt_secret_key: SecretStr = Field(min_length=32)
+    access_token_minutes: int = Field(default=60, ge=1)
+    refresh_token_days: int = Field(default=30, ge=1)
+    # Against guessing passwords.
+    logins_per_minute_per_email: int = Field(default=5, ge=1)
+    logins_per_minute_per_address: int = Field(default=20, ge=1)
 
     # Your own computer needs no password. Tables: `alembic upgrade head`.
     database_url: str = "postgresql+asyncpg://localhost:5432/notemind_db"
@@ -39,7 +44,11 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     log_json: bool = False
 
-    model_config = SettingsConfigDict(env_file=PROJECT_ROOT / ".env", env_file_encoding="utf-8")
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_ROOT / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",  # an old setting that is still in .env, such as ACCESS_TOKEN
+    )
 
 
 # One shared instance: `from app.core.config import settings`

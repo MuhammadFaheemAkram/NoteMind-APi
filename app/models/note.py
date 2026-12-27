@@ -1,6 +1,15 @@
 from datetime import datetime
+from uuid import UUID
 
-from sqlalchemy import BigInteger, DateTime, Identity, String, Text, UniqueConstraint
+from sqlalchemy import (
+    BigInteger,
+    DateTime,
+    ForeignKey,
+    Identity,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -13,9 +22,14 @@ class Note(Base):
     """
 
     __tablename__ = "notes"
-    __table_args__ = (UniqueConstraint("device_id", "local_id"),)
+    __table_args__ = (
+        # Two notes of the library can't have the same id either, although they have no user.
+        UniqueConstraint("user_id", "device_id", "local_id", postgresql_nulls_not_distinct=True),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    # Empty for notes that are not from an app: the library, and the made-up notes of the evals.
+    user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     # A UUID from the first launch of the app, or "library" for imported learning notes.
     device_id: Mapped[str] = mapped_column(String(36))
     # The id on the phone. Text, because Flutter uses numbers and the others use UUIDs.

@@ -2,8 +2,9 @@ import re
 from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
+from uuid import UUID
 
-from sqlalchemy import ColumnElement, case, delete, func, literal_column, select, update
+from sqlalchemy import ColumnElement, and_, case, delete, func, literal_column, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,14 +22,28 @@ class Match:
     closeness: float  # 1 is the same direction. Only good for the order, see try_embeddings.py
 
 
+def _of(user_id: UUID | None, device_id: str) -> ColumnElement[bool]:
+    # `is_not_distinct_from`, because the notes of the library have no user, and NULL = NULL is
+    # not true.
+    return and_(Note.user_id.is_not_distinct_from(user_id), Note.device_id == device_id)
+
+
+def _readable(user_id: UUID | None, device_ids: Collection[str]) -> ColumnElement[bool]:
+    """Notes of this user, and those of nobody, such as the library. Never of somebody else."""
+    mine_or_nobodys = Note.user_id.is_(None)
+    if user_id is not None:
+        mine_or_nobodys |= Note.user_id == user_id
+    return and_(Note.device_id.in_(device_ids), mine_or_nobodys)
+
+
 class NoteRepository:
     def __init__(self, db: AsyncSession) -> None:
         self._db = db
 
-    async def get_versions(self, device_id: str) -> dict[str, datetime]:
+    async def get_versions(self, user_id: UUID | None, device_id: str) -> dict[str, datetime]:
         """The local id of every note, with the time of its last change."""
         rows = await self._db.execute(
-            select(Note.local_id, Note.updated_at).where(Note.device_id == device_id)
+            select(Note.local_id, Note.updated_at).where(_of(user_id, device_id))
         )
         return {local_id: updated_at for local_id, updated_at in rows}
 
@@ -41,7 +56,7 @@ class NoteRepository:
         same_text = Note.content_hash == new.excluded.content_hash
         await self._db.execute(
             new.on_conflict_do_update(
-                index_elements=[Note.device_id, Note.local_id],
+                index_elements=[Note.user_id, Note.device_id, Note.local_id],
                 set_={
                     "title": new.excluded.title,
                     "content": new.excluded.content,
@@ -52,13 +67,15 @@ class NoteRepository:
             )
         )
 
-    async def delete(self, device_id: str, local_ids: Collection[str]) -> list[int]:
+    async def delete(
+        self, user_id: UUID | None, device_id: str, local_ids: Collection[str]
+    ) -> list[int]:
         """Our own ids of the deleted notes."""
-        gone = delete(Note).where(Note.device_id == device_id, Note.local_id.in_(local_ids))
+        gone = delete(Note).where(_of(user_id, device_id), Note.local_id.in_(local_ids))
         return list(await self._db.scalars(gone.returning(Note.id)))
 
-    async def delete_all(self, device_id: str) -> None:
-        await self._db.execute(delete(Note).where(Note.device_id == device_id))
+    async def delete_all(self, user_id: UUID, device_id: str) -> None:
+        await self._db.execute(delete(Note).where(_of(user_id, device_id)))
 
     async def get_waiting(self, limit: int) -> list[Note]:
         """In a random order, so that one note that always fails can't block the others."""
@@ -101,21 +118,31 @@ class NoteRepository:
         return result.rowcount
 
     async def find_closest(
-        self, embedding: list[float], *, device_ids: Collection[str], limit: int
+        self,
+        embedding: list[float],
+        *,
+        device_ids: Collection[str],
+        limit: int,
+        user_id: UUID | None = None,
     ) -> list[Match]:
         """Waiting notes are left out: their pieces still have the old text."""
         distance = NoteChunk.embedding.cosine_distance(embedding)
         rows = await self._db.execute(
             select(Note, NoteChunk, (1 - distance).label("closeness"))
             .join(NoteChunk, NoteChunk.note_id == Note.id)
-            .where(Note.device_id.in_(device_ids), Note.indexed_at.is_not(None))
+            .where(_readable(user_id, device_ids), Note.indexed_at.is_not(None))
             .order_by(distance, Note.id)  # the same question, the same order
             .limit(limit)
         )
         return [Match(note, chunk, closeness) for note, chunk, closeness in rows]
 
     async def find_by_words(
-        self, question: str, *, device_ids: Collection[str], limit: int
+        self,
+        question: str,
+        *,
+        device_ids: Collection[str],
+        limit: int,
+        user_id: UUID | None = None,
     ) -> list[Note]:
         """
         Notes with at least one word of the question. More of them, and words in the title, put
@@ -126,7 +153,7 @@ class NoteRepository:
         return list(
             await self._db.scalars(
                 select(Note)
-                .where(Note.device_id.in_(device_ids), words.op("@@")(query))
+                .where(_readable(user_id, device_ids), words.op("@@")(query))
                 .order_by(func.ts_rank(words, query).desc(), Note.id)
                 .limit(limit)
             )

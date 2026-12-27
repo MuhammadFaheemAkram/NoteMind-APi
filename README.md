@@ -2,7 +2,7 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Built with FastAPI, in small phases: see [PLAN.md](PLAN.md).
 
-**Status:** the backend works: five AI tools and a task finder for one note, search by meaning, and questions to all notes with sources. The Android app uses all of it. The iOS app comes next. See [the last summary](docs/PHASE_9_SUMMARY.md).
+**Status:** the backend works: accounts, five AI tools and a task finder for one note, search by meaning, and questions to all notes with sources. The Android app uses all of it. The iOS app comes next. See [the last summary](docs/PHASE_9_SUMMARY.md).
 
 ## Run it
 
@@ -10,7 +10,7 @@ The backend that gives the NoteMind apps a real AI assistant. Built with FastAPI
 python3.15 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env        # then fill in ACCESS_TOKEN
+cp .env.example .env        # then fill in JWT_SECRET_KEY
 createdb notemind_db && alembic upgrade head
 uvicorn app.main:app --reload --port 8018
 ```
@@ -28,7 +28,7 @@ To reach the server from a phone on the same Wi-Fi, let it listen to more than t
 uvicorn app.main:app --host 0.0.0.0 --port 8018
 ```
 
-`ipconfig getifaddr en0` prints the address of the Mac. Then http://ADDRESS:8018/health must open in the browser of the phone. Only do this in a network that you trust: without https, others in it could read the token and the notes.
+`ipconfig getifaddr en0` prints the address of the Mac. Then http://ADDRESS:8018/health must open in the browser of the phone. Only do this in a network that you trust: without https, others in it could read the passwords and the notes.
 
 ## Check it
 
@@ -42,7 +42,14 @@ Tests never call a real AI service, and they don't need a `.env`. They do need a
 
 ## Try the AI
 
-Add `GEMINI_API_KEY` to `.env`, start the server, and put your token in `ACCESS_TOKEN`:
+Add `GEMINI_API_KEY` to `.env` and start the server. Make an account, and put the `access_token` of the answer in `ACCESS_TOKEN`. It works for an hour, then log in again with `/auth/login`:
+
+```bash
+curl http://127.0.0.1:8018/api/v1/auth/register -H "Content-Type: application/json" \
+  -d '{"name": "Sara", "email": "sara@example.com", "password": "at least 8 characters"}'
+```
+
+Then try a tool:
 
 ```bash
 curl -N http://127.0.0.1:8018/api/v1/ai/stream \
@@ -126,9 +133,11 @@ python -m evals.grade_ask --check                   # does it agree with my mark
 
 ## Good to know
 
-- Every endpoint under `/api/v1` needs `Authorization: Bearer <ACCESS_TOKEN>`. `/health` doesn't.
+- Every endpoint under `/api/v1` needs `Authorization: Bearer <access_token>`, except `/auth/...`. `/health` doesn't.
+- Passwords are saved as an Argon2 hash and refresh tokens as a SHA-256 hash. Notes and questions belong to a user, and are deleted with the account.
+- Somebody forgot the password? `python -m scripts.set_password friend@example.com` prints a new one.
 - Every error has the same shape: `detail`, `code` and `requestId`.
-- The text of a note is never logged.
+- The text of a note is never logged, and no email or password either.
 - The server only has a copy of the notes. An app sends its list to `POST /notes/sync`, and uploads what comes back in `needed`.
 - New AI calls stop for the day after `DAILY_LIMIT_USD`. Every call is saved in `llm_calls`, so a restart goes on counting. Run only one server process.
 - After an upload, notes are split and indexed in the background. A note with an empty `indexed_at` is still waiting.

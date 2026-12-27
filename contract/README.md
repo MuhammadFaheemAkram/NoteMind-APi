@@ -52,17 +52,32 @@ These are the whole body, with status 200.
 
 `POST /api/v1/ask/{id}/rating` with `requests/rating.json` and `DELETE /api/v1/notes?device_id=...` answer 204 without a body.
 
+### Accounts
+
+The tokens in these files are not real ones. Sign up answers with 201, the others with 200.
+
+| File | Request |
+|---|---|
+| `answers/register.json` | `POST /api/v1/auth/register` with `requests/register.json`, without a token |
+| `answers/login.json` | `POST /api/v1/auth/login` with `requests/login.json`, without a token |
+| `answers/refresh.json` | `POST /api/v1/auth/refresh` with `requests/refresh.json`, without a token |
+| `answers/me.json` | `GET /api/v1/me` |
+
+`POST /api/v1/auth/logout` with `requests/refresh.json` and `POST /api/v1/me/delete` with the right password answer 204 without a body. `requests/delete_account.json` has the wrong one.
+
 ## Errors
 
 Each file has the `status`, the `headers` that matter, and the `body`.
 
 | File | When |
 |---|---|
-| `errors/401_UNAUTHORIZED.json` | The token is missing or wrong |
+| `errors/401_UNAUTHORIZED.json` | The access token is missing, wrong or too old. From `/auth/login`: the email or the password is wrong. From `/auth/refresh`: the login has ended |
 | `errors/404_NOT_FOUND.json` | Rating an answer that was deleted |
+| `errors/409_EMAIL_TAKEN.json` | Sign up with an email that has an account |
+| `errors/422_WRONG_PASSWORD.json` | Deleting the account with a wrong password |
 | `errors/422_VALIDATION_ERROR.json` | A field is missing, too long or wrong |
 | `errors/429_DAILY_LIMIT_REACHED.json` | The AI has used up its money for today |
-| `errors/429_TOO_MANY_REQUESTS.json` | Too many AI questions in one minute |
+| `errors/429_TOO_MANY_REQUESTS.json` | Too many AI questions in one minute, or too many tries to log in |
 | `errors/500_INTERNAL_ERROR.json` | A mistake on our side |
 | `errors/502_AI_BAD_ANSWER.json` | Only for tasks: the AI gave something we can't use |
 | `errors/502_AI_BUSY.json` | Only for tasks: Google has too many calls |
