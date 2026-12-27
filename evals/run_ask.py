@@ -3,7 +3,8 @@ Ask all 30 questions with the real search and the real AI.
 
     python -m evals.run_ask --note "first version"
 
-It shows only totals, so that you mark with fresh eyes. Then: python -m evals.mark_ask
+It shows only totals. Then: python -m evals.grade_ask
+To mark some of them yourself, do that first, with fresh eyes: python -m evals.mark_ask
 """
 
 import argparse
@@ -62,7 +63,7 @@ async def main() -> None:
     parser.add_argument("--pause", type=float, default=4.2, help="seconds between two calls")
     parser.add_argument("--replace", action="store_true", help="drop marks that aren't finished")
     options = parser.parse_args()
-    if FILE.exists() and not options.replace and load().unmarked:
+    if FILE.exists() and not options.replace and load().marked and load().unmarked:
         parser.exit(1, "Some answers still need your mark. Use --replace to drop them.\n")
 
     questions = load_ask_questions()

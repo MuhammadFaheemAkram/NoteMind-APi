@@ -1,10 +1,11 @@
-"""The answers to all 30 questions, with my marks, saved as JSON next to the scripts."""
+"""The answers to all 30 questions, with my marks and the grades, saved as JSON next to this."""
 
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 FILE = Path(__file__).parent / "answers" / "ask_notes.json"
+MARKED_FILE = FILE.with_name("ask_notes_marked.json")  # the first run, to check the grader
 
 # Chosen before the first run: some from each group, and mostly those where an AI can go wrong.
 TO_MARK = (3, 4, 5, 6, 8, 10, 13, 14, 17, 18, 20, 22, 24, 27, 28)
@@ -19,6 +20,8 @@ class AskAnswer:
     flags: list[str]
     right: bool | None = None  # my mark
     skipped: bool = False  # I know too little about the topic to mark it
+    grade: bool | None = None  # what the grader says
+    reason: str | None = None
 
 
 @dataclass

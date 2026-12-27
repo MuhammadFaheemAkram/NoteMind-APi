@@ -94,6 +94,8 @@ Answers from all notes are scored on the 30 questions in `evals/ask_questions.md
 ```bash
 python -m evals.run_ask --note "what changed"       # about two minutes
 python -m evals.mark_ask                            # my marks for 15 of them
+python -m evals.grade_ask                           # a second AI marks all 30
+python -m evals.grade_ask --check                   # does it agree with my marks?
 ```
 
 ## Good to know
