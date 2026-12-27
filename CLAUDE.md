@@ -5,14 +5,14 @@ The backend that gives the NoteMind apps a real AI assistant. Order of work: bac
 **Next phase:** 5
 **Handoff note:** phases 1 to 4 are finished (`docs/PHASE_4_SUMMARY.md`). Phase 5 is in progress.
 - **Works:** five tools in `POST /api/v1/ai/stream` (all above 80%, `evals/SCORES.md`), `POST /api/v1/ai/tasks` (95% found, 97% right, `evals/TASK_SCORES.md`), sync with indexing in the background, and search. Databases: `notemind_db` (the library with 158 public learning notes, and the made-up notes as the phone `evals`) and `notemind_test_db`.
-- **Phase 5:** right note in the first five of 30 questions (`evals/SEARCH_SCORES.md`): meaning 28, both 27, words 19, older model 25. So `GET /api/v1/search` searches by meaning with `gemini-embedding-2`, and by words only when the AI is busy, too slow (5 s) or used up for today. "Both" lives in `evals/combine.py`, only for scoring. Left: the say-back about the misses (12 and 30), then finish the phase.
+- **Phase 5:** right note in the first five of 30 questions (`evals/SEARCH_SCORES.md`): meaning 28, both 27, words 19, older model 25. So `GET /api/v1/search` searches by meaning with `gemini-embedding-2`, and by words only when the AI is busy, too slow (5 s) or used up for today. "Both" lives in `evals/combine.py`, only for scoring. The say-back is skipped for now. Left: finish the phase.
 - **For phase 5:** `python -m scripts.search "question"` prints the closest five. "Stop the old answer when a new question comes" finds the right note first in English, but at place 13 in Roman Urdu. Notes about many topics (`notemind-flutter`) land low. Biryani gets 0.54 and a right note only 0.62, so one fixed limit won't work. At most 5 embedding calls at once.
 - **Scoring:** `python -m evals.run <tool>` and `python -m evals.mark <tool>`, and `python -m evals.run_tasks --note "..."` for tasks. Never tune a prompt on the new notes (`--new`).
 - **Open:** is the moved design review (`en-2`) a task? The AI says yes, my list doesn't have it.
 - **Known limits:** the summary still makes up a reason sometimes (`ru-3`). Next week's call (`ru-1`) is never found. A few calls take 20 to 35 seconds, probably a stuck first try.
 - **Decisions:** the app sends the day the note was written, not today, and matches old tasks by overlapping quotes. No exact day, no date. Ask answers in the language of the question. A flag from code means "look at this", not "wrong".
 - **Free tier:** 500 calls a day for this model, probably shared with OrderDesk. Only made-up and public notes.
-- **To learn:** four topics are in "Come back to this" (`docs/LEARNING_NOTES.md`).
+- **To learn:** five topics are in "Come back to this" (`docs/LEARNING_NOTES.md`).
 
 Update both lines at the end of every session. Keep the note under 10 lines: what works, what is left, any decision made.
 
