@@ -1,10 +1,15 @@
+import asyncio
+from decimal import Decimal
+
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import SessionLocal
-from app.models import Note
+from app.ai.client import AiProblem
+from app.ai.embeddings import Embedder, Embedding
 from app.repositories.note_repository import NoteRepository
-from app.services.search_service import SearchService
+from app.services import search_service
+from app.services.daily_budget import DailyBudget
+from app.services.search_service import FoundBy, SearchService
 from tests.test_indexer import FakeEmbedder, add_note, make_indexer
 
 
@@ -47,35 +52,57 @@ async def test_notes_of_another_phone_are_never_found(db: AsyncSession) -> None:
     assert await by_words(db, "cake", device="someone else") == []
 
 
-async def search(question: str) -> dict[str, list[str]]:
-    found = await SearchService(FakeEmbedder(), SessionLocal).find(question, device_ids=["phone"])
+async def search(
+    db: AsyncSession, question: str, embedder: Embedder | None, budget: str = "1", limit: int = 5
+) -> tuple[FoundBy, list[tuple[str, str]]]:
+    service = SearchService(db, embedder, DailyBudget(Decimal(budget)))
+    found_by, hits = await service.search(question, device_ids=["phone"], limit=limit)
+    return found_by, [(hit.note.local_id, hit.text) for hit in hits]
 
-    def ids(notes: list[Note]) -> list[str]:
-        return [note.local_id for note in notes]
 
-    return {"words": ids(found.words), "meaning": ids(found.meaning), "both": ids(found.both)}
-
-
-async def test_both_searches_are_combined(db: AsyncSession) -> None:
-    await add_note(db, "words", "Zara ka birthday")
-    await add_note(db, "meaning", "cake " * 5 + "\n\n" + "cake")
-    await add_note(db, "both", "Zara ka cake")
+async def test_a_long_note_comes_once_with_its_best_piece(db: AsyncSession) -> None:
+    milk, cake = "milk " * 250, "cake " * 250
+    await add_note(db, "long", f"{milk}\n\n{cake}")
+    await add_note(db, "car", "Gaari ki service")
     await make_indexer(FakeEmbedder()).index_all()
 
-    found = await search("Zara cake")
+    found_by, hits = await search(db, "cake", FakeEmbedder())
 
-    assert found["both"][0] == "both"
-    assert sorted(found["both"]) == ["both", "meaning", "words"]
-
-
-async def test_a_long_note_comes_only_once(db: AsyncSession) -> None:
-    await add_note(db, "long", "cake " * 250 + "\n\n" + "cake " * 250)
-    await make_indexer(FakeEmbedder()).index_all()
-
-    assert await search("cake") == {"words": ["long"], "meaning": ["long"], "both": ["long"]}
+    assert found_by == FoundBy.MEANING
+    assert [id for id, _ in hits] == ["long", "car"]
+    assert hits[0][1] == cake.strip()
+    assert len((await search(db, "cake", FakeEmbedder(), limit=1))[1]) == 1
 
 
-async def test_a_new_note_is_found_by_words_before_it_is_indexed(db: AsyncSession) -> None:
-    await add_note(db, "new", "Kal cake order karna hai")
+class BrokenEmbedder(FakeEmbedder):
+    async def embed_question(self, question: str) -> Embedding:
+        await self.embed_pieces([])  # raises the next problem
+        raise AssertionError("not reached")
 
-    assert await search("cake") == {"words": ["new"], "meaning": [], "both": ["new"]}
+
+class SlowEmbedder(FakeEmbedder):
+    async def embed_question(self, question: str) -> Embedding:
+        await asyncio.sleep(60)
+        raise AssertionError("not reached")
+
+
+@pytest.mark.parametrize(
+    ("embedder", "budget"),
+    [
+        (None, "1"),
+        (FakeEmbedder(), "0"),
+        (BrokenEmbedder(AiProblem.BUSY), "1"),
+        (BrokenEmbedder(AiProblem.REFUSED), "1"),
+        (SlowEmbedder(), "1"),
+    ],
+    ids=["no key", "nothing left today", "busy", "wrong key", "slow"],
+)
+async def test_without_the_ai_it_searches_by_words(
+    db: AsyncSession, monkeypatch: pytest.MonkeyPatch, embedder: Embedder | None, budget: str
+) -> None:
+    monkeypatch.setattr(search_service, "PATIENCE", 0.01)
+    await add_note(db, "1", "Kal cake order karna hai")
+
+    found = await search(db, "Which cake?", embedder, budget)
+
+    assert found == (FoundBy.WORDS, [("1", "Kal cake order karna hai")])

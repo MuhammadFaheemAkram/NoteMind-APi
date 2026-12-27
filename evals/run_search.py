@@ -9,19 +9,22 @@ Code does the scoring: is one of the right notes in the first five?
 
 import argparse
 import asyncio
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from functools import partial
 from pathlib import Path
 
 from sqlalchemy import select
 
-from app.ai.embeddings import MODEL
+from app.ai.embeddings import MODEL, Embedder
 from app.core.database import SessionLocal
 from app.main import app, lifespan
 from app.models import Note
 from app.repositories.note_repository import NoteRepository
 from app.services.library import LIBRARY
 from app.services.note_service import hash_text
-from app.services.search_service import Found, SearchService
+from app.services.search_service import SearchService
+from evals.combine import combine_by_place
 from evals.notes import load_notes
 from evals.run import keep_trying
 from evals.search_questions import SearchQuestion, in_top, load_questions, place_of
@@ -38,6 +41,7 @@ for at least 27 of 30. With so few questions, a difference of one or two can be 
 | Date | Embeddings | What changed | Search | In the first 5 | First | English | Roman Urdu |
 |---|---|---|---|---|---|---|---|
 """
+CANDIDATES = 50  # from each search, before they are combined
 Places = dict[str, list[int | None]]  # for each way of searching, one place for each question
 
 
@@ -66,13 +70,33 @@ async def upload_mine() -> None:
         await db.commit()
 
 
-async def find_all(search: SearchService, questions: list[SearchQuestion]) -> list[Found]:
+@dataclass(frozen=True)
+class Found:
+    """The best note comes first in each list."""
+
+    words: list[Note]
+    meaning: list[Note]
+    both: list[Note]
+
+
+async def find_three_ways(embedder: Embedder, question: str, device_ids: list[str]) -> Found:
+    embedding = await embedder.embed_question(question)
+    async with SessionLocal() as db:
+        search = SearchService(db, embedder, app.state.budget)
+        words = [hit.note for hit in await search.by_words(question, device_ids, CANDIDATES)]
+        meaning = [hit.note for hit in await search.by_meaning(embedding, device_ids, CANDIDATES)]
+    by_id = {note.id: note for note in [*words, *meaning]}
+    order = combine_by_place([note.id for note in meaning], [note.id for note in words])
+    return Found(words, meaning, [by_id[id] for id in order])
+
+
+async def find_all(embedder: Embedder, questions: list[SearchQuestion]) -> list[Found]:
     free = asyncio.Semaphore(AT_ONCE)
 
     async def find(question: SearchQuestion) -> Found:
         async with free:
             return await keep_trying(
-                lambda: search.find(question.text, device_ids=[LIBRARY, MINE]),
+                partial(find_three_ways, embedder, question.text, [LIBRARY, MINE]),
                 f"question {question.number}",
             )
 
@@ -141,7 +165,7 @@ async def main() -> None:
         missing = {name for question in questions for name in question.right} - known
         if missing:  # it would count as not found
             parser.exit(1, f"These notes are not in the database: {sorted(missing)}\n")
-        results = await find_all(SearchService(app.state.embedder, SessionLocal), questions)
+        results = await find_all(app.state.embedder, questions)
 
     places = places_in(questions, results)
     show(questions, places)

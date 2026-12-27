@@ -1,4 +1,4 @@
-from app.ai.ranking import any_word, combine_by_place
+from evals.combine import combine_by_place
 
 
 def test_a_note_in_both_lists_beats_the_first_of_one_list() -> None:
@@ -24,10 +24,3 @@ def test_words_can_count_less() -> None:
 
     assert combine_by_place(meaning, words, words_count=1)[0] == wrong
     assert combine_by_place(meaning, words, words_count=0.1)[0] == right
-
-
-def test_a_question_becomes_any_of_its_words() -> None:
-    assert any_word('Is "If-Match" OR -async/await better?') == (
-        "Is or If or Match or async or await or better"
-    )
-    assert any_word("?!") == ""

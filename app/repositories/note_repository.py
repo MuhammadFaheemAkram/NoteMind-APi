@@ -1,3 +1,4 @@
+import re
 from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
@@ -6,7 +7,6 @@ from sqlalchemy import ColumnElement, case, delete, func, literal_column, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.ranking import any_word
 from app.models import Note, NoteChunk
 
 # Word endings and stop words are English. Roman Urdu words are only compared as they are.
@@ -122,7 +122,7 @@ class NoteRepository:
         a note higher. Waiting notes are in here too, because this reads the note itself.
         """
         words = _weighted(Note.title, TITLE).op("||")(_weighted(Note.content, TEXT))
-        query = func.websearch_to_tsquery(LANGUAGE, any_word(question))
+        query = func.websearch_to_tsquery(LANGUAGE, _any_word(question))
         return list(
             await self._db.scalars(
                 select(Note)
@@ -131,6 +131,15 @@ class NoteRepository:
                 .limit(limit)
             )
         )
+
+
+def _any_word(question: str) -> str:
+    """
+    "When is BRIN better?" -> "When or is or BRIN or better", for websearch_to_tsquery. A note
+    rarely has every word of a question. PostgreSQL drops the stop words itself.
+    """
+    words = re.findall(r"[^\W_]+", question)
+    return " or ".join(word for word in words if word.lower() != "or")
 
 
 def _weighted(text: ColumnElement[str], weight: ColumnElement[str]) -> ColumnElement[str]:

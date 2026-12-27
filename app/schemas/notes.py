@@ -8,11 +8,11 @@ MAX_NOTES_IN_UPLOAD = 50
 MAX_NOTE_LENGTH = 100_000
 
 
-def _without_nul(text: str) -> str:
+def without_nul(text: str) -> str:
     return text.replace("\x00", "")  # PostgreSQL can't store it, and nobody can see it
 
 
-Text = Annotated[str, AfterValidator(_without_nul)]
+Text = Annotated[str, AfterValidator(without_nul)]
 # Not just any text: "library" is ours, and an app must not be able to replace it.
 DeviceId = Annotated[UUID, Field(description="A random UUID, made at the first launch.")]
 LocalId = Annotated[

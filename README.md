@@ -49,6 +49,19 @@ curl http://127.0.0.1:8018/api/v1/ai/tasks \
   -d '{"content": "Friday tak API ready karni hai.", "written_on": "2027-03-03"}'
 ```
 
+## Search the notes
+
+Finds notes of one phone and the learning notes. `found_by` is `meaning`, or `words` when the AI is not available:
+
+```bash
+curl -G http://127.0.0.1:8018/api/v1/search \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -d "device_id=11111111-2222-4333-8444-555555555555" \
+  --data-urlencode "q=Cache ko kab saaf karna chahiye?"
+```
+
+The question is part of the address. This server doesn't log it, but a proxy in front of it might: switch that off there.
+
 ## Score the AI
 
 The AI is scored on the made-up notes in `evals/notes.md`.

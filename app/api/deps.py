@@ -22,5 +22,6 @@ async def get_ai(request: Request, budget: Annotated[DailyBudget, Depends(get_bu
     return ai
 
 
+Budget = Annotated[DailyBudget, Depends(get_budget)]
 Ai = Annotated[AiClient, Depends(get_ai)]
 Db = Annotated[AsyncSession, Depends(get_db)]

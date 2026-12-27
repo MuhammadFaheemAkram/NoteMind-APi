@@ -1,0 +1,46 @@
+from typing import Annotated, Self
+
+from pydantic import BaseModel, BeforeValidator, Field, StringConstraints
+
+from app.schemas.notes import without_nul
+from app.services.library import LIBRARY
+from app.services.search_service import FoundBy, Hit
+
+SNIPPET_LENGTH = 200
+
+SearchText = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=1_000),
+    BeforeValidator(without_nul),  # the last one runs first
+]
+
+
+class SearchResult(BaseModel):
+    local_id: str
+    title: str
+    snippet: str = Field(description="The start of the part that fits best, on one line.")
+    project: str | None = Field(
+        description="Null for a note of this phone. Otherwise a learning note of this project, "
+        "which is only on the server."
+    )
+
+    @classmethod
+    def of(cls, hit: Hit) -> Self:
+        note = hit.note
+        text = " ".join(hit.text.split())
+        return cls(
+            local_id=note.local_id,
+            title=note.title,
+            snippet=text if len(text) <= SNIPPET_LENGTH else text[:SNIPPET_LENGTH].rstrip() + "…",
+            project=note.local_id.split(".")[0] if note.device_id == LIBRARY else None,
+        )
+
+
+class SearchResponse(BaseModel):
+    found_by: FoundBy = Field(
+        description="`words` when the AI is not available: only notes with the same words."
+    )
+    results: list[SearchResult] = Field(
+        description="The best one first. There is always a best "
+        "one by meaning, even when no note has the answer."
+    )

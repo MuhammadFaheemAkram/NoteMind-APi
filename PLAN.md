@@ -144,7 +144,7 @@ Android (Room)     iOS (SwiftData)     Flutter (drift, last)
 | `POST /api/v1/notes/sync` | App sends its list of note ids and times. Server answers which ones it needs, and removes notes that no longer exist. | 4 |
 | `PUT /api/v1/notes` | Upload the changed notes | 4 |
 | `DELETE /api/v1/notes` | Delete this phone's server copy | 4 |
-| `GET /api/v1/search` | Search by meaning and by words | 5 |
+| `GET /api/v1/search` | Search by meaning, and by words only when the AI is not available | 5 |
 | `POST /api/v1/ask` | Question across all notes, streamed with sources | 6 |
 | `POST /api/v1/ask/{id}/rating` | Thumbs up or down | 6 |
 | `POST /api/v1/voice` | Recording in, transcript and tidy note out | 12 |
