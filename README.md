@@ -2,7 +2,7 @@
 
 The backend that gives the NoteMind apps a real AI assistant. Built with FastAPI, in small phases: see [PLAN.md](PLAN.md).
 
-**Status:** the backend works: accounts, five AI tools and a task finder for one note, search by meaning, and questions to all notes with sources. The Android app uses all of it. The iOS app comes next. See [the last summary](docs/PHASE_9_SUMMARY.md).
+**Status:** the backend works: accounts, five AI tools and a task finder for one note, search by meaning, and questions to all notes with sources. The Android app uses all of it. Next, the notes are saved in the account. See [the last summary](docs/PHASE_9.5_SUMMARY.md).
 
 ## Run it
 
