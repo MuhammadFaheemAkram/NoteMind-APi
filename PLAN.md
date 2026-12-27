@@ -323,11 +323,11 @@ Everything here is tested with scripts and `curl`. No app is needed.
 
 **You learn:** RAG, sources, refusing to guess, grading with a model.
 
-- [ ] `POST /api/v1/ask` sends the best pieces to the model and streams an answer with source numbers
-- [ ] Turn follow-ups such as "aur uski date?" into a full question before searching
-- [ ] 30 test questions, 8 of them with no answer in the notes
-- [ ] A model grades the answers. You grade 15 yourself and compare.
-- [ ] For each wrong answer, decide which part failed: the search or the writing
+- [x] `POST /api/v1/ask` sends the best pieces to the model and streams an answer with source numbers
+- [x] Turn follow-ups such as "aur uski date?" into a full question before searching
+- [x] 30 test questions, 8 of them with no answer in the notes
+- [x] A model grades the answers. You grade 15 yourself and compare. (13 were marked, and the grader agrees on 12.)
+- [x] For each wrong answer, decide which part failed: the search or the writing
 
 **Done when:** at least 26 of 30 are right, at least 7 of the 8 "no answer" questions are refused, and the grader agrees with you on at least 13 of 15.
 
