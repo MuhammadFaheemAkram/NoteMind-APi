@@ -1,13 +1,24 @@
 from datetime import date
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
-from app.schemas.notes import DeviceId
+from app.schemas.notes import DeviceId, without_nul
 
 NoteText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20_000)]
 
-Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+Question = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=500),
+    BeforeValidator(without_nul),  # the last one runs first
+]
 
 
 class StreamRequest(BaseModel):
@@ -45,6 +56,10 @@ class AskRequest(BaseModel):
         description="The last questions and answers on the screen, the oldest first, so that "
         "`Aur online?` can be understood. Empty for a new conversation.",
     )
+
+
+class RatingRequest(BaseModel):
+    rating: Literal["up", "down"] | None = Field(description="Null takes the thumb back.")
 
 
 class TasksRequest(BaseModel):

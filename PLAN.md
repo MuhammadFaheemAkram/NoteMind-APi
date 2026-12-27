@@ -128,7 +128,7 @@ Android (Room)     iOS (SwiftData)     Flutter (drift, last)
 |---|---|
 | `notes` | id, device_id, local_id (text), title, content, content_hash, updated_at, indexed_at |
 | `note_chunks` | id, note_id, position, text, embedding, embedding_model |
-| `questions` | id, question, answer, source_chunk_ids, rating, created_at |
+| `questions` | id (UUID), device_id, question, full_question, answer, source_note_ids, rating, created_at |
 | `llm_calls` | purpose, model, input_tokens, output_tokens, cost_usd, duration_ms, ended, created_at |
 | `agent_runs` | id, steps, proposals, created_at (Phase 13) |
 

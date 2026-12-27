@@ -63,12 +63,9 @@ async def test_the_sources_come_first_and_then_the_answer(
         "snippet": "Kal cake order karna hai",
         "project": None,
     }
-    assert read_events(response.text) == [
-        {"sources": [source]},
-        {"delta": "Kal "},
-        {"delta": "[1]."},
-        {"done": True},
-    ]
+    *events, done = read_events(response.text)
+    assert events == [{"sources": [source]}, {"delta": "Kal "}, {"delta": "[1]."}]
+    assert done["done"] is True
     assert "Kal cake order karna hai" in sent[-1].content.decode()
 
 
@@ -102,7 +99,7 @@ async def test_the_database_is_free_while_the_answer_comes(db: AsyncSession) -> 
         events = await AskService(session, search, FakeAi()).ask("Cake kab?", PHONE)
 
         assert not session.in_transaction()
-        assert [event async for event in events][-1] == {"done": True}
+        assert [event async for event in events][-1]["done"] is True
 
 
 async def test_without_an_ai_or_a_token(client: AsyncClient, auth: dict[str, str]) -> None:

@@ -79,6 +79,15 @@ For a follow-up, send the last questions and answers too, at most three, the old
  "history": [{"question": "Nayi laptop battery kitne ki hai?", "answer": "Service centre mein 32,000 ki."}]}
 ```
 
+The answer is saved, and the last event has its `id`. Use it for a thumbs `up` or `down`, or `null` to take it back:
+
+```bash
+curl http://127.0.0.1:8018/api/v1/ask/$ID/rating \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" -d '{"rating": "down"}'
+```
+
+A saved answer has the text of notes in it. So it is deleted when one of its notes is deleted, and with `DELETE /notes`.
+
 `python -m scripts.ask "Mera BP kitna tha?"` does the same without a server, on the library and the made-up notes. With `--talk`, each question follows the last one.
 
 ## Score the AI

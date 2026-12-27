@@ -52,10 +52,10 @@ class NoteRepository:
             )
         )
 
-    async def delete(self, device_id: str, local_ids: Collection[str]) -> None:
-        await self._db.execute(
-            delete(Note).where(Note.device_id == device_id, Note.local_id.in_(local_ids))
-        )
+    async def delete(self, device_id: str, local_ids: Collection[str]) -> list[int]:
+        """Our own ids of the deleted notes."""
+        gone = delete(Note).where(Note.device_id == device_id, Note.local_id.in_(local_ids))
+        return list(await self._db.scalars(gone.returning(Note.id)))
 
     async def delete_all(self, device_id: str) -> None:
         await self._db.execute(delete(Note).where(Note.device_id == device_id))

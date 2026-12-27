@@ -8,6 +8,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.repositories.note_repository import NoteRepository
+from app.repositories.question_repository import QuestionRepository
 from app.schemas.notes import SyncRequest, SyncResponse, UploadRequest
 
 logger = logging.getLogger(__name__)
@@ -18,6 +19,7 @@ class NoteService:
         self._db = db
         self._on_new_notes = on_new_notes
         self._notes = NoteRepository(db)
+        self._questions = QuestionRepository(db)
 
     async def sync(self, request: SyncRequest) -> SyncResponse:
         """
@@ -30,7 +32,7 @@ class NoteService:
         needed = [id for id, updated_at in theirs.items() if ours.get(id) != updated_at]
         gone = ours.keys() - theirs.keys()
         if gone:
-            await self._notes.delete(device_id, gone)
+            await self._questions.delete_with_notes(await self._notes.delete(device_id, gone))
             await self._db.commit()
         logger.info("Sync: %d notes, %d needed, %d deleted", len(theirs), len(needed), len(gone))
         return SyncResponse(needed=needed, deleted=len(gone))
@@ -54,6 +56,7 @@ class NoteService:
         return len(request.notes)
 
     async def forget(self, device_id: UUID) -> None:
+        await self._questions.delete_all(str(device_id))
         await self._notes.delete_all(str(device_id))
         await self._db.commit()
 
