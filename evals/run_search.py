@@ -99,18 +99,27 @@ def show(questions: list[SearchQuestion], places: Places) -> None:
         print(f"{words:>5}  {meaning:>7}  {both:>4}   {question.number}. {question.text}")
 
 
-def score_lines(what_changed: str, questions: list[SearchQuestion], places: Places) -> list[str]:
+def score_lines(
+    what_changed: str, questions: list[SearchQuestion], places: Places, model: str = MODEL
+) -> list[str]:
     urdu = ["Roman Urdu" in question.group for question in questions]
     lines = []
     for way, all_places in places.items():
         roman = [place for place, is_urdu in zip(all_places, urdu, strict=True) if is_urdu]
         english = [place for place, is_urdu in zip(all_places, urdu, strict=True) if not is_urdu]
         lines.append(
-            f"| {date.today()} | {MODEL} | {what_changed.replace('|', '/')} | {way} "
+            f"| {date.today()} | {model} | {what_changed.replace('|', '/')} | {way} "
             f"| {in_top(all_places)} of {len(all_places)} | {in_top(all_places, 1)} "
             f"| {in_top(english)} of {len(english)} | {in_top(roman)} of {len(roman)} |"
         )
     return lines
+
+
+def save(lines: list[str]) -> None:
+    text = "\n".join(lines)
+    before = SCORES.read_text(encoding="utf-8") if SCORES.exists() else HEADER
+    SCORES.write_text(f"{before}{text}\n", encoding="utf-8")
+    print(f"\n{text}")
 
 
 async def main() -> None:
@@ -136,10 +145,7 @@ async def main() -> None:
 
     places = places_in(questions, results)
     show(questions, places)
-    lines = "\n".join(score_lines(options.note, questions, places))
-    before = SCORES.read_text(encoding="utf-8") if SCORES.exists() else HEADER
-    SCORES.write_text(f"{before}{lines}\n", encoding="utf-8")
-    print(f"\n{lines}")
+    save(score_lines(options.note, questions, places))
 
 
 if __name__ == "__main__":

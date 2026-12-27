@@ -42,6 +42,8 @@ class Embedder(Protocol):
 
 
 class GeminiEmbedder:
+    model = MODEL  # evals/compare_models.py tries another one
+
     def __init__(self, gemini: genai.Client, *, record: Callable[[AiCall], None]) -> None:
         self._gemini = gemini
         self._record = record
@@ -59,16 +61,20 @@ class GeminiEmbedder:
         [embedding] = await self._embed("search", [f"task: search result | query: {question}"])
         return embedding
 
-    async def _embed(self, purpose: str, texts: list[str]) -> list[Embedding]:
+    async def _embed(
+        self, purpose: str, texts: list[str], task_type: str | None = None
+    ) -> list[Embedding]:
         started = time.perf_counter()
         end = CallEnd.FAILED
         tokens: int | None = None
         try:
             response = await self._gemini.aio.models.embed_content(
-                model=MODEL,
+                model=self.model,
                 # A plain list of strings would give one embedding for all of them together.
                 contents=[types.Content(parts=[types.Part.from_text(text=text)]) for text in texts],
-                config=types.EmbedContentConfig(output_dimensionality=DIMENSIONS),
+                config=types.EmbedContentConfig(
+                    output_dimensionality=DIMENSIONS, task_type=task_type
+                ),
             )
             if response.usage_metadata is not None:
                 tokens = response.usage_metadata.prompt_token_count
@@ -90,13 +96,13 @@ class GeminiEmbedder:
             self._record(
                 AiCall(
                     purpose=purpose,
-                    model=MODEL,
+                    model=self.model,
                     end=end,
                     input_chars=sum(map(len, texts)),
                     output_chars=0,
                     input_tokens=tokens,
                     output_tokens=output_tokens,
-                    cost_usd=calculate_cost(MODEL, tokens, output_tokens),
+                    cost_usd=calculate_cost(self.model, tokens, output_tokens),
                     first_piece_ms=None,
                     duration_ms=round((time.perf_counter() - started) * 1000),
                 )

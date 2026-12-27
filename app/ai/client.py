@@ -31,6 +31,7 @@ PRICES = {
     "gemini-3.5-flash-lite": (Decimal("0.30"), Decimal("2.50")),
     "gemini-3.1-flash-lite": (Decimal("0.25"), Decimal("1.50")),
     "gemini-embedding-2": (Decimal("0.20"), Decimal("0")),  # see embeddings.py
+    "gemini-embedding-001": (Decimal("0.15"), Decimal("0")),  # only for evals/compare_models.py
 }
 
 
