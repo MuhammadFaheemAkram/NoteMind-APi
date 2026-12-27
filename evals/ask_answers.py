@@ -18,6 +18,7 @@ class AskAnswer:
     found: bool | None  # the notes with the answer were among them. None: there is no such note
     flags: list[str]
     right: bool | None = None  # my mark
+    skipped: bool = False  # I know too little about the topic to mark it
 
 
 @dataclass
@@ -30,7 +31,15 @@ class AskRun:
 
     @property
     def unmarked(self) -> list[AskAnswer]:
-        return [one for one in self.answers if one.number in TO_MARK and one.right is None]
+        return [
+            one
+            for one in self.answers
+            if one.number in TO_MARK and one.right is None and not one.skipped
+        ]
+
+    @property
+    def marked(self) -> list[AskAnswer]:
+        return [one for one in self.answers if one.right is not None]
 
 
 def save(run: AskRun, file: Path = FILE) -> None:

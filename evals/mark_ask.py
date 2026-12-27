@@ -4,26 +4,30 @@ Mark 15 answers about all notes.
     python -m evals.mark_ask
 
 Type y when the answer is right, and n when it is not. Right means: it says what the right answer
-says, and adds nothing that is not in the notes. You can stop with q and go on later.
+says, and adds nothing that is not in the notes. Type s to skip one when you don't know the topic.
+You can stop with q and go on later.
 """
 
 import random
 
-from evals.ask_answers import TO_MARK, AskAnswer, load, save
+from evals.ask_answers import AskAnswer, load, save
 from evals.ask_questions import AskQuestion, load_ask_questions
 from evals.mark import StopMarking, show
 
 NO_ANSWER = "The notes don't have it, so the AI has to say that."
 
 
-def read_mark() -> bool:
+def read_mark() -> bool | None:
+    """None: skipped."""
     while True:
-        typed = input("Right? y or n: ").strip().lower()
+        typed = input("Right? y, n or s: ").strip().lower()
         if typed == "q":
             raise StopMarking
         if typed in ("y", "n"):
             return typed == "y"
-        print("Type y or n, or q to stop.")
+        if typed == "s":
+            return None
+        print("Type y or n, s to skip, or q to stop.")
 
 
 def show_answer(question: AskQuestion, answer: AskAnswer) -> None:
@@ -48,12 +52,13 @@ def main() -> None:
             print("\n" + "=" * 90 + f"\n{len(left) - done} to go")
             show_answer(questions[answer.number], answer)
             answer.right = read_mark()
+            answer.skipped = answer.right is None
             save(run)
     except (StopMarking, EOFError, KeyboardInterrupt):
         print(f"\nStopped. {len(run.unmarked)} left, and the rest is saved.")
         return
-    right = sum(answer.right is True for answer in run.answers)
-    print(f"\n{right} of {len(TO_MARK)} are right.")
+    right = sum(answer.right is True for answer in run.marked)
+    print(f"\n{right} of {len(run.marked)} are right.")
 
 
 if __name__ == "__main__":

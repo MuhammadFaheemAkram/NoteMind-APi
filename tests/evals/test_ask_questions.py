@@ -82,12 +82,12 @@ def test_marking_can_stop_and_go_on(
     save(AskRun("model", "2026-12-27", "first", "0.01", answers), file)
     monkeypatch.setattr(mark_ask, "load", lambda: load(file))
     monkeypatch.setattr(mark_ask, "save", lambda run: save(run, file))
-    typed = iter(["y", "what", "n", "q", *["y"] * 13])
+    typed = iter(["y", "what", "n", "q", "s", *["y"] * 12])
     monkeypatch.setattr("builtins.input", lambda _: next(typed))
 
     mark_ask.main()
     assert "13 left" in capsys.readouterr().out
     mark_ask.main()
 
-    assert "14 of 15 are right" in capsys.readouterr().out
+    assert "13 of 14 are right" in capsys.readouterr().out
     assert load(file).unmarked == []
