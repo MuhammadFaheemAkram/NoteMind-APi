@@ -11,13 +11,18 @@ PROMPT = (Path(__file__).parent / "prompts" / "ask.md").read_text(encoding="utf-
 
 def stream_answer(ai: AiClient, note: str, question: str) -> AsyncGenerator[str]:
     """The answer is in the language of the question, also when the note has another one."""
+    return ai.stream(
+        purpose="ask",
+        instructions=PROMPT.format(**language_rules(question)),
+        content=f"<note>\n{note}\n</note>\n\n<question>\n{question}\n</question>",
+    )
+
+
+def language_rules(question: str) -> dict[str, str]:
+    """The values for {language} and {you} in a prompt."""
     language = find_language(question)
     # Only the word for this language: with both in the prompt, English answers became mixed.
     you = "aap" if language is Language.ROMAN_URDU else "you"
     if language is Language.UNKNOWN:
-        language = "the language and script of the question"
-    return ai.stream(
-        purpose="ask",
-        instructions=PROMPT.format(language=language, you=you),
-        content=f"<note>\n{note}\n</note>\n\n<question>\n{question}\n</question>",
-    )
+        return {"language": "the language and script of the question", "you": you}
+    return {"language": language, "you": you}

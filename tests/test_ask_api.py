@@ -1,0 +1,118 @@
+import json
+from collections.abc import Iterator
+from decimal import Decimal
+
+import httpx2
+import pytest
+from httpx2 import AsyncClient, Response
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.database import SessionLocal
+from app.main import app
+from app.services.ask_service import AskService
+from app.services.daily_budget import DailyBudget
+from app.services.search_service import SearchService
+from tests.ai.fake_gemini import ERROR, Events, completed, connect, delta
+from tests.ai.test_ask import FakeAi
+from tests.test_indexer import FakeEmbedder, make_indexer
+from tests.test_search_api import PHONE, write
+from tests.test_stream_api import read_events
+
+URL = "/api/v1/ask"
+
+
+@pytest.fixture(autouse=True)
+def clean_state() -> Iterator[None]:
+    app.state.budget = DailyBudget(Decimal(1))
+    app.state.embedder = FakeEmbedder()
+    yield
+    app.state.ai = app.state.embedder = None
+
+
+def use_gemini(*events: dict) -> list[httpx2.Request]:
+    sent: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        return Events(*events).response()
+
+    app.state.ai = connect(handler, lambda call: app.state.budget.add(call))
+    return sent
+
+
+async def ask(client: AsyncClient, auth: dict[str, str], question: str = "Cake kab?") -> Response:
+    return await client.post(
+        URL, headers=auth, json={"device_id": PHONE, "question": question}, timeout=5
+    )
+
+
+async def test_the_sources_come_first_and_then_the_answer(
+    client: AsyncClient, auth: dict[str, str], db: AsyncSession
+) -> None:
+    await write(db, PHONE, "Kal cake order karna hai")
+    await make_indexer(FakeEmbedder()).index_all()
+    sent = use_gemini(delta("Kal "), delta("[1]."), completed())
+
+    response = await ask(client, auth)
+
+    assert response.status_code == 200
+    source = {
+        "n": 1,
+        "local_id": f"id-{PHONE[:4]}",
+        "title": "Zara",
+        "snippet": "Kal cake order karna hai",
+        "project": None,
+    }
+    assert read_events(response.text) == [
+        {"sources": [source]},
+        {"delta": "Kal "},
+        {"delta": "[1]."},
+        {"done": True},
+    ]
+    assert "Kal cake order karna hai" in sent[0].content.decode()
+
+
+async def test_only_five_notes_and_no_long_ones_go_to_the_ai(
+    client: AsyncClient, auth: dict[str, str], db: AsyncSession
+) -> None:
+    app.state.embedder = None  # by words, a note comes whole
+    for i in range(7):
+        await write(db, PHONE, "cake " * 2_000, local_id=f"n{i}")
+    sent = use_gemini(delta("Kal"), completed())
+
+    response = await ask(client, auth)
+
+    assert len(read_events(response.text)[0]["sources"]) == 5
+    assert len(json.dumps(json.loads(sent[0].content)["input"])) < 5 * 1_600
+
+
+async def test_a_failure_is_the_last_event(
+    client: AsyncClient, auth: dict[str, str], db: AsyncSession
+) -> None:
+    use_gemini(delta("Kal"), ERROR)
+
+    events = read_events((await ask(client, auth)).text)
+
+    assert events == [{"sources": []}, {"delta": "Kal"}, {"error": "AI_UNAVAILABLE"}]
+
+
+async def test_the_database_is_free_while_the_answer_comes(db: AsyncSession) -> None:
+    async with SessionLocal() as session:
+        search = SearchService(session, FakeEmbedder(), DailyBudget(Decimal(1)))
+        events = await AskService(session, search, FakeAi()).ask("Cake kab?", PHONE)
+
+        assert not session.in_transaction()
+        assert [event async for event in events][-1] == {"done": True}
+
+
+async def test_without_an_ai_or_a_token(client: AsyncClient, auth: dict[str, str]) -> None:
+    no_ai = await ask(client, auth)
+    assert (no_ai.status_code, no_ai.json()["code"]) == (503, "AI_UNAVAILABLE")
+    assert (await ask(client, {})).status_code == 401
+
+
+async def test_wrong_input(client: AsyncClient, auth: dict[str, str]) -> None:
+    use_gemini()
+
+    assert (await ask(client, auth, " ")).status_code == 422
+    assert (await ask(client, auth, "x" * 501)).status_code == 422

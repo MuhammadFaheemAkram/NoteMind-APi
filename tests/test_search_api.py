@@ -23,12 +23,14 @@ def embedder() -> Iterator[None]:
     app.state.embedder = None
 
 
-async def write(db: AsyncSession, device_id: str, content: str) -> None:
+async def write(
+    db: AsyncSession, device_id: str, content: str, local_id: str | None = None
+) -> None:
     now = datetime(2026, 12, 27, tzinfo=UTC)
     db.add(
         Note(
             device_id=device_id,
-            local_id=f"id-{device_id[:4]}",
+            local_id=local_id or f"id-{device_id[:4]}",
             title="Zara",
             content=content,
             content_hash=content[:64],

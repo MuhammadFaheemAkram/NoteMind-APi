@@ -3,6 +3,8 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from app.schemas.notes import DeviceId
+
 NoteText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20_000)]
 
 Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
@@ -24,6 +26,11 @@ class StreamRequest(BaseModel):
         if self.tool == "ask" and self.question is None:
             raise ValueError("The tool ask needs a question")
         return self
+
+
+class AskRequest(BaseModel):
+    device_id: DeviceId
+    question: Question
 
 
 class TasksRequest(BaseModel):

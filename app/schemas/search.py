@@ -36,6 +36,14 @@ class SearchResult(BaseModel):
         )
 
 
+class Source(SearchResult):
+    n: int = Field(description="[1] in the answer is the source with n = 1.")
+
+    @classmethod
+    def numbered(cls, n: int, hit: Hit) -> Self:
+        return cls(n=n, **SearchResult.of(hit).model_dump())
+
+
 class SearchResponse(BaseModel):
     found_by: FoundBy = Field(
         description="`words` when the AI is not available: only notes with the same words."

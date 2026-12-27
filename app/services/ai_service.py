@@ -1,7 +1,7 @@
 """Runs one tool on one note, and turns what happens into the events the apps expect."""
 
 import logging
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable
 from contextlib import aclosing
 
 from app.ai.action_items import stream_action_items
@@ -42,20 +42,26 @@ def start_tool(ai: AiClient, request: StreamRequest) -> AsyncGenerator[str]:
             return stream_key_points(ai, request.content, **points)
 
 
-async def stream_tool(ai: AiClient, request: StreamRequest) -> AsyncGenerator[Event]:
+def stream_tool(ai: AiClient, request: StreamRequest) -> AsyncGenerator[Event]:
+    return stream_events(request.tool, lambda: start_tool(ai, request))
+
+
+async def stream_events(
+    name: str, start: Callable[[], AsyncGenerator[str]]
+) -> AsyncGenerator[Event]:
     """
     The status 200 is already sent, so a failure becomes an `error` event. Exactly one `done`
     or `error` ends the stream. When the caller has left, nothing more is sent.
     """
     try:
-        async with aclosing(start_tool(ai, request)) as answer:
+        async with aclosing(start()) as answer:
             async for piece in answer:
                 yield {"delta": piece}
     except AiError as error:
-        logger.warning("The %s failed: %s. %s", request.tool, error.problem, error)
+        logger.warning("The %s failed: %s. %s", name, error.problem, error)
         yield {"error": ERROR_CODES[error.problem]}
     except Exception:
-        logger.exception("The %s crashed", request.tool)
+        logger.exception("The %s crashed", name)
         yield {"error": "INTERNAL_ERROR"}
     else:
         yield {"done": True}

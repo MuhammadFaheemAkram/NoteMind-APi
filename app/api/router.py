@@ -5,7 +5,7 @@ The token is checked here, once, so a new endpoint can't forget it.
 
 from fastapi import APIRouter, Depends
 
-from app.api.routes import ai, notes, search
+from app.api.routes import ai, ask, notes, search
 from app.core.security import require_access_token
 from app.schemas.errors import ErrorResponse
 
@@ -17,5 +17,6 @@ api_router = APIRouter(
     },
 )
 api_router.include_router(ai.router)
+api_router.include_router(ask.router)
 api_router.include_router(notes.router)
 api_router.include_router(search.router)

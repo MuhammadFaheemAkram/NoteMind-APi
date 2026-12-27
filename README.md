@@ -62,6 +62,18 @@ curl -G http://127.0.0.1:8018/api/v1/search \
 
 The question is part of the address. This server doesn't log it, but a proxy in front of it might: switch that off there.
 
+## Ask all notes
+
+The first event has the notes that were found, and `[1]` in the answer is the source with `n` 1:
+
+```bash
+curl -N http://127.0.0.1:8018/api/v1/ask \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"device_id": "11111111-2222-4333-8444-555555555555", "question": "What is a tombstone?"}'
+```
+
+`python -m scripts.ask "Mera BP kitna tha?"` does the same without a server, on the library and the made-up notes.
+
 ## Score the AI
 
 The AI is scored on the made-up notes in `evals/notes.md`.
