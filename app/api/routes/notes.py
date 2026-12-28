@@ -4,16 +4,7 @@ from fastapi import APIRouter, Depends, Path, Query, Request, status
 
 from app.api.deps import CurrentUser, Db
 from app.schemas.errors import ErrorResponse
-from app.schemas.notes import (
-    DeviceId,
-    LocalId,
-    NotesResponse,
-    NoteToSave,
-    SyncRequest,
-    SyncResponse,
-    UploadRequest,
-    UploadResponse,
-)
+from app.schemas.notes import LocalId, NotesResponse, NoteToSave
 from app.services.indexer import Indexer
 from app.services.note_service import NoteService
 
@@ -57,25 +48,11 @@ async def delete(local_id: Annotated[LocalId, Path()], service: Service) -> None
     await service.delete(local_id)
 
 
-@router.post("/sync")
-async def sync(request: SyncRequest, service: Service) -> SyncResponse:
-    """
-    Step 1. Send the id and time of every note on the phone. Upload what comes back in
-    `needed`. When that breaks half-way, just sync again.
-    """
-    return await service.sync(request)
-
-
-@router.put("")
-async def upload(request: UploadRequest, service: Service) -> UploadResponse:
-    """Step 2. Add or replace these notes. Sending the same one twice is fine."""
-    return UploadResponse(saved=await service.upload(request))
-
-
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT)
-async def forget(service: Service, device_id: Annotated[DeviceId | None, Query()] = None) -> None:
-    """
-    Delete all notes in the account, with the questions about them. With a `device_id`, only the
-    copy of that phone, such as when sync is switched off.
-    """
-    await service.forget(device_id)
+async def delete_all(
+    service: Service, device_id: Annotated[None, Query(include_in_schema=False)] = None
+) -> None:
+    """Delete all notes in the account, with the questions about them."""
+    # An app from before phase 9.6 sends a `device_id`, and means only its own copy. That is a 422:
+    # when we ignore it, the whole account is gone.
+    await service.delete_all()

@@ -49,9 +49,7 @@ async def ask(
     """Ask a question across the notes in the account and the learning notes."""
     search = SearchService(db, request.app.state.embedder, budget)
     history = [Turn(turn.question, turn.answer) for turn in body.history]
-    events = await AskService(db, search, ai).ask(
-        body.question, str(body.device_id or ACCOUNT), history, user_id=user.id
-    )
+    events = await AskService(db, search, ai).ask(body.question, ACCOUNT, history, user_id=user.id)
     return EventStreamResponse(events)
 
 

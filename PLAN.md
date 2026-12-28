@@ -133,7 +133,7 @@ Android (Room)     iOS (SwiftData)     Flutter (drift, last)
 | `llm_calls` | purpose, model, input_tokens, output_tokens, cost_usd, duration_ms, ended, created_at |
 | `agent_runs` | id, steps, proposals, created_at (Phase 13) |
 
-`user_id`, `device_id` and `local_id` together are unique. Since phase 9.6 the notes of an account have the fixed `device_id` value `account`. The random id of a phone is only for the older way, a copy from each phone. `local_id` is stored as text, because Android and iOS use UUIDs and Flutter uses numbers. Imported learning notes use the fixed `device_id` value `library`.
+`user_id`, `device_id` and `local_id` together are unique. Since phase 9.6 the notes of an account have the fixed `device_id` value `account`. `local_id` is stored as text, because Android and iOS use UUIDs and Flutter uses numbers. Imported learning notes use the fixed `device_id` value `library`.
 
 ### Endpoints
 
@@ -145,9 +145,7 @@ Android (Room)     iOS (SwiftData)     Flutter (drift, last)
 | `GET /api/v1/notes` | All notes in the account | 9.6 |
 | `PUT` and `DELETE /api/v1/notes/{local_id}` | Save or delete one note | 9.6 |
 | `PUT /api/v1/me/ask-my-notes` | If Google may get all notes, for questions | 9.6 |
-| `POST /api/v1/notes/sync` | App sends its list of note ids and times. Server answers which ones it needs, and removes notes that no longer exist. | 4 |
-| `PUT /api/v1/notes` | Upload the changed notes | 4 |
-| `DELETE /api/v1/notes` | Delete all notes in the account, or with a `device_id` only the copy of that phone | 4, 9.6 |
+| `DELETE /api/v1/notes` | Delete all notes in the account | 9.6 |
 | `POST /api/v1/search` | Search by meaning, and by words only when the AI is not available | 5 |
 | `POST /api/v1/ask` | Question across all notes, streamed with sources | 6 |
 | `POST /api/v1/ask/{id}/rating` | Thumbs up or down | 6 |
@@ -438,6 +436,8 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 - [x] Notes from before the accounts go into the account at the first login
 - [x] "Clear all data" deletes the notes in the account too
 - [x] The switch "Copy my notes" becomes the switch for "Ask my notes"
+
+**Removed:** the three endpoints from phase 4 that kept a copy from each phone (`POST /notes/sync`, `PUT /notes`, and `DELETE /notes` with a `device_id`), and the `device_id` in `/ask` and `/search`. No app used them any more.
 
 **Stays as it is:** tasks and saved AI answers are only on the phone, and the engine on the phone takes over when the AI isn't available.
 

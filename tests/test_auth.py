@@ -182,18 +182,16 @@ async def test_guessing_is_slowed_down(client: AsyncClient, db: AsyncSession) ->
     assert other == [429, 429]  # the address has used up its four
 
 
+NEW_YEAR = "2027-01-01T00:00:00Z"
+
+
 async def test_delete_my_account(client: AsyncClient, db: AsyncSession) -> None:
     session = (await register(client)).json()
     headers = {"Authorization": f"Bearer {session['access_token']}"}
     await client.put(
-        "/api/v1/notes",
+        "/api/v1/notes/1",
         headers=headers,
-        json={
-            "device_id": "11111111-2222-4333-8444-555555555555",
-            "notes": [
-                {"local_id": "1", "title": "", "content": "x", "updated_at": "2027-01-01T00:00:00Z"}
-            ],
-        },
+        json={"title": "", "content": "x", "created_at": NEW_YEAR, "updated_at": NEW_YEAR},
     )
 
     wrong = await client.post(f"{ME}/delete", headers=headers, json={"password": "guess"})

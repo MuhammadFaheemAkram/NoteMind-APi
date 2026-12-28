@@ -42,6 +42,13 @@ USER = "3c1d5a52-8f0e-4b7e-9a57-0d6f2b1c4e88"
 ANSWER_ID = "0b6f1c1e-7d0c-4a52-9a53-5d1f0c1f2a77"
 UNKNOWN_ID = "9d2e4b60-1f3a-4c8e-8b57-2a6c0f9e1d34"
 LIBRARY_NOTE = "## Tombstones\nA deleted row stays as a mark, so that other phones hear about it."
+LAPTOP = {
+    "title": "Laptop",
+    "content": "Nayi battery service centre se 32,000 ki hai, 6 months warranty. "
+    "Online 24,000 ki, lekin warranty nahi.",
+    "created_at": "2027-03-04T18:00:00Z",
+    "updated_at": "2027-03-04T18:00:00Z",
+}
 
 SUMMARY = ["Login ke liye OTP use hoga, password (پاس ورڈ) nahi", ".\nAPI Fri", "day tak ready."]
 TASKS = [
@@ -77,7 +84,9 @@ class Api:
         return await self.send("POST", "/api/v1/ai/tasks", "tasks")
 
     async def with_notes(self) -> None:
-        await self.send("PUT", "/api/v1/notes", "upload")
+        await self.send("PUT", "/api/v1/me/ask-my-notes", "ask_my_notes")
+        await self.send("PUT", "/api/v1/notes/7f3a", "save_note")
+        await self.client.put("/api/v1/notes/81bc", headers=self.headers, json=LAPTOP)
         await import_project(self.db, "devjourney", LIBRARY_NOTE, datetime(2027, 3, 1, tzinfo=UTC))
         await make_indexer(FakeEmbedder()).index_all()
 
@@ -227,22 +236,6 @@ async def no_tasks(api: Api) -> Response:
     return await api.tasks(Events(delta('{"tasks": []}'), completed()).response())
 
 
-@case("answers/sync.json")
-async def sync(api: Api) -> Response:
-    return await api.send("POST", "/api/v1/notes/sync", "sync")
-
-
-@case("answers/sync_nothing_new.json")
-async def sync_nothing_new(api: Api) -> Response:
-    await api.with_notes()
-    return await sync(api)
-
-
-@case("answers/upload.json")
-async def upload(api: Api) -> Response:
-    return await api.send("PUT", "/api/v1/notes", "upload")
-
-
 @case("answers/notes.json")
 async def notes(api: Api) -> Response:
     await api.send("PUT", "/api/v1/notes/7f3a", "save_note")
@@ -323,7 +316,7 @@ async def wrong_password(api: Api) -> Response:
 @case("errors/401_UNAUTHORIZED.json")
 async def unauthorized(api: Api) -> Response:
     api.headers["Authorization"] = "Bearer wrong"
-    return await sync(api)
+    return await no_notes(api)
 
 
 @case("errors/404_NOT_FOUND.json")
@@ -381,7 +374,7 @@ async def no_ai(api: Api) -> Response:
 @case("errors/503_UNAVAILABLE.json")
 async def no_database(api: Api) -> Response:
     SessionLocal.configure(bind=create_async_engine("postgresql+asyncpg://localhost:1/none_test"))
-    return await sync(api)
+    return await no_notes(api)
 
 
 class BrokenAi:
@@ -456,16 +449,13 @@ async def test_logging_out_has_no_body(api: Api) -> None:
     assert (logged_out.status_code, logged_out.content) == (204, b"")
 
 
-async def test_these_two_have_no_body(api: Api) -> None:
+async def test_a_rating_has_no_body(api: Api) -> None:
     response = await ask(api)
     id = json.loads(response.text.strip().split("\n\n")[-1].removeprefix("data: "))["id"]
-    phone = read_json("requests/ask.json")["device_id"]
 
     rated = await api.send("POST", f"/api/v1/ask/{id}/rating", "rating")
-    forgotten = await api.send("DELETE", f"/api/v1/notes?device_id={phone}")
 
     assert (rated.status_code, rated.content) == (204, b"")
-    assert (forgotten.status_code, forgotten.content) == (204, b"")
 
 
 async def test_saving_and_deleting_a_note_have_no_body(api: Api) -> None:
@@ -476,14 +466,6 @@ async def test_saving_and_deleting_a_note_have_no_body(api: Api) -> None:
     ):
         response = await api.send(method, path, request)
         assert (response.status_code, response.content) == (204, b"")
-
-
-async def test_a_question_to_the_account_needs_no_phone(api: Api) -> None:
-    use_gemini(
-        Events(delta("{}"), completed()).response(),
-        Events(delta("Nahi."), completed()).response(),
-    )
-    assert (await api.send("POST", "/api/v1/ask", "ask_the_account")).status_code == 200
 
 
 def test_every_file_is_used_and_explained() -> None:

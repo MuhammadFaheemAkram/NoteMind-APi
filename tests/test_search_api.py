@@ -1,20 +1,22 @@
 import logging
 from collections.abc import Iterator
 from datetime import UTC, datetime
-from uuid import uuid4
+from uuid import UUID
 
 import pytest
 from httpx2 import AsyncClient, Response
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from app.core.database import SessionLocal
 from app.main import app
-from app.models import Note
+from app.models import Note, User
+from app.models.note import ACCOUNT
 from app.services.library import import_project
-from tests.conftest import USER_ID
+from tests.conftest import USER_ID, add_user
 from tests.test_indexer import FakeEmbedder, make_indexer
 
-PHONE = str(uuid4())
+BILAL = UUID("b1b1b1b1-1111-4222-8333-444444444444")
 
 
 @pytest.fixture(autouse=True)
@@ -25,14 +27,16 @@ def embedder() -> Iterator[None]:
 
 
 async def write(
-    db: AsyncSession, device_id: str, content: str, local_id: str | None = None
+    db: AsyncSession, content: str, local_id: str = "id-1", user_id: UUID = USER_ID
 ) -> None:
+    """A note in the account of a user who has switched "Ask my notes" on."""
+    await db.execute(update(User).where(User.id == user_id).values(ask_my_notes=True))
     now = datetime(2026, 12, 27, tzinfo=UTC)
     db.add(
         Note(
-            user_id=USER_ID,
-            device_id=device_id,
-            local_id=local_id or f"id-{device_id[:4]}",
+            user_id=user_id,
+            device_id=ACCOUNT,
+            local_id=local_id,
             title="Zara",
             content=content,
             content_hash=content[:64],
@@ -43,18 +47,19 @@ async def write(
 
 
 async def ask(client: AsyncClient, auth: dict[str, str], query: str, **more: object) -> Response:
-    body = {"device_id": PHONE, "query": query, **more}
+    body = {"query": query, **more}
     return await client.post("/api/v1/search", headers=auth, json=body)
 
 
-async def test_finds_notes_of_this_phone_and_the_library(
+async def test_finds_my_notes_and_the_library(
     client: AsyncClient,
     auth: dict[str, str],
     db: AsyncSession,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    await write(db, PHONE, "Birthday\n\ncake " + "order " * 60)
-    await write(db, str(uuid4()), "cake of somebody else")
+    await write(db, "Birthday\n\ncake " + "order " * 60)
+    await add_user(db, BILAL, "bilal@example.com")
+    await write(db, "cake of somebody else", user_id=BILAL)
     await import_project(db, "devjourney", "## Cars\ngaari", datetime.now(UTC))
     await make_indexer(FakeEmbedder()).index_all()
 
@@ -77,7 +82,7 @@ async def test_without_an_ai_it_says_that_it_used_words(
     client: AsyncClient, auth: dict[str, str], db: AsyncSession
 ) -> None:
     app.state.embedder = None
-    await write(db, PHONE, "Kal cake order karna hai")
+    await write(db, "Kal cake order karna hai")
 
     body = (await ask(client, auth, "cake")).json()
 
@@ -93,9 +98,8 @@ async def test_without_an_ai_it_says_that_it_used_words(
         {"query": " \x00 "},
         {"query": "x" * 1001},
         {"limit": 0},
-        {"device_id": "library"},
     ],
-    ids=["empty", "only spaces", "too long", "no results", "not a phone"],
+    ids=["empty", "only spaces", "too long", "no results"],
 )
 async def test_wrong_input(
     client: AsyncClient, auth: dict[str, str], wrong: dict[str, object]

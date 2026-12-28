@@ -9,13 +9,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import SessionLocal
 from app.main import app
+from app.models.note import ACCOUNT
 from app.services.ask_service import AskService
 from app.services.daily_budget import DailyBudget
 from app.services.search_service import SearchService
 from tests.ai.fake_gemini import ERROR, Events, completed, connect, delta
 from tests.ai.test_ask import FakeAi
 from tests.test_indexer import FakeEmbedder, make_indexer
-from tests.test_search_api import PHONE, write
+from tests.test_search_api import write
 from tests.test_stream_api import read_events
 
 URL = "/api/v1/ask"
@@ -41,15 +42,13 @@ def use_gemini(*events: dict) -> list[httpx2.Request]:
 
 
 async def ask(client: AsyncClient, auth: dict[str, str], question: str = "Cake kab?") -> Response:
-    return await client.post(
-        URL, headers=auth, json={"device_id": PHONE, "question": question}, timeout=5
-    )
+    return await client.post(URL, headers=auth, json={"question": question}, timeout=5)
 
 
 async def test_the_sources_come_first_and_then_the_answer(
     client: AsyncClient, auth: dict[str, str], db: AsyncSession
 ) -> None:
-    await write(db, PHONE, "Kal cake order karna hai")
+    await write(db, "Kal cake order karna hai")
     await make_indexer(FakeEmbedder()).index_all()
     sent = use_gemini(delta("Kal "), delta("[1]."), completed())
 
@@ -58,7 +57,7 @@ async def test_the_sources_come_first_and_then_the_answer(
     assert response.status_code == 200
     source = {
         "n": 1,
-        "local_id": f"id-{PHONE[:4]}",
+        "local_id": "id-1",
         "title": "Zara",
         "snippet": "Kal cake order karna hai",
         "project": None,
@@ -74,7 +73,7 @@ async def test_only_five_notes_and_no_long_ones_go_to_the_ai(
 ) -> None:
     app.state.embedder = None  # by words, a note comes whole
     for i in range(7):
-        await write(db, PHONE, "cake " * 2_000, local_id=f"n{i}")
+        await write(db, "cake " * 2_000, local_id=f"n{i}")
     sent = use_gemini(delta("Kal"), completed())
 
     response = await ask(client, auth)
@@ -96,7 +95,7 @@ async def test_a_failure_is_the_last_event(
 async def test_the_database_is_free_while_the_answer_comes(db: AsyncSession) -> None:
     async with SessionLocal() as session:
         search = SearchService(session, FakeEmbedder(), DailyBudget(Decimal(1)))
-        events = await AskService(session, search, FakeAi()).ask("Cake kab?", PHONE)
+        events = await AskService(session, search, FakeAi()).ask("Cake kab?", ACCOUNT)
 
         assert not session.in_transaction()
         assert [event async for event in events][-1]["done"] is True
@@ -121,7 +120,7 @@ async def test_a_follow_up_reaches_the_ai_with_the_conversation(
     both = '{"english": "How much is the cake online?", "roman_urdu": "Cake online kitne ka hai?"}'
     sent = use_gemini(delta(both), completed())
     history = [{"question": "Cake kitne ka hai?", "answer": "2,000 ka."}]
-    body = {"device_id": PHONE, "question": "Aur online?", "history": history}
+    body = {"question": "Aur online?", "history": history}
 
     response = await client.post(URL, headers=auth, json=body)
 

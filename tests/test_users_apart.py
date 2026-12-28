@@ -1,4 +1,4 @@
-"""One user never reaches anything of another, also with the same device id and note id."""
+"""One user never reaches anything of another, also with the same note id."""
 
 from collections.abc import Iterator
 from uuid import UUID
@@ -14,7 +14,6 @@ from tests.ai.fake_gemini import completed, delta
 from tests.conftest import USER_ID, add_user, bearer
 from tests.test_ask_api import use_gemini
 from tests.test_indexer import FakeEmbedder, make_indexer
-from tests.test_search_api import PHONE
 from tests.test_stream_api import read_events
 
 BILAL = UUID("b1b1b1b1-1111-4222-8333-444444444444")
@@ -28,17 +27,21 @@ def with_embedder() -> Iterator[None]:
     app.state.ai = app.state.embedder = None
 
 
-async def upload(client: AsyncClient, user: UUID, content: str) -> None:
-    note = {"local_id": "1", "title": "", "content": content, "updated_at": "2027-01-01T00:00:00Z"}
-    body = {"device_id": PHONE, "notes": [note]}
-    assert (await client.put(NOTES, headers=bearer(user), json=body)).status_code == 200
+async def save(client: AsyncClient, user: UUID, content: str) -> None:
+    time = "2027-01-01T00:00:00Z"
+    note = {"title": "", "content": content, "created_at": time, "updated_at": time}
+    saved = await client.put(f"{NOTES}/1", headers=bearer(user), json=note)
+    assert saved.status_code == 204
 
 
 @pytest.fixture
 async def two(client: AsyncClient, db: AsyncSession) -> None:
     await add_user(db, BILAL, "bilal@example.com")
-    await upload(client, USER_ID, "cake of Sara")
-    await upload(client, BILAL, "cake of Bilal")
+    for user in (USER_ID, BILAL):
+        url = "/api/v1/me/ask-my-notes"
+        assert (await client.put(url, headers=bearer(user), json={"on": True})).status_code == 200
+    await save(client, USER_ID, "cake of Sara")
+    await save(client, BILAL, "cake of Bilal")
     await make_indexer(FakeEmbedder()).index_all()
 
 
@@ -49,7 +52,7 @@ async def contents(db: AsyncSession) -> dict[UUID | None, str]:
 
 @pytest.mark.usefixtures("two")
 async def test_the_same_note_id_is_two_notes(client: AsyncClient, db: AsyncSession) -> None:
-    await upload(client, BILAL, "new cake of Bilal")
+    await save(client, BILAL, "new cake of Bilal")
 
     assert await contents(db) == {USER_ID: "cake of Sara", BILAL: "new cake of Bilal"}
 
@@ -59,7 +62,7 @@ async def test_the_same_note_id_is_two_notes(client: AsyncClient, db: AsyncSessi
 async def test_search_finds_only_my_notes(client: AsyncClient, by_words: bool) -> None:
     if by_words:
         app.state.embedder = None
-    body = {"device_id": PHONE, "query": "cake"}
+    body = {"query": "cake"}
 
     found = (await client.post("/api/v1/search", headers=bearer(BILAL), json=body)).json()
 
@@ -71,9 +74,7 @@ async def test_search_finds_only_my_notes(client: AsyncClient, by_words: bool) -
 async def test_the_ai_gets_only_my_notes(client: AsyncClient, db: AsyncSession) -> None:
     sent = use_gemini(delta("Kal [1]."), completed())
 
-    answer = await client.post(
-        "/api/v1/ask", headers=bearer(BILAL), json={"device_id": PHONE, "question": "Cake?"}
-    )
+    answer = await client.post("/api/v1/ask", headers=bearer(BILAL), json={"question": "Cake?"})
 
     events = read_events(answer.text)
     assert [source["snippet"] for source in events[0]["sources"]] == ["cake of Bilal"]
@@ -91,10 +92,7 @@ async def test_the_ai_gets_only_my_notes(client: AsyncClient, db: AsyncSession) 
 
 @pytest.mark.usefixtures("two")
 async def test_nobody_deletes_my_notes(client: AsyncClient, db: AsyncSession) -> None:
-    empty = {"device_id": PHONE, "notes": []}
-
-    synced = await client.post(f"{NOTES}/sync", headers=bearer(BILAL), json=empty)
-    assert synced.json() == {"needed": [], "deleted": 1}
-    await client.delete(NOTES, headers=bearer(BILAL), params={"device_id": PHONE})
+    await client.delete(f"{NOTES}/1", headers=bearer(BILAL))
+    await client.delete(NOTES, headers=bearer(BILAL))
 
     assert await contents(db) == {USER_ID: "cake of Sara"}

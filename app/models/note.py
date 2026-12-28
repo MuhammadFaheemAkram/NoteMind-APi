@@ -14,13 +14,13 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
 
-ACCOUNT = "account"  # not a UUID, so no phone can have this device id
+ACCOUNT = "account"
 
 
 class Note(Base):
     """
-    A note that is saved in an account (device id "account"). This is the original, and phones
-    only have a copy to read. The older rows with the id of a phone are the other way round.
+    A note that is saved in an account. This is the original, and phones only have a copy to read.
+    Also the imported learning notes, and the made-up notes of the evals.
     """
 
     __tablename__ = "notes"
@@ -32,7 +32,7 @@ class Note(Base):
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     # Empty for notes that are not from an app: the library, and the made-up notes of the evals.
     user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    # "account", or "library" for imported learning notes, or the UUID of a phone.
+    # Where it is from: "account", "library" or "evals". Before phase 9.6 also the id of a phone.
     device_id: Mapped[str] = mapped_column(String(36))
     # The id on the phone. Text, because Flutter uses numbers and the others use UUIDs.
     local_id: Mapped[str] = mapped_column(String(64))

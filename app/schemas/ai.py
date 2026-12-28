@@ -10,7 +10,7 @@ from pydantic import (
     model_validator,
 )
 
-from app.schemas.notes import DeviceId, without_nul
+from app.schemas.notes import without_nul
 
 NoteText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20_000)]
 
@@ -49,11 +49,6 @@ class TurnIn(BaseModel):
 
 
 class AskRequest(BaseModel):
-    device_id: DeviceId | None = Field(
-        default=None,
-        description="Leave it out for the notes in the account. Only a phone that uploads its "
-        "notes with `PUT /notes` sends its id.",
-    )
     question: Question
     history: list[TurnIn] = Field(
         default=[],

@@ -20,13 +20,13 @@ async def search(
 ) -> SearchResponse:
     """
     Search the notes in the account and the learning notes, by meaning and in any language.
-    Without the AI it still works, by words. A note that was just uploaded needs some seconds.
+    Without the AI it still works, by words. A note that was just saved needs some seconds.
     Not a GET, because then the question would be in the address, and in the log of a proxy.
     """
     service = SearchService(db, request.app.state.embedder, budget)
     found_by, hits = await service.search(
         body.query,
-        device_ids=[str(body.device_id or ACCOUNT), LIBRARY],
+        device_ids=[ACCOUNT, LIBRARY],
         limit=body.limit,
         user_id=user.id,
     )

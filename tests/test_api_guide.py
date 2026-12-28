@@ -51,9 +51,7 @@ def test_every_error_is_explained() -> None:
     ("row", "limit"),
     [
         ("Notes in one account", notes.MAX_NOTES_IN_ACCOUNT),
-        ("Notes in one upload", notes.MAX_NOTES_IN_UPLOAD),
-        ("Notes in one sync", notes.MAX_NOTES_IN_SYNC),
-        ("Text of a note in an upload", notes.MAX_NOTE_LENGTH),
+        ("Text of a note in the account", notes.MAX_NOTE_LENGTH),
         ("Text of a note for", 20_000),
         ("A question", 500),
         ("A search", 1_000),

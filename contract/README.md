@@ -46,17 +46,10 @@ These are the whole body, with status 200.
 | `answers/no_tasks.json` | the same, when there is nothing to do |
 | `answers/notes.json` | `GET /api/v1/notes`: all notes in the account |
 | `answers/no_notes.json` | the same, in a new account |
-| `answers/sync.json` | `POST /api/v1/notes/sync` with `requests/sync.json`, the first time |
-| `answers/upload.json` | `PUT /api/v1/notes` with `requests/upload.json` |
-| `answers/sync_nothing_new.json` | the same sync again, after the upload |
 | `answers/search.json` | `POST /api/v1/search` with `requests/search.json` |
 | `answers/search_by_words.json` | the same, when the AI is not available |
 
-`requests/ask_the_account.json` is a question to the notes in the account, so without a `device_id`. The other questions and searches here are from a phone that uploads its own copy.
-
-`PUT /api/v1/notes/{local_id}` with `requests/save_note.json`, `DELETE /api/v1/notes/{local_id}` and `DELETE /api/v1/notes` answer 204 without a body.
-
-`POST /api/v1/ask/{id}/rating` with `requests/rating.json` and `DELETE /api/v1/notes?device_id=...` answer 204 without a body.
+`PUT /api/v1/notes/{local_id}` with `requests/save_note.json`, `DELETE /api/v1/notes/{local_id}` and `DELETE /api/v1/notes` answer 204 without a body. So does `POST /api/v1/ask/{id}/rating` with `requests/rating.json`.
 
 ### Accounts
 

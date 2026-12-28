@@ -1,10 +1,6 @@
-"""
-The notes that are saved in an account. And, for a phone that keeps its own notes, a copy of them:
-there the phone always wins.
-"""
+"""The notes that are saved in an account."""
 
 import hashlib
-import logging
 from collections.abc import Callable
 from uuid import UUID
 
@@ -15,17 +11,7 @@ from app.models import User
 from app.models.note import ACCOUNT
 from app.repositories.note_repository import NoteRepository
 from app.repositories.question_repository import QuestionRepository
-from app.schemas.notes import (
-    MAX_NOTES_IN_ACCOUNT,
-    NotesResponse,
-    NoteToSave,
-    SavedNote,
-    SyncRequest,
-    SyncResponse,
-    UploadRequest,
-)
-
-logger = logging.getLogger(__name__)
+from app.schemas.notes import MAX_NOTES_IN_ACCOUNT, NotesResponse, NoteToSave, SavedNote
 
 
 class NoteService:
@@ -77,47 +63,9 @@ class NoteService:
         await self._db.commit()
         self._on_new_notes()
 
-    async def sync(self, request: SyncRequest) -> SyncResponse:
-        """
-        Compare the phone's list with ours. A different time is enough to ask for the note,
-        older or newer: a restored backup can bring an older one.
-        """
-        device_id = str(request.device_id)
-        ours = await self._notes.get_versions(self._user_id, device_id)
-        theirs = {note.local_id: note.updated_at for note in request.notes}
-        needed = [id for id, updated_at in theirs.items() if ours.get(id) != updated_at]
-        gone = ours.keys() - theirs.keys()
-        if gone:
-            deleted = await self._notes.delete(self._user_id, device_id, gone)
-            await self._questions.delete_with_notes(deleted)
-            await self._db.commit()
-        logger.info("Sync: %d notes, %d needed, %d deleted", len(theirs), len(needed), len(gone))
-        return SyncResponse(needed=needed, deleted=len(gone))
-
-    async def upload(self, request: UploadRequest) -> int:
-        await self._notes.save(
-            [
-                {
-                    "user_id": self._user_id,
-                    "device_id": str(request.device_id),
-                    "local_id": note.local_id,
-                    "title": note.title,
-                    "content": note.content,
-                    "content_hash": hash_text(note.title, note.content),
-                    "updated_at": note.updated_at,
-                }
-                for note in request.notes
-            ]
-        )
-        await self._db.commit()
-        self._on_new_notes()
-        return len(request.notes)
-
-    async def forget(self, device_id: UUID | None) -> None:
-        """None is the account."""
-        owner = ACCOUNT if device_id is None else str(device_id)
-        await self._questions.delete_all(self._user_id, owner)
-        await self._notes.delete_all(self._user_id, owner)
+    async def delete_all(self) -> None:
+        await self._questions.delete_all(self._user_id, ACCOUNT)
+        await self._notes.delete_all(self._user_id, ACCOUNT)
         await self._db.commit()
 
 

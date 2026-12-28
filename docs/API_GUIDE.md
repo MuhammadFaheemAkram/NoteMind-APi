@@ -6,7 +6,6 @@ Everything an app needs to use the NoteMind API. Every answer below is a file fr
 
 - **Address:** `http://127.0.0.1:8018` on your own computer. The Android emulator reaches it at `http://10.0.2.2:8018`. A real phone on the same Wi-Fi uses the address of the computer: [the README](../README.md#build-an-app-with-it) says how. There is no server on the internet yet, so make the address a setting of the app. This is plain `http`, which both platforms block: allow it for this address in debug builds only.
 - **Token:** every request needs `Authorization: Bearer <access_token>` from a login, except `/auth/...` and `GET /health`. See [Accounts](#accounts).
-- **`device_id`:** only for an app that keeps [its own copy](#the-older-way-a-copy-from-each-phone) on the server. An app that saves its notes in the account leaves it out everywhere.
 - **`local_id`:** the id of a note in the app: 1 to 64 letters, digits, `.`, `_` or `-`.
 - **Times** have a time zone: `2027-03-03T10:15:00Z`. **Dates** are `2027-03-03`.
 - **The engine on the phone** is the simple one that each app already has for the five tools. Use it without a connection or without an AI. Everything else here needs the server.
@@ -317,7 +316,7 @@ curl -X PUT $SERVER/api/v1/notes/7f3a \
 }
 ```
 
-`title` and `content` can be empty (`""`), but not null and not left out. A new note in a full account gives 409 with `TOO_MANY_NOTES`.
+`title` and `content` can be empty (`""`), but not null and not left out. An empty title comes back as an empty title in `sources` and in a search. A new note in a full account gives 409 with `TOO_MANY_NOTES`.
 
 ### `DELETE /api/v1/notes/{local_id}`
 
@@ -335,94 +334,6 @@ Deletes **all** notes in the account, and all saved answers. It can't be undone.
 curl -X DELETE $SERVER/api/v1/notes -H "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
-With `?device_id=...` it only deletes the copy of that phone, and not the notes in the account.
-
-## The older way: a copy from each phone
-
-For an app that keeps its own notes and only wants to ask questions about them. **A new app doesn't need this.** The copy is not part of the account's notes, and always prepared for questions.
-
-
-`/ask` and `/search` only know notes that were sent. Do this when the app opens and after a change:
-
-1. `POST /api/v1/notes/sync` with the id and time of **all** notes.
-2. `PUT /api/v1/notes` with the notes that came back in `needed`, at most 50 at a time.
-
-When it breaks half-way, just start again. Neither step needs the AI, so they also work when its limit is reached. The server prepares new notes for the search in the background: that usually takes some seconds, or until the AI is back.
-
-### `POST /api/v1/notes/sync`
-
-```bash
-curl $SERVER/api/v1/notes/sync \
-  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
-  -d @contract/requests/sync.json
-```
-
-```json
-{
-  "device_id": "11111111-2222-4333-8444-555555555555",
-  "notes": [
-    {
-      "local_id": "7f3a",
-      "updated_at": "2027-03-03T10:15:00Z"
-    },
-    {
-      "local_id": "81bc",
-      "updated_at": "2027-03-04T18:00:00Z"
-    }
-  ]
-}
-```
-
-```json
-{
-  "needed": [
-    "7f3a",
-    "81bc"
-  ],
-  "deleted": 0
-}
-```
-
-**Careful:** the server deletes its copy of every note that is not in this list, together with the saved answers about it. Never send only a part of the notes.
-
-A note is needed when its time is **different**, older or newer. So a restored backup or a wrong clock is no problem. The server keeps microseconds and drops the rest.
-
-### `PUT /api/v1/notes`
-
-```bash
-curl -X PUT $SERVER/api/v1/notes \
-  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
-  -d @contract/requests/upload.json
-```
-
-```json
-{
-  "device_id": "11111111-2222-4333-8444-555555555555",
-  "notes": [
-    {
-      "local_id": "7f3a",
-      "updated_at": "2027-03-03T10:15:00Z",
-      "title": "Client call",
-      "content": "Login ke liye OTP use karenge, password (پاس ورڈ) nahi. Friday tak API ready karni hai. Logo Bilal se lena hai."
-    },
-    {
-      "local_id": "81bc",
-      "updated_at": "2027-03-04T18:00:00Z",
-      "title": "Laptop",
-      "content": "Nayi battery service centre se 32,000 ki hai, 6 months warranty. Online 24,000 ki, lekin warranty nahi."
-    }
-  ]
-}
-```
-
-```json
-{
-  "saved": 2
-}
-```
-
-Send the same `updated_at` here as in the sync. Otherwise the server asks for the note again every time. `title` and `content` can be empty (`""`), but not null and not left out. An empty title comes back as an empty title in `sources` and in a search.
-
 ## All notes
 
 ### `POST /api/v1/ask`
@@ -430,7 +341,7 @@ Send the same `updated_at` here as in the sync. Otherwise the server asks for th
 ```bash
 curl -N $SERVER/api/v1/ask \
   -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
-  -d @contract/requests/ask_the_account.json
+  -d @contract/requests/ask.json
 ```
 
 ```json
@@ -455,13 +366,12 @@ data: {"done": true, "id": "0b6f1c1e-7d0c-4a52-9a53-5d1f0c1f2a77"}
 - **When the notes don't have the answer,** the text says so and has no `[1]`.
 - **`id`** is for the rating. When it is null, the answer could not be saved: hide the thumbs.
 
-The notes of the account are only searched after [the user has switched that on](#put-apiv1meask-my-notes). `device_id` in the examples below is for the older way.
+The notes of the account are only searched after [the user has switched that on](#put-apiv1meask-my-notes). The server prepares a new or changed note in the background: that usually takes some seconds, or until the AI is back.
 
 For a follow-up, send the last questions and answers on the screen too: at most 3, the oldest first. The server keeps no conversation.
 
 ```json
 {
-  "device_id": "11111111-2222-4333-8444-555555555555",
   "question": "Aur online?",
   "history": [
     {
@@ -500,7 +410,6 @@ curl $SERVER/api/v1/search \
 
 ```json
 {
-  "device_id": "11111111-2222-4333-8444-555555555555",
   "query": "battery kitne ki hai",
   "limit": 2
 }
@@ -590,9 +499,7 @@ The 502 errors only come from `/ai/tasks`. In a stream, the same codes come in t
 |---|---|
 | Text of a note for `/ai/stream` and `/ai/tasks` | 20,000 characters |
 | Notes in one account | 1,000 |
-| Text of a note in an upload, or in the account | 100,000 characters, and 1,000 for the title |
-| Notes in one upload | 50 |
-| Notes in one sync | 10,000 |
+| Text of a note in the account | 100,000 characters, and 1,000 for the title |
 | A question | 500 characters |
 | A search | 1,000 characters |
 | Questions before this one, in `history` | 3, with answers of at most 10,000 characters |
@@ -602,4 +509,4 @@ The 502 errors only come from `/ai/tasks`. In a stream, the same codes come in t
 
 A character is one Unicode code point. In Kotlin, `length` is the same or more, so it is safe. In Swift, use `unicodeScalars.count`, because `count` can be less.
 
-One note that is too long makes the whole upload fail. So cut it in the app before you send it, and tell the user. The last three can be changed on the server, with `AI_REQUESTS_PER_MINUTE`, `LOGINS_PER_MINUTE_PER_EMAIL`, `LOGINS_PER_MINUTE_PER_ADDRESS` and `DAILY_LIMIT_USD`.
+A note that is too long gives a 422, and nothing is saved. So check it in the app first, and tell the user. The last three can be changed on the server, with `AI_REQUESTS_PER_MINUTE`, `LOGINS_PER_MINUTE_PER_EMAIL`, `LOGINS_PER_MINUTE_PER_ADDRESS` and `DAILY_LIMIT_USD`.

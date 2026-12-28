@@ -2,7 +2,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, BeforeValidator, Field, StringConstraints
 
-from app.schemas.notes import DeviceId, without_nul
+from app.schemas.notes import without_nul
 from app.services.library import LIBRARY
 from app.services.search_service import FoundBy, Hit
 
@@ -16,11 +16,6 @@ SearchText = Annotated[
 
 
 class SearchRequest(BaseModel):
-    device_id: DeviceId | None = Field(
-        default=None,
-        description="Leave it out for the notes in the account. Only a phone that uploads its "
-        "notes with `PUT /notes` sends its id.",
-    )
     query: SearchText = Field(description="A question, or a few words.")
     limit: int = Field(default=5, ge=1, le=20)
 

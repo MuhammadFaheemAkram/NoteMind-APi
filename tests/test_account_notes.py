@@ -1,12 +1,15 @@
 """The notes that are saved in an account: the app fetches them all, and changes one at a time."""
 
+import logging
+from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
 from httpx2 import AsyncClient, Response
 from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
+from app.core.database import SessionLocal
 from app.main import app
 from app.models import Note, NoteChunk, Question
 from app.schemas import notes as schemas
@@ -15,7 +18,6 @@ from tests.ai.fake_gemini import completed, delta
 from tests.conftest import USER_ID, add_user, bearer
 from tests.test_ask_api import use_gemini
 from tests.test_indexer import FakeEmbedder, make_indexer
-from tests.test_search_api import PHONE
 from tests.test_stream_api import read_events
 
 NOTES = "/api/v1/notes"
@@ -30,9 +32,11 @@ class Account:
         self.client = client
         self.auth = bearer(user_id)
 
-    async def save(self, id: str, content: str = "cake", updated_at: str = MONDAY) -> Response:
+    async def save(
+        self, id: str, content: str = "cake", updated_at: str = MONDAY, title: str = "Zara"
+    ) -> Response:
         note = {
-            "title": "Zara",
+            "title": title,
             "content": content,
             "created_at": MONDAY,
             "updated_at": updated_at,
@@ -129,17 +133,59 @@ async def test_users_never_reach_each_other(sara: Account, db: AsyncSession) -> 
     assert await bilal.contents() == {}
 
 
-async def test_a_phone_with_its_own_copy_is_something_else(sara: Account) -> None:
-    note = {"local_id": "9", "title": "", "content": "", "updated_at": MONDAY}
-    copy = {"device_id": PHONE, "notes": [note]}
-    await sara.client.put(NOTES, headers=sara.auth, json=copy)
+async def test_an_app_from_before_the_accounts_deletes_nothing(
+    sara: Account, db: AsyncSession
+) -> None:
+    """It wants to delete only its own copy. The endpoints for that copy are gone."""
+    await sara.save("1")
+    old = {"device_id": "11111111-2222-4333-8444-555555555555"}
+
+    forgotten = await sara.client.delete(NOTES, headers=sara.auth, params=old)
+    synced = await sara.client.post(f"{NOTES}/sync", headers=sara.auth, json=old | {"notes": []})
+    uploaded = await sara.client.put(NOTES, headers=sara.auth, json=old | {"notes": []})
+
+    assert [forgotten.status_code, synced.status_code, uploaded.status_code] == [422, 405, 405]
+    assert (await sara.contents()).keys() == {"1"}
+
+
+async def test_only_a_changed_text_is_indexed_again(sara: Account) -> None:
+    await sara.switch(True)
+    await sara.save("1")
+    assert await index() == ["cake"]
+
+    await sara.save("1", updated_at=TUESDAY)  # saved again without a change
+    assert await index() == []
+    await sara.save("1", "new cake", TUESDAY)
+    assert await index() == ["new cake"]
+    await sara.save("1", "new cake", TUESDAY, title="Party")  # the title is indexed too
+    assert await index() == ["new cake"]
+
+
+async def test_a_new_note_wakes_the_indexer(sara: Account) -> None:
+    app.state.indexer = Mock()
+
     await sara.save("1")
 
-    empty = {"device_id": PHONE, "notes": []}
-    await sara.client.post(f"{NOTES}/sync", headers=sara.auth, json=empty)
-    await sara.client.delete(NOTES, headers=sara.auth, params={"device_id": PHONE})
+    app.state.indexer.wake.assert_called_once()
 
-    assert (await sara.contents()).keys() == {"1"}
+
+async def test_the_text_is_never_logged(sara: Account, caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level(logging.DEBUG):
+        await sara.save("1", "My private note")
+        await sara.save("1", "My private note " * schemas.MAX_NOTE_LENGTH)
+
+    assert caplog.records and "private note" not in caplog.text
+
+
+async def test_no_database_is_a_clear_error(client: AsyncClient) -> None:
+    normal = SessionLocal.kw["bind"]
+    SessionLocal.configure(bind=create_async_engine("postgresql+asyncpg://localhost:1/none_test"))
+    try:
+        response = await client.get(NOTES, headers=bearer(USER_ID))
+    finally:
+        SessionLocal.configure(bind=normal)
+
+    assert (response.status_code, response.json()["code"]) == (503, "UNAVAILABLE")
 
 
 async def test_a_full_account(sara: Account, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -158,8 +204,8 @@ async def test_bad_notes_and_no_login(sara: Account) -> None:
     assert (await sara.save("not good")).status_code == 422
     assert (await sara.save("1", "a" * (schemas.MAX_NOTE_LENGTH + 1))).status_code == 422
     assert (await sara.save("1", updated_at="2026-12-21T10:00:00")).status_code == 422
-    assert (await sara.save("1", "a\x00b")).status_code == 204
-    assert await sara.contents() == {"1": "ab"}
+    assert (await sara.save("1", "a\x00b پاس 🎉")).status_code == 204
+    assert await sara.contents() == {"1": "ab پاس 🎉"}
     for method, path in (("GET", ""), ("PUT", "/1"), ("DELETE", "/1"), ("DELETE", "")):
         assert (await sara.client.request(method, NOTES + path)).status_code == 401
     assert (await sara.client.put(SWITCH, json={"on": True})).status_code == 401
