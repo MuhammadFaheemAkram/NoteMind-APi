@@ -6,6 +6,7 @@ from uuid import UUID
 # Before the app is imported, and stronger than .env: the tests never see my real token or key.
 os.environ["JWT_SECRET_KEY"] = "only-for-tests-0123456789-0123456789"
 os.environ["GEMINI_API_KEY"] = ""
+os.environ["SIGNUP_CODE"] = ""
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+asyncpg://localhost:5432/notemind_test_db"
 )
@@ -28,7 +29,7 @@ from app.core.middleware import RequestContextMiddleware  # noqa: E402
 from app.core.security import create_access_token  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Base, User  # noqa: E402
-from app.services.daily_budget import DailyBudget  # noqa: E402
+from app.services.daily_budget import DailyBudget, DailyUserLimit  # noqa: E402
 from app.services.rate_limit import LoginLimit, RateLimit  # noqa: E402
 
 USER_ID = UUID("5e5e5e5e-1111-4222-8333-444444444444")  # in every test with a database
@@ -97,6 +98,7 @@ def new_state() -> None:
     """
     app.state.ai = app.state.embedder = app.state.indexer = None
     app.state.budget = DailyBudget(Decimal(1))
+    app.state.user_limit = DailyUserLimit(1_000)
     app.state.rate_limit = RateLimit(1_000)
     app.state.login_limit = LoginLimit(1_000, 1_000)
 

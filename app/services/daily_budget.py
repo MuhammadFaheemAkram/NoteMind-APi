@@ -1,13 +1,15 @@
 """
-Stops new AI calls when today's money is used up.
+Stops new AI calls when today's money is used up, or when one user has asked enough for today.
 
-Counts in memory, so it only works with one server process. After a restart it goes on with what
-the database knows (call_log.py).
+Counts in memory, so it only works with one server process. After a restart the money goes on with
+what the database knows (call_log.py), and the users start at zero.
 """
 
+from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal
+from uuid import UUID
 
 from app.ai.client import AiCall, calculate_cost
 from app.core.exceptions import DailyLimitError
@@ -48,7 +50,7 @@ class DailyBudget:
     def check(self) -> None:
         """Raise DailyLimitError when nothing is left. A call that has started may finish."""
         if self.spent_usd >= self._limit_usd:
-            raise DailyLimitError(retry_after_seconds=self._seconds_until_tomorrow())
+            raise DailyLimitError(retry_after_seconds=seconds_until_tomorrow(self._now()))
 
     def _start_new_day(self) -> None:
         today = self._now().date()
@@ -56,10 +58,37 @@ class DailyBudget:
             self._day = today
             self._spent_usd = Decimal(0)
 
-    def _seconds_until_tomorrow(self) -> int:
-        now = self._now()
-        midnight = datetime.combine(now.date() + timedelta(days=1), time.min, tzinfo=now.tzinfo)
-        return int((midnight - now).total_seconds()) + 1
+
+class DailyUserLimit:
+    """How often each user has asked the AI today. An answer from all notes counts as one."""
+
+    def __init__(self, per_user: int, now: Callable[[], datetime] = utc_now) -> None:
+        self._per_user = per_user
+        self._now = now
+        self._day = now().date()
+        self._asked: Counter[UUID] = Counter()
+
+    def check(self, user_id: UUID) -> None:
+        self._start_new_day()
+        if self._asked[user_id] >= self._per_user:
+            raise DailyLimitError(
+                seconds_until_tomorrow(self._now()), "You have used all your AI answers for today."
+            )
+
+    def add(self, user_id: UUID) -> None:
+        self._start_new_day()
+        self._asked[user_id] += 1
+
+    def _start_new_day(self) -> None:
+        today = self._now().date()
+        if today != self._day:
+            self._day = today
+            self._asked.clear()
+
+
+def seconds_until_tomorrow(now: datetime) -> int:
+    midnight = datetime.combine(now.date() + timedelta(days=1), time.min, tzinfo=now.tzinfo)
+    return int((midnight - now).total_seconds()) + 1
 
 
 def _estimate(call: AiCall) -> Decimal:

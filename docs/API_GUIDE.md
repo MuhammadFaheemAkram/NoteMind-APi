@@ -64,6 +64,8 @@ curl $SERVER/api/v1/auth/register \
 
 The status is 201. A name has 1 to 50 characters, a password 8 to 128. An email works once: a second time gives 409 with `EMAIL_TAKEN`.
 
+The server on the internet is only for friends. There the body also needs an `invite_code`, and a missing or wrong one gives 422 with `WRONG_INVITE_CODE`. A server without a code ignores the field, so an app can always show it.
+
 ### `POST /api/v1/auth/login`
 
 ```bash
@@ -351,7 +353,7 @@ curl -N $SERVER/api/v1/ask \
 ```
 
 ```text
-data: {"sources": [{"local_id": "81bc", "title": "Laptop", "snippet": "Nayi battery service centre se 32,000 ki hai, 6 months warranty. Online 24,000 ki, lekin warranty nahi.", "project": null, "n": 1}, {"local_id": "7f3a", "title": "Client call", "snippet": "Login ke liye OTP use karenge, password (پاس ورڈ) nahi. Friday tak API ready karni hai. Logo Bilal se lena hai.", "project": null, "n": 2}, {"local_id": "devjourney.ebde93922f671ac1", "title": "Tombstones", "snippet": "A deleted row stays as a mark, so that other phones hear about it.", "project": "devjourney", "n": 3}]}
+data: {"sources": [{"local_id": "81bc", "title": "Laptop", "snippet": "Nayi battery service centre se 32,000 ki hai, 6 months warranty. Online 24,000 ki, lekin warranty nahi.", "project": null, "n": 1}, {"local_id": "7f3a", "title": "Client call", "snippet": "Login ke liye OTP use karenge, password (پاس ورڈ) nahi. Friday tak API ready karni hai. Logo Bilal se lena hai.", "project": null, "n": 2}]}
 
 data: {"delta": "Service centre se 32,000 ki, "}
 
@@ -362,7 +364,8 @@ data: {"done": true, "id": "0b6f1c1e-7d0c-4a52-9a53-5d1f0c1f2a77"}
 
 - **`[1]`** in the text is the source with `n` 1. The sources are the notes that were found, not the ones that were used: show only those with a number in the text.
 - **Two sources** are usually written `[1][2]`. An AI writes this text, so also read `[1, 2]`, and leave out a number that is not in the sources.
-- **`project`** is null for a note of the user, and `local_id` opens it. Otherwise it is a learning note that is only on the server, so it can't be opened.
+- **`local_id`** opens the note. Only notes in the account are searched, never those of somebody else.
+- **`project`** is always null since 0.9.7. It stays for older apps, and a new app can ignore it.
 - **When the notes don't have the answer,** the text says so and has no `[1]`.
 - **`id`** is for the rating. When it is null, the answer could not be saved: hide the thumbs.
 
@@ -448,7 +451,7 @@ curl $SERVER/health
 ```json
 {
   "status": "ok",
-  "version": "0.9.6"
+  "version": "0.9.7"
 }
 ```
 
@@ -480,6 +483,7 @@ Every error before a stream starts has the same shape. Use `code` in the app. `d
 | 404 | `NOT_FOUND` | It is gone |
 | 409 | `TOO_MANY_NOTES` | The account is full. The user has to delete a note first |
 | 409 | `EMAIL_TAKEN` | Offer to log in instead |
+| 422 | `WRONG_INVITE_CODE` | Only at the sign up. Ask for the code again |
 | 422 | `WRONG_PASSWORD` | Only when deleting the account. Ask again |
 | 422 | `VALIDATION_ERROR` | A mistake in the app, or a text that is too long |
 | 429 | `TOO_MANY_REQUESTS` | Wait for the seconds in the header `Retry-After` |
@@ -505,6 +509,7 @@ The 502 errors only come from `/ai/tasks`. In a stream, the same codes come in t
 | Questions before this one, in `history` | 3, with answers of at most 10,000 characters |
 | Requests to `/ai/stream`, `/ai/tasks` and `/ask` | 15 in one minute, for all phones together |
 | Tries to log in | 5 in one minute for one email, and 20 for one address |
+| AI answers for one user | 50 a day, from `/ai/stream`, `/ai/tasks` and `/ask` together. After that: `DAILY_LIMIT_REACHED` |
 | AI cost | $0.25 a day. A new day starts at midnight UTC, 05:00 in Pakistan |
 
 A character is one Unicode code point. In Kotlin, `length` is the same or more, so it is safe. In Swift, use `unicodeScalars.count`, because `count` can be less.

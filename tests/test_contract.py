@@ -20,8 +20,10 @@ from uuid import UUID
 import httpx2
 import pytest
 from httpx2 import AsyncClient, Response
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
+from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.exceptions import AppError
 from app.main import app
@@ -305,6 +307,13 @@ async def too_many_notes(api: Api) -> Response:
 async def email_taken(api: Api) -> Response:
     await register(api)
     return await register(api)
+
+
+@case("errors/422_WRONG_INVITE_CODE.json")
+async def wrong_invite_code(api: Api) -> Response:
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(settings, "signup_code", SecretStr("another-code"))
+        return await api.send("POST", "/api/v1/auth/register", "register_with_code")
 
 
 @case("errors/422_WRONG_PASSWORD.json")

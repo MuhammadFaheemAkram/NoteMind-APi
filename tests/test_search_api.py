@@ -51,7 +51,7 @@ async def ask(client: AsyncClient, auth: dict[str, str], query: str, **more: obj
     return await client.post("/api/v1/search", headers=auth, json=body)
 
 
-async def test_finds_my_notes_and_the_library(
+async def test_finds_only_my_notes(
     client: AsyncClient,
     auth: dict[str, str],
     db: AsyncSession,
@@ -69,11 +69,11 @@ async def test_finds_my_notes_and_the_library(
     assert response.status_code == 200
     body = response.json()
     assert body["found_by"] == "meaning"
-    mine, library = body["results"]
-    assert (mine["title"], mine["project"], library["project"]) == ("Zara", None, "devjourney")
+    [mine] = body["results"]  # not the learning notes, which belong to nobody
+    assert (mine["title"], mine["project"]) == ("Zara", None)
     assert mine["snippet"].startswith("Birthday cake order")
     assert mine["snippet"].endswith("order…")
-    assert set(library) == {"local_id", "title", "snippet", "project"}
+    assert set(mine) == {"local_id", "title", "snippet", "project"}
     ours = [record for record in caplog.records if record.name.startswith("app")]
     assert ours and "Private" not in "".join(record.getMessage() for record in ours)
 

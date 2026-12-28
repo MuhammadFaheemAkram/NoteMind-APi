@@ -24,7 +24,7 @@ class Match:
 
 
 def _of(user_id: UUID | None, device_id: str) -> ColumnElement[bool]:
-    # `is_not_distinct_from`, because the notes of the library have no user, and NULL = NULL is
+    # `is_not_distinct_from`, because the notes of the evals have no user, and NULL = NULL is
     # not true.
     return and_(Note.user_id.is_not_distinct_from(user_id), Note.device_id == device_id)
 
@@ -37,11 +37,10 @@ def _for_the_ai() -> ColumnElement[bool]:
 
 
 def _readable(user_id: UUID | None, device_ids: Collection[str]) -> ColumnElement[bool]:
-    """Notes of this user, and those of nobody, such as the library. Never of somebody else."""
-    mine_or_nobodys = Note.user_id.is_(None)
-    if user_id is not None:
-        mine_or_nobodys |= Note.user_id == user_id
-    return and_(Note.device_id.in_(device_ids), mine_or_nobodys, _for_the_ai())
+    """Only the notes of this user. Without a user, only the notes of the evals."""
+    return and_(
+        Note.device_id.in_(device_ids), Note.user_id.is_not_distinct_from(user_id), _for_the_ai()
+    )
 
 
 class NoteRepository:
@@ -101,8 +100,8 @@ class NoteRepository:
         waiting = select(Note).where(Note.indexed_at.is_(None), _for_the_ai())
         return list(await self._db.scalars(waiting.order_by(func.random()).limit(limit)))
 
-    async def count_waiting(self, device_id: str) -> int:
-        waiting = select(func.count()).where(Note.device_id == device_id, Note.indexed_at.is_(None))
+    async def count_waiting(self, user_id: UUID | None, device_id: str) -> int:
+        waiting = select(func.count()).where(_of(user_id, device_id), Note.indexed_at.is_(None))
         return await self._db.scalar(waiting) or 0
 
     async def save_chunks(

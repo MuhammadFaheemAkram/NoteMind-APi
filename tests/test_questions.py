@@ -30,7 +30,7 @@ async def ask(question: str = "Cake kab?", history: tuple[Turn, ...] = ()) -> di
     async with SessionLocal() as session:
         search = SearchService(session, FakeEmbedder(), DailyBudget(Decimal(1)))
         service = AskService(session, search, FakeAi())
-        events = await service.ask(question, ACCOUNT, history, user_id=USER_ID)
+        events = await service.ask(question, [ACCOUNT], history, user_id=USER_ID)
         return [event async for event in events][-1]
 
 

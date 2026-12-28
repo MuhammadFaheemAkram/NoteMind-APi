@@ -20,16 +20,6 @@ async def get_budget(request: Request) -> DailyBudget:
     return request.app.state.budget
 
 
-async def get_ai(request: Request, budget: Annotated[DailyBudget, Depends(get_budget)]) -> AiClient:
-    """The AI, when it is set up, there is money left for today, and nobody asks too fast."""
-    ai: AiClient | None = request.app.state.ai
-    if ai is None:
-        raise AiUnavailableError("The AI is not set up on this server.")
-    budget.check()
-    request.app.state.rate_limit.check()
-    return ai
-
-
 async def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -49,6 +39,23 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+async def get_ai(
+    request: Request, user: CurrentUser, budget: Annotated[DailyBudget, Depends(get_budget)]
+) -> AiClient:
+    """The AI, when it is set up, there is something left for today, and nobody asks too fast."""
+    state = request.app.state
+    if state.ai is None:
+        raise AiUnavailableError("The AI is not set up on this server.")
+    budget.check()
+    # Before the limit for everybody: who has nothing left must not take the places of others.
+    state.user_limit.check(user.id)
+    state.rate_limit.check()
+    state.user_limit.add(user.id)
+    return state.ai
+
+
 Budget = Annotated[DailyBudget, Depends(get_budget)]
 Ai = Annotated[AiClient, Depends(get_ai)]
 Db = Annotated[AsyncSession, Depends(get_db)]

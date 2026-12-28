@@ -95,7 +95,7 @@ async def test_a_failure_is_the_last_event(
 async def test_the_database_is_free_while_the_answer_comes(db: AsyncSession) -> None:
     async with SessionLocal() as session:
         search = SearchService(session, FakeEmbedder(), DailyBudget(Decimal(1)))
-        events = await AskService(session, search, FakeAi()).ask("Cake kab?", ACCOUNT)
+        events = await AskService(session, search, FakeAi()).ask("Cake kab?", [ACCOUNT])
 
         assert not session.in_transaction()
         assert [event async for event in events][-1]["done"] is True

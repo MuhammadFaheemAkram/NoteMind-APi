@@ -20,7 +20,7 @@ ACCOUNT = "account"
 class Note(Base):
     """
     A note that is saved in an account. This is the original, and phones only have a copy to read.
-    Also the imported learning notes, and the made-up notes of the evals.
+    Also the notes of the evals, which belong to nobody, so no user can find them.
     """
 
     __tablename__ = "notes"
@@ -30,7 +30,7 @@ class Note(Base):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
-    # Empty for notes that are not from an app: the library, and the made-up notes of the evals.
+    # Empty for the notes of the evals: the learning notes ("library") and the made-up ones.
     user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     # Where it is from: "account", "library" or "evals". Before phase 9.6 also the id of a phone.
     device_id: Mapped[str] = mapped_column(String(36))

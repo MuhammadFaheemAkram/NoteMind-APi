@@ -46,10 +46,11 @@ EXAMPLE = (
 async def ask(
     body: AskRequest, request: Request, user: CurrentUser, db: Db, budget: Budget, ai: Ai
 ) -> EventStreamResponse:
-    """Ask a question across the notes in the account and the learning notes."""
+    """Ask a question across all notes in the account."""
     search = SearchService(db, request.app.state.embedder, budget)
     history = [Turn(turn.question, turn.answer) for turn in body.history]
-    events = await AskService(db, search, ai).ask(body.question, ACCOUNT, history, user_id=user.id)
+    service = AskService(db, search, ai)
+    events = await service.ask(body.question, [ACCOUNT], history, user_id=user.id)
     return EventStreamResponse(events)
 
 

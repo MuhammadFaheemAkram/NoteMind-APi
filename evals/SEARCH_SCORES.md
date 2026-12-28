@@ -19,3 +19,6 @@ for at least 27 of 30. With so few questions, a difference of one or two can be 
 | 2026-12-27 | gemini-embedding-2 | equal notes in a fixed order | words | 19 of 30 | 13 | 12 of 17 | 7 of 13 |
 | 2026-12-27 | gemini-embedding-2 | equal notes in a fixed order | meaning | 28 of 30 | 24 | 17 of 17 | 11 of 13 |
 | 2026-12-27 | gemini-embedding-2 | equal notes in a fixed order | both | 27 of 30 | 20 | 16 of 17 | 11 of 13 |
+| 2026-12-29 | gemini-embedding-2 | only a user's own notes, the evals search as nobody | words | 19 of 30 | 13 | 12 of 17 | 7 of 13 |
+| 2026-12-29 | gemini-embedding-2 | only a user's own notes, the evals search as nobody | meaning | 28 of 30 | 24 | 17 of 17 | 11 of 13 |
+| 2026-12-29 | gemini-embedding-2 | only a user's own notes, the evals search as nobody | both | 27 of 30 | 20 | 16 of 17 | 11 of 13 |

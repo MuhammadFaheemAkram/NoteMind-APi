@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 import jwt
 import pytest
 from httpx2 import AsyncClient, Response
+from pydantic import SecretStr
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -237,3 +238,32 @@ async def test_nothing_private_in_the_log(
 async def test_who_needs_a_login(client: AsyncClient, db: AsyncSession) -> None:
     assert (await client.get(ME)).status_code == 401
     assert (await client.get(ME, headers=bearer(USER_ID))).json()["name"] == "Sara"
+
+
+@pytest.mark.parametrize(
+    ("code", "status"),
+    [("chai-aur-kitab", 201), (" chai-aur-kitab ", 201), ("wrong", 422), ("ä", 422), (None, 422)],
+)
+async def test_only_who_has_the_code_can_sign_up(
+    client: AsyncClient,
+    db: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+    code: str | None,
+    status: int,
+) -> None:
+    monkeypatch.setattr(settings, "signup_code", SecretStr("chai-aur-kitab"))
+
+    response = await register(client, invite_code=code)
+
+    assert response.status_code == status
+    if status == 422:
+        assert response.json()["code"] == "WRONG_INVITE_CODE"
+
+
+async def test_without_the_code_nobody_sees_who_has_an_account(
+    client: AsyncClient, db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await register(client)
+    monkeypatch.setattr(settings, "signup_code", SecretStr("chai-aur-kitab"))
+
+    assert (await register(client)).json()["code"] == "WRONG_INVITE_CODE"

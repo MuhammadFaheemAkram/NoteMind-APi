@@ -18,6 +18,7 @@ from app.core.database import SessionLocal
 from app.main import app, lifespan
 from app.schemas.ai import MOST_TURNS
 from app.services.ask_service import AskService
+from app.services.library import LIBRARY
 from app.services.search_service import SearchService
 
 
@@ -25,14 +26,15 @@ async def show_answer(question: str, phone: str, history: Sequence[Turn]) -> str
     started = time.perf_counter()
     async with SessionLocal() as db:
         search = SearchService(db, app.state.embedder, app.state.budget)
-        events = await AskService(db, search, app.state.ai).ask(question, phone, history)
+        service = AskService(db, search, app.state.ai)
+        events = await service.ask(question, [phone, LIBRARY], history)
     print(f"\n{question}")
     answer = ""
     async with aclosing(events):
         async for event in events:
             seconds = f"{time.perf_counter() - started:5.2f} s"
             for source in event.get("sources", []):
-                print(f"  [{source['n']}] {source['title']} ({source['project'] or 'mine'})")
+                print(f"  [{source['n']}] {source['title']}")
             answer += event.get("delta", "")
             if "delta" in event:
                 print(f"{seconds}  {event['delta']!r}")

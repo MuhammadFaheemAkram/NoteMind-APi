@@ -5,7 +5,7 @@ AI what was found, and save the answer so that it can be rated.
 
 import asyncio
 import logging
-from collections.abc import AsyncGenerator, Sequence
+from collections.abc import AsyncGenerator, Collection, Sequence
 from contextlib import aclosing
 from uuid import UUID
 
@@ -20,7 +20,6 @@ from app.models import Question
 from app.schemas.notes import without_nul
 from app.schemas.search import Source
 from app.services.ai_service import stream_events
-from app.services.library import LIBRARY
 from app.services.question_service import QuestionService
 from app.services.search_service import Hit, SearchService
 
@@ -39,14 +38,14 @@ class AskService:
     async def ask(
         self,
         question: str,
-        device_id: str,
+        device_ids: Sequence[str],
         history: Sequence[Turn] = (),
         *,
         user_id: UUID | None = None,
     ) -> AsyncGenerator[Event]:
         """The search is done when this returns, so without a database there is a real 503."""
         full = await self.complete(question, history)
-        hits = await self.find(full, device_id, user_id)
+        hits = await self.find(full, device_ids, user_id)
         await self._db.close()  # the answer takes seconds, and doesn't need the connection
         sources = [Source.numbered(number, hit) for number, hit in enumerate(hits, start=1)]
         return self._stream(
@@ -54,7 +53,7 @@ class AskService:
             as_pieces(hits),
             Question(
                 user_id=user_id,
-                device_id=device_id,
+                device_id=device_ids[0],
                 question=question,
                 full_question=full.text,
                 source_note_ids=[hit.note.id for hit in hits],
@@ -72,12 +71,12 @@ class AskService:
             return without_ai(question, history)
 
     async def find(
-        self, question: FullQuestion, device_id: str, user_id: UUID | None = None
+        self, question: FullQuestion, device_ids: Collection[str], user_id: UUID | None = None
     ) -> list[Hit]:
         """The notes that the AI gets."""
         _, hits = await self._search.search(
             *question.searches,
-            device_ids=[device_id, LIBRARY],
+            device_ids=device_ids,
             limit=NOTES,
             user_id=user_id,
         )

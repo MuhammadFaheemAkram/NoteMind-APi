@@ -1,6 +1,7 @@
 """Accounts and logins. In the style of my other APIs."""
 
 import logging
+import secrets
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -8,7 +9,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.exceptions import EmailTakenError, UnauthorizedError, WrongPasswordError
+from app.core.exceptions import (
+    EmailTakenError,
+    UnauthorizedError,
+    WrongInviteCodeError,
+    WrongPasswordError,
+)
 from app.core.security import (
     create_access_token,
     hash_password,
@@ -34,6 +40,9 @@ class AuthService:
 
     async def register(self, request: RegisterRequest) -> SessionResponse:
         """A new account is logged in at once."""
+        # First, so that nobody without the code can find out who has an account.
+        if not _is_invited(request.invite_code):
+            raise WrongInviteCodeError("The invitation code is wrong.")
         if await self._users.get_by_email(request.email) is not None:
             raise EmailTakenError("There is already an account with this email.")
         await self._db.commit()  # hashing takes a moment, and doesn't need the connection
@@ -114,6 +123,13 @@ class AuthService:
             refresh_expires_in=int(lifetime.total_seconds()),
             user=UserOut.model_validate(user),
         )
+
+
+def _is_invited(code: str | None) -> bool:
+    if settings.signup_code is None or not settings.signup_code.get_secret_value():
+        return True
+    right = settings.signup_code.get_secret_value()
+    return secrets.compare_digest((code or "").strip().encode(), right.encode())
 
 
 def _now() -> datetime:

@@ -33,6 +33,9 @@ class RegisterRequest(BaseModel):
     name: Name
     email: Email
     password: Password
+    invite_code: str | None = Field(
+        default=None, max_length=100, description="Needed when this server is only for friends."
+    )
 
 
 class LoginRequest(BaseModel):

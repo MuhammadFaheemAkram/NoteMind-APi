@@ -1,5 +1,6 @@
 """
-Import learning notes as the library, and index them. Uses the real Gemini and the real database.
+Import learning notes for the evals, and index them. Uses the real Gemini and the real database.
+No user can find them. For notes that can be seen in the app, use scripts/seed_demo_user.py.
 On the free tier, import only files that are already public.
 
     python -m scripts.import_library devjourney=../devjourney-api/docs/LEARNING_NOTES.md
@@ -12,6 +13,7 @@ import asyncio
 import re
 from datetime import UTC, datetime
 from pathlib import Path
+from uuid import UUID
 
 from app.core.database import SessionLocal
 from app.main import app, lifespan
@@ -43,12 +45,12 @@ async def main() -> None:
         await wait_until_indexed(LIBRARY)
 
 
-async def wait_until_indexed(device_id: str) -> None:
+async def wait_until_indexed(device_id: str, user_id: UUID | None = None) -> None:
     """The indexer tries again by itself when Gemini is busy. Its log says why it waits."""
     before = -1
     while True:
         async with SessionLocal() as db:
-            waiting = await NoteRepository(db).count_waiting(device_id)
+            waiting = await NoteRepository(db).count_waiting(user_id, device_id)
         if waiting != before:
             print(f"{waiting} notes left to index")
         if waiting == 0:

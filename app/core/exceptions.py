@@ -46,6 +46,11 @@ class WrongPasswordError(AppError):
     code = "WRONG_PASSWORD"
 
 
+class WrongInviteCodeError(AppError):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    code = "WRONG_INVITE_CODE"
+
+
 class EmailTakenError(AppError):
     status_code = status.HTTP_409_CONFLICT
     code = "EMAIL_TAKEN"
@@ -87,8 +92,10 @@ class DailyLimitError(AppError):
     status_code = status.HTTP_429_TOO_MANY_REQUESTS
     code = "DAILY_LIMIT_REACHED"
 
-    def __init__(self, retry_after_seconds: int) -> None:
-        super().__init__("The AI has reached its limit for today.")
+    def __init__(
+        self, retry_after_seconds: int, message: str = "The AI has reached its limit for today."
+    ) -> None:
+        super().__init__(message)
         self.retry_after_seconds = retry_after_seconds
         self.headers = {"Retry-After": str(retry_after_seconds)}
 

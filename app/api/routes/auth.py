@@ -30,6 +30,11 @@ def limit_of(request: Request) -> LoginLimit:
     status_code=status.HTTP_201_CREATED,
     responses={
         409: {"model": ErrorResponse, "description": "The email has an account (`EMAIL_TAKEN`)."},
+        422: {
+            "model": ErrorResponse,
+            "description": "The invitation code is wrong (`WRONG_INVITE_CODE`), or a field is "
+            "invalid.",
+        },
         429: TOO_MANY,
     },
 )

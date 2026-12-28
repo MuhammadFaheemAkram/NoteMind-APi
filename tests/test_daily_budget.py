@@ -1,11 +1,12 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from uuid import uuid4
 
 import pytest
 
 from app.ai.client import AiCall, CallEnd
 from app.core.exceptions import DailyLimitError
-from app.services.daily_budget import DailyBudget
+from app.services.daily_budget import DailyBudget, DailyUserLimit
 
 
 class Clock:
@@ -65,3 +66,20 @@ def test_a_stopped_call_is_estimated() -> None:
 def test_zero_switches_the_ai_off() -> None:
     with pytest.raises(DailyLimitError):
         DailyBudget(Decimal(0), now=Clock()).check()
+
+
+def test_each_user_has_an_own_day() -> None:
+    clock = Clock()
+    sara, bilal = uuid4(), uuid4()
+    limit = DailyUserLimit(2, now=clock)
+    limit.add(sara)
+    limit.check(sara)
+    limit.add(sara)
+
+    with pytest.raises(DailyLimitError) as error:
+        limit.check(sara)
+    limit.check(bilal)
+    assert error.value.headers == {"Retry-After": "3601"}
+
+    clock.now += timedelta(hours=1)
+    limit.check(sara)

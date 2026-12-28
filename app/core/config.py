@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     """Each attribute is read from the env variable with the same (upper-case) name."""
 
     app_name: str = "NoteMind API"
-    app_version: str = "0.9.6"  # the phase, shown in /docs and /health
+    app_version: str = "0.9.7"  # the phase, shown in /docs and /health
 
     # All business endpoints live under this prefix.
     api_v1_prefix: str = "/api/v1"
@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     logins_per_minute_per_email: int = Field(default=5, ge=1)
     logins_per_minute_per_address: int = Field(default=20, ge=1)
 
+    # With a code, only people who have it can sign up. Empty: everybody can.
+    signup_code: SecretStr | None = None
+    # For scripts/seed_demo_user.py only.
+    demo_user_password: SecretStr | None = None
+
     # Your own computer needs no password. Tables: `alembic upgrade head`.
     database_url: str = "postgresql+asyncpg://localhost:5432/notemind_db"
 
@@ -39,6 +44,8 @@ class Settings(BaseSettings):
 
     # For the AI endpoints together. Google's free tier takes about 15 calls a minute.
     ai_requests_per_minute: int = Field(default=15, ge=1)
+    # So that one user can't use up the free tier, about 500 calls a day for everybody.
+    ai_requests_per_user_per_day: int = Field(default=50, ge=1)
 
     # LOG_JSON=true for servers (one JSON object per line).
     log_level: str = "INFO"

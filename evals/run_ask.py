@@ -21,6 +21,7 @@ from app.core.config import settings
 from app.core.database import SessionLocal
 from app.main import app, lifespan
 from app.services.ask_service import AskService, as_pieces
+from app.services.library import LIBRARY
 from app.services.search_service import SearchService
 from evals.ask_answers import FILE, AskAnswer, AskRun, load, save
 from evals.ask_questions import AskQuestion, check_ask_answer, load_ask_questions
@@ -35,7 +36,7 @@ async def answer(question: AskQuestion) -> AskAnswer:
             service = AskService(db, search, app.state.ai)
             # Not service.complete: it hides a failure, and we would score something else.
             full = await complete_question(app.state.ai, question.text, question.history)
-            hits = await service.find(full, MINE)
+            hits = await service.find(full, [MINE, LIBRARY])
         pieces = stream_answer_from_notes(app.state.ai, as_pieces(hits), full.text)
         async with aclosing(pieces):
             text = "".join([piece async for piece in pieces]).strip()

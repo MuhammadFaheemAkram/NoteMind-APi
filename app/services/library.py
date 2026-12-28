@@ -1,6 +1,7 @@
 """
-Learning notes from my other projects, imported as notes of a pretend phone called "library".
-One Markdown file for each project, and one note for each heading in it.
+Learning notes from my other projects: one Markdown file for each project, and one note for each
+heading in it. The evals search a copy that belongs to nobody, called "library", so their scores
+don't change when somebody edits the notes of the demo user (scripts/seed_demo_user.py).
 """
 
 import hashlib

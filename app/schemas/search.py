@@ -3,7 +3,6 @@ from typing import Annotated, Self
 from pydantic import BaseModel, BeforeValidator, Field, StringConstraints
 
 from app.schemas.notes import without_nul
-from app.services.library import LIBRARY
 from app.services.search_service import FoundBy, Hit
 
 SNIPPET_LENGTH = 200
@@ -25,8 +24,9 @@ class SearchResult(BaseModel):
     title: str
     snippet: str = Field(description="The start of the part that fits best, on one line.")
     project: str | None = Field(
-        description="Null for a note of the user. Otherwise a learning note of this project, "
-        "which is only on the server."
+        default=None,
+        description="Always null since 0.9.7, because only the notes of the user are searched. "
+        "It stays for older apps.",
     )
 
     @classmethod
@@ -37,7 +37,6 @@ class SearchResult(BaseModel):
             local_id=note.local_id,
             title=note.title,
             snippet=text if len(text) <= SNIPPET_LENGTH else text[:SNIPPET_LENGTH].rstrip() + "…",
-            project=note.local_id.split(".")[0] if note.device_id == LIBRARY else None,
         )
 
 

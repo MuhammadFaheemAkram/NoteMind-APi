@@ -25,7 +25,7 @@ from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
 from app.core.middleware import RequestContextMiddleware
 from app.services.call_log import CallLog
-from app.services.daily_budget import DailyBudget
+from app.services.daily_budget import DailyBudget, DailyUserLimit
 from app.services.indexer import Indexer
 from app.services.rate_limit import LoginLimit, RateLimit
 
@@ -94,6 +94,7 @@ app = FastAPI(
 # Set at startup, when there is a key.
 app.state.ai = app.state.embedder = app.state.indexer = None
 app.state.budget = DailyBudget(settings.daily_limit_usd)
+app.state.user_limit = DailyUserLimit(settings.ai_requests_per_user_per_day)
 app.state.rate_limit = RateLimit(settings.ai_requests_per_minute)
 app.state.login_limit = LoginLimit(
     settings.logins_per_minute_per_email, settings.logins_per_minute_per_address

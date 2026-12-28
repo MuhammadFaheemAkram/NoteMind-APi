@@ -52,8 +52,8 @@ class SearchService:
     ) -> tuple[FoundBy, list[Hit]]:
         """
         The best note comes first, and each note comes once. Several questions are the same one
-        in other words: a note that is high for all of them wins. Without a user, only notes
-        that belong to nobody are found.
+        in other words: a note that is high for all of them wins. Only notes of this user are
+        found, and without a user only those of the evals.
         """
         embeddings = await self._try_embed(questions)
         if embeddings is None:

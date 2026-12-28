@@ -19,7 +19,7 @@ Play these with status 200 and `Content-Type: text/event-stream; charset=utf-8`.
 | `streams/summary.sse` | `POST /api/v1/ai/stream` with `requests/summary.json` | A normal answer. A piece can end inside a word, and `\n` starts a new line |
 | `streams/ask_one_note.sse` | the same with `requests/ask_one_note.json` | A question about one note |
 | `streams/no_action_items.sse` | the same with `requests/action_items.json` | Only `done`: there is nothing to do, and the app says so in its own words |
-| `streams/ask.sse` | `POST /api/v1/ask` with `requests/ask.json` | The sources first, then the answer. Only `[1]` was used, and the last source is a learning note |
+| `streams/ask.sse` | `POST /api/v1/ask` with `requests/ask.json` | The sources first, then the answer. Only `[1]` was used |
 | `streams/ask_follow_up.sse` | the same with `requests/ask_follow_up.json` | A question that needs the one before it |
 | `streams/ask_not_in_notes.sse` | the same with `requests/ask_not_in_notes.json` | The notes don't have the answer. There are sources, but no `[1]`, so show none |
 | `streams/ask_not_saved.sse` | the same with `requests/ask.json` | `id` is null: hide the thumbs |
@@ -75,6 +75,7 @@ Each file has the `status`, the `headers` that matter, and the `body`.
 | `errors/404_NOT_FOUND.json` | Rating an answer that was deleted |
 | `errors/409_TOO_MANY_NOTES.json` | Saving a new note in an account that is full |
 | `errors/409_EMAIL_TAKEN.json` | Sign up with an email that has an account |
+| `errors/422_WRONG_INVITE_CODE.json` | Sign up with a wrong or missing `invite_code`, with `requests/register_with_code.json` |
 | `errors/422_WRONG_PASSWORD.json` | Deleting the account with a wrong password |
 | `errors/422_VALIDATION_ERROR.json` | A field is missing, too long or wrong |
 | `errors/429_DAILY_LIMIT_REACHED.json` | The AI has used up its money for today |
