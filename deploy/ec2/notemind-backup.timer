@@ -1,0 +1,13 @@
+# When notemind-backup.service runs. The next time: systemctl list-timers notemind-backup
+
+[Unit]
+Description=Daily backup of the NoteMind database
+
+[Timer]
+# 22:30 UTC is 03:30 in Pakistan.
+OnCalendar=*-*-* 22:30:00 UTC
+# Was the server off at that time? Then as soon as it is on again.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

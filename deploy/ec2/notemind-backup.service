@@ -1,0 +1,26 @@
+# ---------------------------------------------------------------------------
+# systemd unit: one backup of the NoteMind database (scripts/backup.py).
+# Started every day by notemind-backup.timer. By hand:
+#     sudo systemctl start notemind-backup && sudo ls -lh /var/backups/notemind
+#     sudo journalctl -u notemind-backup -n 20
+# ---------------------------------------------------------------------------
+
+[Unit]
+Description=Backup of the NoteMind database
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=notemind
+Group=notemind
+WorkingDirectory=/opt/notemind/notemind-api
+EnvironmentFile=/etc/notemind/notemind.env
+Environment=PATH=/usr/lib/postgresql/18/bin:/usr/bin:/bin
+ExecStart=/opt/notemind/notemind-api/.venv/bin/python -m scripts.backup /var/backups/notemind
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/backups/notemind

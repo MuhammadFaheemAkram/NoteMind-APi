@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------------------
+# systemd unit: NoteMind API (FastAPI)
+# Installed to /etc/systemd/system/ by deploy/ec2/setup_server.sh.
+#
+# ONE Uvicorn process, and never more: the indexing, the daily limits and the
+# calls per minute live in the memory of one process.
+#   --root-path /notemind          Nginx serves us at https://<domain>/notemind/
+#   --proxy-headers                trust X-Forwarded-For from Nginx (127.0.0.1),
+#                                  so the limit for guessing passwords counts the
+#                                  real address
+#   --timeout-graceful-shutdown 10 an answer that is still streaming may finish,
+#                                  but a restart doesn't wait for longer
+#
+#   sudo systemctl status notemind-api      is it running?
+#   sudo systemctl restart notemind-api     restart (deploy.sh does this)
+#   sudo journalctl -u notemind-api -f      follow the logs
+# ---------------------------------------------------------------------------
+
+[Unit]
+Description=NoteMind API (FastAPI)
+# Start only once the network is up (the API connects to Neon and to Gemini).
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Least privilege: a dedicated user with no login and no sudo, never root.
+User=notemind
+Group=notemind
+WorkingDirectory=/opt/notemind/notemind-api
+
+# SECRETS and app settings live outside the code, in a file only root and
+# the notemind group can read. See notemind.env.example.
+EnvironmentFile=/etc/notemind/notemind.env
+
+# PATH: so the commands come from the project's virtual environment.
+Environment=PATH=/opt/notemind/notemind-api/.venv/bin:/usr/local/bin:/usr/bin:/bin
+
+ExecStart=/opt/notemind/notemind-api/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8018 --root-path /notemind --proxy-headers --timeout-graceful-shutdown 10
+
+# Crashed? Start again after 3 s. (A clean `systemctl stop` is not a crash.)
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+# Hardening: even if someone found a bug that lets them run code inside the
+# app, they couldn't gain privileges, write to the system or read /home.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
