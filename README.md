@@ -30,6 +30,20 @@ uvicorn app.main:app --host 0.0.0.0 --port 8018
 
 `ipconfig getifaddr en0` prints the address of the Mac. Then http://ADDRESS:8018/health must open in the browser of the phone. Only do this in a network that you trust: without https, others in it could read the passwords and the notes.
 
+## A demo user
+
+Set `DEMO_USER_PASSWORD` in `.env`, then:
+
+```bash
+python -m scripts.seed_demo_user
+```
+
+`demo@notemind.app` then has 174 test notes: the 16 made-up ones of the evals and 158 learning notes from my other public projects. Run it again to put back what is missing, or with `--reset` to start again.
+
+## Put it online
+
+[docs/DEPLOY_EC2.md](docs/DEPLOY_EC2.md): the API on EC2, the database on Neon, and a backup every day.
+
 ## Check it
 
 ```bash
@@ -71,7 +85,7 @@ curl http://127.0.0.1:8018/api/v1/ai/tasks \
 
 ## Search the notes
 
-Finds the learning notes, and the notes in the account when the user has switched on "Ask my notes" (`PUT /me/ask-my-notes`). `found_by` is `meaning`, or `words` when the AI is not available:
+Finds the notes in the account, when the user has switched on "Ask my notes" (`PUT /me/ask-my-notes`). Never the notes of somebody else. `found_by` is `meaning`, or `words` when the AI is not available:
 
 ```bash
 curl http://127.0.0.1:8018/api/v1/search \
@@ -105,7 +119,7 @@ curl http://127.0.0.1:8018/api/v1/ask/$ID/rating \
 
 A saved answer has the text of notes in it. So it is deleted when one of its notes is deleted, and with `DELETE /notes`.
 
-`python -m scripts.ask "Mera BP kitna tha?"` does the same without a server, on the library and the made-up notes. With `--talk`, each question follows the last one.
+`python -m scripts.ask "Mera BP kitna tha?"` does the same without a server, on the notes of the evals. With `--talk`, each question follows the last one.
 
 ## Score the AI
 
@@ -135,6 +149,7 @@ python -m evals.grade_ask --check                   # does it agree with my mark
 
 - Every endpoint under `/api/v1` needs `Authorization: Bearer <access_token>`, except `/auth/...`. `/health` doesn't.
 - Passwords are saved as an Argon2 hash and refresh tokens as a SHA-256 hash. Notes and questions belong to a user, and are deleted with the account.
+- With a `SIGNUP_CODE` in `.env`, only people who have it can sign up. Each user has 50 AI answers a day (`AI_REQUESTS_PER_USER_PER_DAY`).
 - Somebody forgot the password? `python -m scripts.set_password friend@example.com` prints a new one.
 - Every error has the same shape: `detail`, `code` and `requestId`.
 - The text of a note is never logged, and no email or password either.
@@ -142,5 +157,5 @@ python -m evals.grade_ask --check                   # does it agree with my mark
 - Saving a note doesn't send it to Google. Only "Ask my notes" does, and switching it off deletes what was prepared.
 - New AI calls stop for the day after `DAILY_LIMIT_USD`. Every call is saved in `llm_calls`, so a restart goes on counting. Run only one server process.
 - After that, notes are split and indexed in the background. A note with an empty `indexed_at` is still waiting.
-- `python -m scripts.import_library name=file.md` imports learning notes, one for each heading, and `python -m scripts.search "question"` prints the closest pieces.
+- `python -m scripts.import_library name=file.md` imports learning notes for the evals, one for each heading. They belong to nobody, so no user finds them, and `python -m scripts.search "question"` prints the closest pieces.
 - `python -m evals.run_search --note "what changed"` scores three ways to search on 30 questions. `python -m evals.compare_models` tries an older embedding model on the same questions, and takes about two minutes on the free tier.

@@ -57,7 +57,7 @@ You record after a call:
 | **One written contract for all apps** | The apps come later, so mistakes in the API would be found late. Phase 7 fixes that with recorded answers that every app tests against. |
 | **New repo: `NoteMind-APi`** | Same naming and layers as your other APIs: route, service, repository, model |
 | **The server has the notes, and the phone keeps a copy to read** | Since phase 9.6. A lost phone loses no notes. New, edit and delete need a connection, so there is nothing to merge. Before that the phone was the truth. |
-| **All phones of an account have the same notes** | Since phase 9.6. A question searches the notes of the account plus your imported learning notes. |
+| **All phones of an account have the same notes** | Since phase 9.6. A question searches only the notes of the account. |
 | **The on-device engines stay** | They answer when you are offline |
 | **Accounts, from phase 9.5 on** | Some friends test the app, so everything belongs to a user. Until phase 9 there was one private access token. |
 | **Gemini, the same as OrderDesk** | You have already chosen it and written the code. See "What comes from OrderDesk" below. |
@@ -133,7 +133,7 @@ Android (Room)     iOS (SwiftData)     Flutter (drift, last)
 | `llm_calls` | purpose, model, input_tokens, output_tokens, cost_usd, duration_ms, ended, created_at |
 | `agent_runs` | id, steps, proposals, created_at (Phase 13) |
 
-`user_id`, `device_id` and `local_id` together are unique. Since phase 9.6 the notes of an account have the fixed `device_id` value `account`. `local_id` is stored as text, because Android and iOS use UUIDs and Flutter uses numbers. Imported learning notes use the fixed `device_id` value `library`.
+`user_id`, `device_id` and `local_id` together are unique. Since phase 9.6 the notes of an account have the fixed `device_id` value `account`. `local_id` is stored as text, because Android and iOS use UUIDs and Flutter uses numbers. The notes of the evals belong to nobody and use `library` and `evals`.
 
 ### Endpoints
 
@@ -443,38 +443,40 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 
 **Known limits:** a change on another phone is seen at the next login. When a note is changed on two phones, the last one wins.
 
-**Done when:** I remove the app, install it again, log in, and all my notes are there. (Done on the emulator, still open on my phone.)
+**Done when:** I remove the app, install it again, log in, and all my notes are there. (Done on the emulator. On my phone, the first login took the notes on it into the account.)
 
 ### Phase 9.7. The server on Amazon EC2
 
-**Repo:** this one first, then a small change in NoteMind-Android. **Comes before phase 10**, so the iOS app is built against the real address. Not started.
+**Repo:** this one first, then a small change in NoteMind-Android. **Comes before phase 10**, so the iOS app is built against the real address. **Everything is built, and the server is not set up yet.**
 
-**The parts:** the API runs on EC2, the database is PostgreSQL on Render, and the apps reach it over https.
+**The parts:** the API runs on EC2 next to my other APIs, the database is PostgreSQL on Neon (my decision, as in my other projects, and not Render), and the apps reach it over https. The steps are in `docs/DEPLOY_EC2.md`.
 
-**1. Database on Render**
+**1. Whose notes are searched**
 
-- [ ] A PostgreSQL database in the Render region closest to the EC2 server. Every request asks the database, so distance makes each answer slower.
-- [ ] Choose the plan. A free database stops after 30 days and is deleted 14 days later, so it is only good for a trial. Check the price of the paid plan first.
-- [ ] Let in only the fixed IP address of the EC2 server (and my own while I set it up). By default any address may try to log in.
-- [ ] An encrypted connection. Our driver (`asyncpg`) wants `ssl=require` in the address, not `sslmode=require`.
-- [ ] `alembic upgrade head`, which also switches pgvector on, then import the 158 learning notes again. For a trial only: a free database would lose the notes of my friends after 44 days.
+- [x] Everybody finds only their own notes. The learning notes are no longer searched for all users.
+- [x] A demo user, `demo@notemind.app`, has all test notes: the 16 made-up ones and the 158 learning notes. `python -m scripts.seed_demo_user` makes it, on the Mac and on the server.
+- [x] The evals keep a copy of their own that belongs to nobody, so the scores don't change when somebody edits the demo notes.
 
-**2. API on EC2**
+**2. Database on Neon**
 
-- [ ] Deploy it like my other APIs, under `/notemind/`, as a service that starts again by itself
-- [ ] **One worker only.** The indexing, the daily limit and the calls per minute live in the memory of one process.
-- [ ] Nginx: `proxy_buffering off`, or streaming arrives all at once, and a read timeout longer than the slowest answer (35 seconds so far)
-- [ ] `uvicorn --proxy-headers`, so that the limit for guessing passwords sees the real address and not the one of Nginx
-- [ ] A domain name with https. A release build of the app refuses plain `http`.
-- [ ] A new `.env` on the server, with its own `JWT_SECRET_KEY` (not the one from my Mac), `LOG_JSON=true`, and `DAILY_LIMIT_USD` back to 0.25 if the key can cost money
-- [ ] Python 3.15 on the server, and enough free memory next to the other APIs (1 GB in total)
-- [ ] Section 12 has the older notes. They still count.
+- [ ] A Neon project in Frankfurt, close to the server. The free plan has no end date, 1 GB and pgvector.
+- [ ] The direct address, without `-pooler`, and encrypted with `PGSSLMODE=require`
+- [ ] `alembic upgrade head`, then the demo user
 
-**3. Ready for friends**
+**3. API on EC2**
 
-- [ ] Backups of the database, tested once by restoring one. From phase 9.6 on, the notes are only safe when the server is.
-- [ ] Only my friends can sign up: an invitation code in the `.env` of the server
-- [ ] A daily number of AI calls for each user, so that one friend can't use up the free tier (about 500 calls a day for everybody together)
+- [x] Scripts like those of Evently: setup, deploy, run one command. The path is `/notemind/`, the port 8018.
+- [x] **One process only**, `--proxy-headers`, and Nginx without buffering and with a read timeout of 120 seconds
+- [x] Every package exists for Python 3.15 on Linux
+- [ ] The code on GitHub, the setup on the server, and the secrets in `/etc/notemind/notemind.env`
+- [ ] Enough free memory next to the other APIs (`free -h`)
+
+**4. Ready for friends**
+
+- [x] A backup of the database every day, and 14 are kept. Restoring one works on the Mac.
+- [ ] Restore one backup from the server
+- [x] Only my friends can sign up: `SIGNUP_CODE`, and a field for it in the Android app
+- [x] 50 AI answers a day for each user, so that one friend can't use up the free tier (about 500 calls a day for everybody together)
 - [ ] The address of the server in the Android release build
 
 **Done when:** a release build on my phone, on mobile data and without the Mac, signs up, streams a summary, finds tasks and answers from my notes. After a restart of the server everything still works, and no text of a note is in its log.
@@ -589,11 +591,9 @@ By now the API is stable and two apps already use it, so this part should go qui
 
 ---
 
-## 12. Deployment notes (used in phase 9.7)
+## 12. Deployment
 
-- Deploy it like your other APIs, under `/notemind/`.
-- Nginx collects a response before sending it, so streaming would arrive all at once. Set `proxy_buffering off` for this location.
-- Check that your PostgreSQL has the pgvector extension. The standard `postgres` Docker image does not include it.
+See `docs/DEPLOY_EC2.md`.
 
 ---
 
