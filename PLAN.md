@@ -513,6 +513,8 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 - [ ] Show dates in the existing Tasks tab
 - [ ] Notes in the account with the same rules as Android (phase 9.6): fetch at the login, the server first, no two-way sync
 - [ ] Ask my notes screen, like the Android one
+- [ ] Delete the account in the app, because then the account has the notes
+- [ ] Another login on the same phone asks before it removes the notes, like on Android
 - [ ] Update README, SECURITY and the AI docs
 
 **Tests:** opening a database made by the old version, running extract twice with different wording, sync with no network, Ask view model states, and CI is green.
