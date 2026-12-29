@@ -447,7 +447,7 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 
 ### Phase 9.7. The server on Amazon EC2
 
-**Repo:** this one first, then a small change in NoteMind-Android. **Comes before phase 10**, so the iOS app is built against the real address. **Everything is built, and the server is not set up yet.**
+**Repo:** this one first, then a small change in NoteMind-Android. **Comes before phase 10**, so the iOS app is built against the real address. **The server is online.**
 
 **The parts:** the API runs on EC2 next to my other APIs, the database is PostgreSQL on Neon (my decision, as in my other projects, and not Render), and the apps reach it over https. The steps are in `docs/DEPLOY_EC2.md`.
 
@@ -459,16 +459,16 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 
 **2. Database on Neon**
 
-- [ ] A Neon project in Frankfurt, close to the server. The free plan has no end date, 1 GB and pgvector.
-- [ ] The direct address, without `-pooler`, and encrypted with `PGSSLMODE=require`
-- [ ] `alembic upgrade head`, then the demo user
+- [x] A Neon project in the same region as the server (Sydney). The free plan has no end date, 1 GB and pgvector.
+- [x] The direct address, without `-pooler`, and encrypted with `PGSSLMODE=require`
+- [x] `alembic upgrade head`, then the demo user
 
 **3. API on EC2**
 
 - [x] Scripts like those of Evently: setup, deploy, run one command. The path is `/notemind/`, the port 8018.
 - [x] **One process only**, `--proxy-headers`, and Nginx without buffering and with a read timeout of 120 seconds
 - [x] Every package exists for Python 3.15 on Linux
-- [ ] The code on GitHub, the setup on the server, and the secrets in `/etc/notemind/notemind.env`
+- [x] The code on GitHub, the setup on the server, and the secrets in `/etc/notemind/notemind.env`
 - [ ] Enough free memory next to the other APIs (`free -h`)
 
 **4. Ready for friends**
@@ -477,7 +477,7 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 - [ ] Restore one backup from the server
 - [x] Only my friends can sign up: `SIGNUP_CODE`, and a field for it in the Android app
 - [x] 50 AI answers a day for each user, so that one friend can't use up the free tier (about 500 calls a day for everybody together)
-- [ ] The address of the server in the Android release build
+- [x] The address of the server in the Android app
 
 **Done when:** a release build on my phone, on mobile data and without the Mac, signs up, streams a summary, finds tasks and answers from my notes. After a restart of the server everything still works, and no text of a note is in its log.
 
@@ -491,13 +491,14 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 
 **Repo:** NoteMind-iOS. **You learn:** `URLSession` streaming, errors in async streams.
 
+- [ ] Sign up and log in, with the tokens in the Keychain. It was planned for phase 11, but since phase 9.5 the server answers nothing without a login
 - [ ] Change `AIService` and `AIRepository.ask` to `AsyncThrowingStream`, and fix the callers and tests. Do this first, with the fake engine still in place.
 - [ ] `RemoteAIService` with `URLSession`, no library
 - [ ] A type that picks remote or on-device, created in `AppEnvironment`, and a choice in Settings
 - [ ] When offline, use the on-device engine and show which one answered
 - [ ] A broken answer is shown with Retry and is not saved as finished (trap 3)
 - [ ] Send the summary length setting as the maximum number of points
-- [ ] Server address and token in a config file that is not committed
+- [ ] Server address in a config file that is not committed
 
 **Tests:** the same contract files as Android, played through a custom `URLProtocol`, cancel stops the request, and all existing tests still pass.
 
@@ -510,7 +511,7 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 - [ ] Add date, date wording and quote to `GeneratedTaskEntity`
 - [ ] Match tasks by quote when running again, so ticked tasks stay ticked (trap 2)
 - [ ] Show dates in the existing Tasks tab
-- [ ] Login, and notes in the account with the same rules as Android (phase 9.6): fetch at the login, the server first, no two-way sync
+- [ ] Notes in the account with the same rules as Android (phase 9.6): fetch at the login, the server first, no two-way sync
 - [ ] Ask my notes screen, like the Android one
 - [ ] Update README, SECURITY and the AI docs
 

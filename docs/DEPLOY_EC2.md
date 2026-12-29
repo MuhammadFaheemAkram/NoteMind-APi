@@ -23,7 +23,7 @@ NoteMind runs on the same EC2 server as my other APIs, at its own path: `https:/
 
 ## The first time
 
-**1. A database on Neon.** Make a new project in the same region as the server (Frankfurt, `eu-central-1`), with PostgreSQL 18 or 17. The migration switches pgvector on. Copy the **direct** connection string, the one **without** `-pooler`: `pg_dump` needs it for the backups.
+**1. A database on Neon.** Make a new project in the same region as the server (mine is in Sydney, `ap-southeast-2`), with PostgreSQL 18 or 17. The migration switches pgvector on. Copy the **direct** connection string, the one **without** `-pooler`: `pg_dump` needs it for the backups.
 
 **2. The setup.** The code has to be on GitHub first.
 

@@ -4,7 +4,7 @@ Everything an app needs to use the NoteMind API. Every answer below is a file fr
 
 ## The basics
 
-- **Address:** `http://127.0.0.1:8018` on your own computer. The Android emulator reaches it at `http://10.0.2.2:8018`. A real phone on the same Wi-Fi uses the address of the computer: [the README](../README.md#build-an-app-with-it) says how. There is no server on the internet yet, so make the address a setting of the app. This is plain `http`, which both platforms block: allow it for this address in debug builds only.
+- **Address:** `http://127.0.0.1:8018` on your own computer. The Android emulator reaches it at `http://10.0.2.2:8018`. A real phone on the same Wi-Fi uses the address of the computer: [the README](../README.md#build-an-app-with-it) says how. The server on the internet ([how](DEPLOY_EC2.md)) has `https` and a path in its address, so make the address a setting of the app. The one on your computer is plain `http`, which both platforms block: allow it in debug builds only.
 - **Token:** every request needs `Authorization: Bearer <access_token>` from a login, except `/auth/...` and `GET /health`. See [Accounts](#accounts).
 - **`local_id`:** the id of a note in the app: 1 to 64 letters, digits, `.`, `_` or `-`.
 - **Times** have a time zone: `2027-03-03T10:15:00Z`. **Dates** are `2027-03-03`.
