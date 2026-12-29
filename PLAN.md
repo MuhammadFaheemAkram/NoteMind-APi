@@ -491,18 +491,18 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 
 **Repo:** NoteMind-iOS. **You learn:** `URLSession` streaming, errors in async streams.
 
-- [ ] Sign up and log in, with the tokens in the Keychain. It was planned for phase 11, but since phase 9.5 the server answers nothing without a login
-- [ ] Change `AIService` and `AIRepository.ask` to `AsyncThrowingStream`, and fix the callers and tests. Do this first, with the fake engine still in place.
-- [ ] `RemoteAIService` with `URLSession`, no library
-- [ ] A type that picks remote or on-device, created in `AppEnvironment`, and a choice in Settings
-- [ ] When offline, use the on-device engine and show which one answered
-- [ ] A broken answer is shown with Retry and is not saved as finished (trap 3)
-- [ ] Send the summary length setting as the maximum number of points
-- [ ] Server address in a config file that is not committed
+- [x] Sign up and log in, with the tokens in the Keychain. It was planned for phase 11, but since phase 9.5 the server answers nothing without a login
+- [x] Change `AIService` and `AIRepository.ask` to `AsyncThrowingStream`, and fix the callers and tests. Do this first, with the fake engine still in place.
+- [x] `RemoteAIService` with `URLSession`, no library
+- [x] A type that picks remote or on-device, created in `AppEnvironment`, and a choice in Settings
+- [x] When offline, use the on-device engine and show which one answered
+- [x] A broken answer is shown with Retry and is not saved as finished (trap 3)
+- [x] Send the summary length setting as the maximum number of points
+- [x] Server address in a config file that is not committed
 
 **Tests:** the same contract files as Android, played through a custom `URLProtocol`, cancel stops the request, and all existing tests still pass.
 
-**Done when:** summary, tasks and ask work on a real iPhone, Stop works, and airplane mode still gives an answer.
+**Done when:** summary, tasks and ask work in the iOS simulator, Stop works, and with the server off the device still gives an answer. (It said "a real iPhone" first. I have no paid Apple account, so iOS is only tested in the simulator.)
 
 ### Phase 11. Tasks, sync and Ask my notes on iOS (finish line)
 
@@ -519,7 +519,7 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 
 **Tests:** opening a database made by the old version, running extract twice with different wording, sync with no network, Ask view model states, and CI is green.
 
-**Final check on a real iPhone:** the same list as Android, plus VoiceOver.
+**Final check in the iOS simulator:** the same list as Android. The simulator has no VoiceOver and no airplane mode, so check the labels with Xcode's Accessibility Inspector, and switch the server off instead.
 
 **Done when:** the final check passes, and the same note gives equally good results in both apps.
 
