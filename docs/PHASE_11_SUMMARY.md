@@ -47,7 +47,7 @@ iOS had both before there was a server, and taking them away would make the app 
 
 ## Known limits
 
-- **A follow-up can get the old answer again.** The server first asks the AI to complete the question. When that takes over 5 seconds, it puts the old and the new question together, and the AI may answer the old one. The step was too slow for 5 of 8 questions on 29 December. It is on the server, so both apps have it. A fix needs the ask evals before and after.
+- **Fixed on 30 December, after this phase:** a follow-up could get the old answer again. The server first asks the AI to complete the question. When that takes over 5 seconds, it puts the old and the new question together, and the AI may answer the old one. The step was too slow for 5 of 8 questions on 29 December. It is on the server, so both apps have it until the next deploy. The scores of the fix are in `evals/ASK_SLOW_SCORES.md`.
 - The AI missed one task in one of five runs of the same note. That fits its score (95% found).
 - A change on another phone shows at the next login.
 - The real AI is on the free tier, so only made-up notes.

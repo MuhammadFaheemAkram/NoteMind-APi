@@ -26,7 +26,7 @@ Answer a question from all notes, with sources, and say so when the notes don't 
 3. The five best notes go to the AI, numbered. It answers from them only, with `[1]` after each fact.
 4. The answer is saved, and can be rated.
 
-When step 1 fails or needs more than 5 seconds, the search uses the plain question.
+When step 1 fails or needs more than 5 seconds, the search uses the plain question. Since 30 December a second call starts after 2 seconds, and a follow-up goes to the AI next to the conversation, not in one text with it (`evals/ASK_SLOW_SCORES.md`).
 
 ## What was built
 

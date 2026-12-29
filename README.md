@@ -136,13 +136,15 @@ The scores are saved in `evals/SCORES.md`. Tasks with dates are scored by code, 
 python -m evals.run_tasks --note "what changed"     # saved in evals/TASK_SCORES.md
 ```
 
-Answers from all notes are scored on the 34 questions in `evals/ask_questions.md`:
+Answers from all notes are scored on the 37 questions in `evals/ask_questions.md`:
 
 ```bash
 python -m evals.run_ask --note "what changed"       # about five minutes
 python -m evals.mark_ask                            # my marks for 15 of them
 python -m evals.grade_ask                           # a second AI marks them all
 python -m evals.grade_ask --check                   # does it agree with my marks?
+python -m evals.run_ask --slow --note "what changed"  # follow-ups when the first call is too slow
+python -m evals.grade_ask --slow
 ```
 
 ## Good to know

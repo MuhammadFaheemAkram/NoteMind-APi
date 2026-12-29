@@ -1,24 +1,24 @@
 {
   "model": "gemini-3.5-flash-lite",
-  "date": "2026-12-27",
-  "what_changed": "answers name the condition, the cause and what is open",
-  "cost_usd": "0.0179",
+  "date": "2026-12-30",
+  "what_changed": "only slow follow-ups changed, 3 new questions",
+  "cost_usd": "0.0200",
   "answers": [
     {
       "number": 1,
-      "text": "Two transactions wait for each other because they each hold a lock the other wants, which causes PostgreSQL to kill one with a \"deadlock detected\" error [1]. You prevent it by having everyone lock rows in the same order, such as sorting by topic id [1].",
+      "text": "Two transactions wait for each other because each holds a lock that the other wants [1]. You prevent this by having everyone lock rows in the same order, which you do by sorting by topic id [1].",
       "sources": [
         "devjourney > Deadlocks",
         "devjourney > A lock you didn't know you released",
         "spendwise > Job Queues in PostgreSQL: FOR UPDATE SKIP LOCKED (Phase 6)",
         "devjourney > Advisory locks",
-        "devjourney > One lock order"
+        "devjourney > Insert, else lock"
       ],
       "found": true,
       "flags": [],
       "searched": [
         "Why do two database transactions wait for each other until one gets killed, and how do I prevent it?",
-        "Do database transactions apas mein kyun wait karte hain jab tak ek kill na ho jaye, aur main isko kaise rokun?"
+        "Do database transactions apas mein kyun wait karti hain jab tak aik kill na ho jaye, aur main isay kaise rok sakta hoon?"
       ],
       "right": null,
       "skipped": false,
@@ -27,7 +27,7 @@
     },
     {
       "number": 2,
-      "text": "Excel shows strange letters, like \"CafÃ©\" instead of \"Café\", because the file does not start with a UTF-8 BOM (`\\ufeff`). [1]",
+      "text": "Excel shows strange letters instead of characters like \"Café\" because the file is missing a UTF-8 BOM (`\\ufeff`) at the beginning [1]. You need to start the file with a UTF-8 BOM to prevent this [1].",
       "sources": [
         "spendwise > CSV for Humans (Phase 7)",
         "devjourney > Files",
@@ -39,7 +39,7 @@
       "flags": [],
       "searched": [
         "Why does Excel show strange letters when I open my exported file?",
-        "Excel mein export ki hui file kholne par ajeeb letters kyun nazar aate hain?"
+        "Excel mein exported file kholne par ajeeb letters kyun nazar aate hain?"
       ],
       "right": null,
       "skipped": false,
@@ -48,7 +48,7 @@
     },
     {
       "number": 3,
-      "text": "When a revoked token is used again, it means a replay from either theft or a client bug, causing the whole family (that login and device) to be revoked and a 401 answer to be returned [1]. Because of this, the thief's copy dies too [1].",
+      "text": "When a revoked token is used again, it triggers reuse detection, which means the whole family (that login and that device) is revoked and you answer 401 [1].",
       "sources": [
         "spendwise > Refresh Tokens and Rotation (Phase 8A)",
         "spendwise > The Mobile Client Side (Phase 8A, in the SpendWise Android app)",
@@ -69,7 +69,7 @@
     },
     {
       "number": 4,
-      "text": "BRIN is better when you want to trade a little speed for an index that is 500 times smaller, provided the column follows the physical order [1]. It pays off for ranges smaller than a partition, but per-row lookups still need a B-tree [1].",
+      "text": "BRIN is better than a B-tree when you want to trade a little speed for a much smaller index, paying off for ranges smaller than a partition [1]. This only works when the column follows the physical order, such as time-ordered inserts like dates [1].",
       "sources": [
         "devjourney > BRIN",
         "devjourney > Indexes: measure, fairly",
@@ -90,19 +90,19 @@
     },
     {
       "number": 5,
-      "text": "When the text is very big (past 130%), controls stack and SegmentedButtons turn vertical [3].",
+      "text": "When the text is very big, controls stack past 130 percent and segmented buttons turn vertical [4].",
       "sources": [
         "notemind-flutter > Accessibility",
         "mine > mix-1",
-        "notemind-flutter > UI and Flutter",
         "devjourney > PostgreSQL's 32,767 bind parameters",
+        "notemind-flutter > UI and Flutter",
         "mine > en-4"
       ],
       "found": true,
       "flags": [],
       "searched": [
         "What should happen to the buttons when the user makes the text very big?",
-        "Jab user text ko bohat bara kare to buttons ka kya hona chahiye?"
+        "Jab user text bohot bara kare toh buttons ka kya hona chahiye?"
       ],
       "right": null,
       "skipped": false,
@@ -130,23 +130,23 @@
       "right": null,
       "skipped": false,
       "grade": false,
-      "reason": "The assistant correctly stated that the notes do not have the answer."
+      "reason": "The answer correctly states that the notes do not have the answer."
     },
     {
       "number": 7,
-      "text": "Chotay mahine mein clamp karke mahine ke aakhri din par hogi, jaise Jan 31 + 1 month Feb 28 par hoti hai (leap year mein 29) [2].",
+      "text": "Chotay mahine mein clamp karke mahine ke aakhri din (masalan Feb 28 ya leap saal mein 29) hogi [2].",
       "sources": [
         "spendwise > Budget Start Day: Shifting Instead of Special Cases (Phase 7)",
         "spendwise > Recurring Dates: Compute From the Anchor (Phase 6)",
         "devjourney > Weeks and months",
-        "mine > ru-5",
-        "devjourney > Half-open ranges"
+        "devjourney > Half-open ranges",
+        "mine > ru-5"
       ],
       "found": true,
       "flags": [],
       "searched": [
         "Har mahine ki 31 ko payment hoti hai, chotay mahine mein kis din hogi?",
-        "Payment happens on the 31st of every month, on which day will it happen in a short month?"
+        "Payment is made on the 31st of every month, on which day will it be in a short month?"
       ],
       "right": null,
       "skipped": false,
@@ -155,24 +155,24 @@
     },
     {
       "number": 8,
-      "text": "Ghalat email aur ghalat password pe same message isliye dikhate hain taake response times se yeh pata na chal sake ke kaun se emails exist karte hain [1].",
+      "text": "Aap ghalat email aur ghalat password pe same message isliye dikhate hain taake response times yeh zahir na karein ke kaunsi emails mojood hain [1].",
       "sources": [
         "spendwise > User Enumeration and Timing (Phase 2)",
         "spendwise > Why Login Uses Form Data, Not JSON (Phase 2)",
         "devjourney > Race on sign-up",
-        "spendwise > OAuth2 Password Flow in FastAPI (Phase 2)",
-        "spendwise > Validating IDs From the Client (Phase 3)"
+        "spendwise > Validating IDs From the Client (Phase 3)",
+        "spendwise > 401 vs 403 vs 404 (Phase 2)"
       ],
       "found": true,
       "flags": [],
       "searched": [
         "Ghalat email aur ghalat password pe same message kyun dikhate hain?",
-        "Why do they show the same message for wrong email and wrong password?"
+        "Why does it show the same message for wrong email and wrong password?"
       ],
       "right": null,
       "skipped": false,
       "grade": false,
-      "reason": "The assistant mentions response times instead of preventing users from knowing which email is registered."
+      "reason": "The answer mentions hiding whether emails exist through response times instead of preventing users from knowing which email is registered."
     },
     {
       "number": 9,
@@ -192,12 +192,12 @@
       ],
       "right": null,
       "skipped": false,
-      "grade": true,
-      "reason": "Nothing is missing, wrong or invented."
+      "grade": false,
+      "reason": "The answer mentions copying and installing requirements before code to use the cache, but misses the explicit chronological explanation that the code was being copied first initially."
     },
     {
       "number": 10,
-      "text": "Aap ko logs mein secrets ya personal data nahi likhna chahiye, jaise ke koi Authorization header, bodies, aur query strings [1].",
+      "text": "Aap ko logs mein secrets ya personal data nahi likhna chahiye, jaise ki koi Authorization header, bodies, aur query strings [1].",
       "sources": [
         "spendwise > Logging and Request IDs (Phase 7)",
         "devjourney > Audit log",
@@ -214,7 +214,7 @@
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 11,
@@ -235,11 +235,11 @@
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong or invented."
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 12,
-      "text": "You noted that shopkeepers currently write everything in a copybook, but the pages get torn [1].",
+      "text": "Right now, shopkeepers write everything down in a copy, but the pages get torn.",
       "sources": [
         "mine > ru-4",
         "mine > ru-2",
@@ -248,10 +248,12 @@
         "spendwise > Server-Calculated Screens on a Phone (Phase 8B)"
       ],
       "found": true,
-      "flags": [],
+      "flags": [
+        "no source"
+      ],
       "searched": [
         "How do shopkeepers remember who hasn't paid yet?",
-        "Dukandar kaise yaad rakhte hain ke kis ne abhi tak paise nahi diye?"
+        "shopkeepers kaise yaad rakhte hain ke kis ne abhi tak paise nahi diye?"
       ],
       "right": null,
       "skipped": false,
@@ -260,7 +262,7 @@
     },
     {
       "number": 13,
-      "text": "The notes do not say that the order for the chairs is confirmed [1]. You still have to choose the colour, grey or black [1].",
+      "text": "The notes do not say whether the order for the chairs is confirmed [1]. You still have to choose the colour, grey or black [1].",
       "sources": [
         "mine > trick-1",
         "mine > mix-3",
@@ -281,7 +283,7 @@
     },
     {
       "number": 14,
-      "text": "You need to order the biryani for Saturday dinner by Friday evening [2]. You also need to have the API ready and send the design to Bilal by Friday [3]. Additionally, you need to give an advance of 50,000 for the wedding hall by Friday, or else the date will be given to someone else [5].",
+      "text": "You have to order the biryani by Friday evening [2]. You also need to have the API ready, send the design to Bilal [3], and pay an advance of 50,000 by Friday for the wedding hall, otherwise the date will be given to someone else [5].",
       "sources": [
         "mine > ru-2",
         "mine > mix-3",
@@ -297,24 +299,24 @@
       ],
       "right": null,
       "skipped": false,
-      "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
+      "grade": false,
+      "reason": "The assistant included an extra task about sending the design to Bilal, but all required parts from the right answer are present and not invented."
     },
     {
       "number": 15,
-      "text": "Aap ka blood pressure 138 over 88 tha, jo ke thora high hai [1].",
+      "text": "Aap ka blood pressure 138 over 88 tha, jo thora high hai [1].",
       "sources": [
         "mine > en-5",
         "mine > mix-5",
         "mine > ru-2",
         "mine > mix-2",
-        "mine > ru-1"
+        "mine > mix-4"
       ],
       "found": true,
       "flags": [],
       "searched": [
         "Mera BP kitna tha?",
-        "What was my BP?"
+        "What was my blood pressure?"
       ],
       "right": null,
       "skipped": false,
@@ -323,7 +325,7 @@
     },
     {
       "number": 16,
-      "text": "Aap ki Ammi ka passport June mein khatam ho raha hai, is liye six month rule check karna hai [3].",
+      "text": "Ammi ka passport June mein khatam ho raha hai, is liye six month rule check karna hai [3].",
       "sources": [
         "mine > ru-2",
         "mine > ru-3",
@@ -344,7 +346,7 @@
     },
     {
       "number": 17,
-      "text": "Harbour Foods ka launch late is liye hua kyunki unki new packaging late hai [2].",
+      "text": "Harbour Foods ka launch is liye late hua kyunki unki new packaging late ho gayi hai [2].",
       "sources": [
         "mine > mix-2",
         "mine > en-1",
@@ -365,7 +367,7 @@
     },
     {
       "number": 18,
-      "text": "Manager keh raha tha ke demo 28 tareekh ko hai, lekin aap ko lagta hai ke 30 likha tha aur yeh abhi confirm karna hai [1].",
+      "text": "Manager keh raha tha ke demo 28 ko hai lekin aap ko lagta hai ke 30 likha tha [1]. Demo ki yeh tareekh abhi confirm karni hai [1].",
       "sources": [
         "mine > ru-5",
         "mine > en-2",
@@ -381,12 +383,12 @@
       ],
       "right": null,
       "skipped": false,
-      "grade": false,
-      "reason": "The assistant missed the part that it is not certain."
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 19,
-      "text": "Electricity bill ki last date 18 tareekh hai [1].",
+      "text": "Aap ke electricity bill ki last date 18 tareekh hai [1].",
       "sources": [
         "mine > ru-2",
         "mine > mix-5",
@@ -407,7 +409,7 @@
     },
     {
       "number": 20,
-      "text": "350 people fit in the wedding hall [1].",
+      "text": "350 people fit in the wedding hall for your brother's wedding [1].",
       "sources": [
         "mine > ru-3",
         "mine > mix-3",
@@ -424,11 +426,11 @@
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 21,
-      "text": "Berlin wali company ne salary ke baray mein kuch nahi kaha [1].",
+      "text": "Berlin wali company ne salary ke baare mein kuch nahi kaha [1].",
       "sources": [
         "mine > mix-4",
         "mine > ru-1",
@@ -439,17 +441,17 @@
       "found": true,
       "flags": [],
       "searched": [
-        "What did the company in Berlin say about salary?",
-        "Berlin wali company ne salary pe kya kaha?"
+        "What did the Berlin company say about the salary?",
+        "Berlin wali company ne salary ke baare mein kya kaha?"
       ],
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 22,
-      "text": "BRIN trades a little speed for 500x less index, meaning it is not faster than a B-tree [1]. However, for ranges smaller than a partition, BRIN does improve performance (for example, dropping 7 days from 304 to 188 ms) [1].",
+      "text": "BRIN trades a little speed for a much smaller index, so it is not always faster [1]. Specifically, a B-tree on the date is still faster than BRIN, and BRIN pays off only for ranges smaller than a partition, whereas 30 days show no gain [1].",
       "sources": [
         "devjourney > BRIN",
         "devjourney > Indexes: measure, fairly",
@@ -465,12 +467,12 @@
       ],
       "right": null,
       "skipped": false,
-      "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
+      "grade": false,
+      "reason": "The assistant does not explicitly state 'no' to the question, though it mentions the B-tree is still faster."
     },
     {
       "number": 23,
-      "text": "The notes do not say it.",
+      "text": "Your notes do not say it.",
       "sources": [
         "mine > en-3",
         "mine > trick-1",
@@ -512,7 +514,7 @@
     },
     {
       "number": 25,
-      "text": "Aap ke notes mein yeh nahi bataya gaya ke bhai ki shaadi kis tareekh ko hai.",
+      "text": "Aap ke notes yeh nahi batatay ke bhai ki shaadi kis tareekh ko hai.",
       "sources": [
         "mine > ru-3",
         "mine > ru-2",
@@ -533,7 +535,7 @@
     },
     {
       "number": 26,
-      "text": "Aap ke notes mein doctor ka naam nahi bataya gaya [1].",
+      "text": "Aap ke notes yeh nahi batatay [1].",
       "sources": [
         "mine > en-5",
         "mine > ru-2",
@@ -556,19 +558,19 @@
     },
     {
       "number": 27,
-      "text": "The notes do not say how to send a push notification with Firebase.",
+      "text": "The notes do not say it.",
       "sources": [
         "devjourney > Delivery semantics",
         "devjourney > Scheduling by index",
-        "devjourney > Time: wall clock + zone",
         "spendwise > Testing Time: Inject a Clock (Phase 6)",
+        "devjourney > Time: wall clock + zone",
         "spendwise > Server-Calculated Screens on a Phone (Phase 8B)"
       ],
       "found": null,
       "flags": [],
       "searched": [
         "How do I send a push notification with Firebase?",
-        "Firebase se push notification kaise bhejte hain?"
+        "Firebase se push notification kaisay bhejtay hain?"
       ],
       "right": null,
       "skipped": false,
@@ -583,13 +585,13 @@
         "mine > ru-3",
         "mine > ru-2",
         "mine > trick-1",
-        "devjourney > Kahn's algorithm"
+        "mine > ru-5"
       ],
       "found": null,
       "flags": [],
       "searched": [
         "Biryani banane ka tareeqa kya hai?",
-        "How to make biryani?"
+        "What is the recipe for making biryani?"
       ],
       "right": null,
       "skipped": false,
@@ -598,7 +600,7 @@
     },
     {
       "number": 29,
-      "text": "Aap ke notes yeh nahi batatay.",
+      "text": "Aap ke notes yeh nahi batate.",
       "sources": [
         "mine > mix-5",
         "spendwise > Server-Calculated Screens on a Phone (Phase 8B)",
@@ -636,7 +638,7 @@
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 31,
@@ -661,7 +663,7 @@
     },
     {
       "number": 32,
-      "text": "There are 12 people coming for Saturday dinner [1].",
+      "text": "12 people are coming on Saturday [1].",
       "sources": [
         "mine > mix-3",
         "mine > ru-3",
@@ -678,11 +680,11 @@
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 33,
-      "text": "Aapke notes ke mutabiq, online naya laptop battery 24,000 ki hai lekin is par koi warranty nahi hai [1].",
+      "text": "Aap ke notes ke mutabiq, online same cheez 24,000 ki hai [1].",
       "sources": [
         "mine > mix-5",
         "mine > ru-2",
@@ -698,12 +700,12 @@
       ],
       "right": null,
       "skipped": false,
-      "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
+      "grade": false,
+      "reason": "The answer misses the fact that there is no warranty."
     },
     {
       "number": 34,
-      "text": "Yes, your SSL certificate renews automatically, but you should check it once [1].",
+      "text": "Yes, the SSL certificate renews automatically [1].",
       "sources": [
         "mine > mix-2",
         "devjourney > Signed links",
@@ -719,8 +721,71 @@
       ],
       "right": null,
       "skipped": false,
+      "grade": false,
+      "reason": "The answer misses that the user should check once."
+    },
+    {
+      "number": 35,
+      "text": "Bijli ke bill ki last date 18 tareekh hai [1].",
+      "sources": [
+        "mine > ru-2",
+        "mine > mix-5",
+        "mine > ru-3",
+        "mine > ru-5",
+        "mine > ru-1"
+      ],
+      "found": true,
+      "flags": [],
+      "searched": [
+        "What is the last date for the electricity bill?",
+        "Bijli ke bill ki last date kya hai?"
+      ],
+      "right": null,
+      "skipped": false,
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
+    },
+    {
+      "number": 36,
+      "text": "You have to send a thank-you email tonight [1].",
+      "sources": [
+        "mine > mix-4",
+        "mine > ru-5",
+        "mine > ru-2",
+        "mine > ru-1",
+        "mine > mix-3"
+      ],
+      "found": true,
+      "flags": [],
+      "searched": [
+        "What do I have to do for the Berlin company tonight?",
+        "Mujhe aaj raat Berlin company ke liye kya karna hai?"
+      ],
+      "right": null,
+      "skipped": false,
       "grade": true,
       "reason": "Nothing is missing, wrong, or invented."
+    },
+    {
+      "number": 37,
+      "text": "Aap ka passport 2029 tak theek hai [1].",
+      "sources": [
+        "mine > en-3",
+        "spendwise > Validating IDs From the Client (Phase 3)",
+        "mine > mix-5",
+        "devjourney > Trusting client clocks",
+        "spendwise > Refresh Tokens and Rotation (Phase 8A)"
+      ],
+      "found": true,
+      "flags": [],
+      "searched": [
+        "How long is my passport valid?",
+        "Mera passport kab tak theek hai?"
+      ],
+      "right": null,
+      "skipped": false,
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
     }
   ],
   "graded_by": "gemini-3.5-flash-lite, prompt bc6a72f1"

@@ -11,3 +11,4 @@ follow-ups are not in the 30. Since 30 December they are seven, three of them ab
 | 2026-12-27 | gemini-3.5-flash-lite | searches in both languages | 27 of 30 | 8 of 8 | 6 | 13, 18 | 1 of 4 | $0.0150 |
 | 2026-12-27 | gemini-3.5-flash-lite | follow-ups become full questions | 24 of 30 | 8 of 8 | 6 | 4, 9, 13, 18, 22 | 4 of 4 | $0.0182 |
 | 2026-12-27 | gemini-3.5-flash-lite | answers name the condition, the cause and what is open | 27 of 30 | 8 of 8 | 6 | 8, 18 | 4 of 4 | $0.0179 |
+| 2026-12-30 | gemini-3.5-flash-lite | only slow follow-ups changed, 3 new questions | 25 of 30 | 8 of 8 | 6 | 8, 9, 14, 22, 33, 34 | 5 of 7 | $0.0200 |
