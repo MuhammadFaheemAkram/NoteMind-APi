@@ -508,16 +508,16 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 
 **Repo:** NoteMind-iOS. **You learn:** SwiftData changes, keeping two apps consistent.
 
-- [ ] Add date, date wording and quote to `GeneratedTaskEntity`
-- [ ] Match tasks by quote when running again, so ticked tasks stay ticked (trap 2)
-- [ ] Show dates in the existing Tasks tab
-- [ ] Notes in the account with the same rules as Android (phase 9.6): fetch at the login, the server first, no two-way sync
-- [ ] Ask my notes screen, like the Android one
-- [ ] Delete the account in the app, because then the account has the notes
-- [ ] Another login on the same phone asks before it removes the notes, like on Android
-- [ ] Update README, SECURITY and the AI docs
+- [x] Add date, date wording and quote to `GeneratedTaskEntity`
+- [x] Match tasks by quote when running again, so ticked tasks stay ticked (trap 2)
+- [x] Show dates in the existing Tasks tab
+- [x] Notes in the account with the same rules as Android (phase 9.6): fetch at the login, the server first, no two-way sync
+- [x] Ask my notes screen, like the Android one
+- [x] Delete the account in the app, because then the account has the notes
+- [x] Another login on the same phone asks before it removes the notes, like on Android
+- [x] Update README, SECURITY and the AI docs
 
-**Tests:** opening a database made by the old version, running extract twice with different wording, sync with no network, Ask view model states, and CI is green.
+**Tests:** opening a database made by the old version, running extract twice with different wording, sync with no network, Ask view model states, and CI is green. (Everything passes on the Mac. CI runs after the push.)
 
 **Final check in the iOS simulator:** the same list as Android. The simulator has no VoiceOver and no airplane mode, so check the labels with Xcode's Accessibility Inspector, and switch the server off instead.
 
