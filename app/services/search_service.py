@@ -5,7 +5,7 @@ words when there is no AI: that finds less, but it only needs our own database.
 
 import asyncio
 import logging
-from collections.abc import Collection
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from uuid import UUID
@@ -49,11 +49,12 @@ class SearchService:
         device_ids: Collection[str],
         limit: int,
         user_id: UUID | None = None,
+        combine: Callable[[Sequence[Sequence[int]]], list[int]] = combine_by_place,
     ) -> tuple[FoundBy, list[Hit]]:
         """
         The best note comes first, and each note comes once. Several questions are the same one
-        in other words: a note that is high for all of them wins. Only notes of this user are
-        found, and without a user only those of the evals.
+        in other words: a note that is high for all of them wins. `combine` can change that. Only
+        notes of this user are found, and without a user only those of the evals.
         """
         embeddings = await self._try_embed(questions)
         if embeddings is None:
@@ -64,7 +65,7 @@ class SearchService:
         hits: dict[int, Hit] = {}
         for hit in (hit for ranking in found for hit in ranking):
             hits.setdefault(hit.note.id, hit)
-        order = combine_by_place([[hit.note.id for hit in ranking] for ranking in found])
+        order = combine([[hit.note.id for hit in ranking] for ranking in found])
         return FoundBy.MEANING, [hits[id] for id in order[:limit]]
 
     async def by_words(

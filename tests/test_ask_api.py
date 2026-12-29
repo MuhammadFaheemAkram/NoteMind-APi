@@ -7,15 +7,17 @@ import pytest
 from httpx2 import AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.full_question import Turn
 from app.core.database import SessionLocal
 from app.main import app
 from app.models.note import ACCOUNT
+from app.services import ask_service
 from app.services.ask_service import AskService
 from app.services.daily_budget import DailyBudget
 from app.services.search_service import SearchService
 from tests.ai.fake_gemini import ERROR, Events, completed, connect, delta
 from tests.ai.test_ask import FakeAi
-from tests.test_indexer import FakeEmbedder, make_indexer
+from tests.test_indexer import FakeEmbedder, add_note, make_indexer
 from tests.test_search_api import write
 from tests.test_stream_api import read_events
 
@@ -130,6 +132,48 @@ async def test_a_follow_up_reaches_the_ai_with_the_conversation(
     assert "Cake online kitne ka hai?" in json.dumps(second)
     too_long = await client.post(URL, headers=auth, json={**body, "history": history * 4})
     assert too_long.status_code == 422
+
+
+async def test_a_follow_up_that_is_not_complete_goes_along_with_the_conversation(
+    client: AsyncClient, auth: dict[str, str], db: AsyncSession
+) -> None:
+    sent = use_gemini(delta("no json"), completed())
+    history = [{"question": "Cake kitne ka hai?", "answer": "2,000 ka [1]."}]
+
+    await client.post(URL, headers=auth, json={"question": "Aur online?", "history": history})
+
+    answering = json.loads(sent[-1].content)["input"]
+    assert "Question: Cake kitne ka hai?\nAnswer: 2,000 ka.\n</conversation>" in answering
+    assert "<question>\nAur online?\n</question>" in answering
+
+
+async def test_when_the_first_call_hangs_a_second_one_makes_the_question_complete(
+    db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ask_service, "SECOND_TRY", 0.01)
+    both = '{"english": "How much is it online?", "roman_urdu": "Online kitne ka hai?"}'
+    answers = [Events(hang=True), Events(delta(both), completed())]
+    ai = connect(lambda _: answers.pop(0).response(), lambda _: None)
+    search = SearchService(db, FakeEmbedder(), DailyBudget(Decimal(1)))
+
+    full = await AskService(db, search, ai).complete("Aur online?", [Turn("Cake?", "2,000")])
+
+    assert (full.text, answers) == ("Online kitne ka hai?", [])
+
+
+async def test_a_question_that_means_nothing_alone_still_finds_the_note_of_the_old_one(
+    db: AsyncSession,
+) -> None:
+    for local_id, text in (("milk", "Doodh"), ("car", "Gaari"), ("cake", "Cake")):
+        await add_note(db, local_id, text)
+    await make_indexer(FakeEmbedder()).index_all()
+    search = SearchService(db, FakeEmbedder(), DailyBudget(Decimal(1)))
+    service = AskService(db, search, FakeAi("no json"))
+
+    full = await service.complete("Online?", [Turn("Cake?", "Kal.")])
+    hits = await service.find(full, ["phone"])
+
+    assert [hit.note.local_id for hit in hits][:2] == ["milk", "cake"]
 
 
 async def test_when_the_first_step_fails_it_still_answers(db: AsyncSession) -> None:

@@ -47,7 +47,7 @@ async def answer(question: AskQuestion, slow: bool = False) -> AskAnswer:
             else:
                 full = await complete_question(app.state.ai, question.text, question.history)
             hits = await service.find(full, [MINE, LIBRARY])
-        pieces = stream_answer_from_notes(app.state.ai, as_pieces(hits), full.text)
+        pieces = stream_answer_from_notes(app.state.ai, as_pieces(hits), full.text, full.history)
         async with aclosing(pieces):
             text = "".join([piece async for piece in pieces]).strip()
         sources = [name_of(hit.note) for hit in hits]

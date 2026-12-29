@@ -52,7 +52,7 @@ async def test_an_answer_is_saved_with_its_notes(db: AsyncSession) -> None:
     [question] = await saved(db)
     assert done == {"done": True, "id": str(question.id)}
     assert (question.device_id, question.question) == (ACCOUNT, "Aur kab?")
-    assert question.full_question == "Cake? Haan. Aur kab?"
+    assert question.full_question == "Aur kab?"  # the AI could not make it complete
     assert question.answer == "Tomorrow."
     assert question.source_note_ids == [await db.scalar(select(Note.id))]
     assert question.rating is None

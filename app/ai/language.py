@@ -39,6 +39,14 @@ def find_language(text: str) -> Language:
     return Language.UNKNOWN
 
 
+def find_first_language(*texts: str) -> Language:
+    """ "Online?" alone has no language that code can see, but the question before it has one."""
+    for text in texts:
+        if (language := find_language(text)) is not Language.UNKNOWN:
+            return language
+    return Language.UNKNOWN
+
+
 def share_of(common: set[str], text: str) -> float:
     words = re.findall(r"[^\W\d_]+", text.casefold())
     return sum(word in common for word in words) / len(words) if words else 0

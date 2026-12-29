@@ -70,4 +70,18 @@ async def test_the_wrong_shape_is_an_error(text: str) -> None:
 def test_without_the_ai_the_question_before_still_helps() -> None:
     assert without_ai("Aur online?").searches == ["Aur online?"]
     full = without_ai("Aur online?", [Turn("Old?", "x"), Turn("Battery kitne ki hai?", "32,000")])
-    assert full.searches == ["Battery kitne ki hai? 32,000 Aur online?"]
+    assert full.searches == ["Aur online?", "Battery kitne ki hai? 32,000 Aur online?"]
+
+
+def test_without_the_ai_the_old_question_stays_apart_from_the_new_one() -> None:
+    history = [Turn("Battery kitne ki hai?", "32,000")]
+
+    full = without_ai("Bijli ka bill?", history)
+
+    assert (full.text, full.history) == ("Bijli ka bill?", history)
+
+
+async def test_a_complete_question_needs_no_conversation() -> None:
+    full = await complete_question(FakeAi(answer()), "Aur online?", [Turn("Battery?", "32,000")])
+
+    assert full.history == ()

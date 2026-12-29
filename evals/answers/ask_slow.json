@@ -1,24 +1,25 @@
 {
   "model": "gemini-3.5-flash-lite",
   "date": "2026-12-30",
-  "what_changed": "the old and the new question in one text",
-  "cost_usd": "0.0126",
+  "what_changed": "the two searches take turns",
+  "cost_usd": "0.0128",
   "answers": [
     {
       "number": 19,
-      "text": "Bijli ka bill 8,450 aaya hai aur uski last date 18 tareekh hai [1].",
+      "text": "Bijli ke bill ki last date 18 tareekh hai.",
       "sources": [
         "mine > ru-2",
-        "mine > mix-5",
         "mine > ru-3",
-        "mine > mix-3",
-        "mine > ru-1"
+        "mine > mix-5",
+        "mine > ru-5",
+        "mine > mix-3"
       ],
       "found": true,
       "flags": [
-        "old answer"
+        "no source"
       ],
       "searched": [
+        "Aur uski last date?",
         "Bijli ka bill kitna aaya? 8,450. Aur uski last date?"
       ],
       "right": null,
@@ -28,41 +29,39 @@
     },
     {
       "number": 20,
-      "text": "The wedding hall costs 280,000 [1]. It fits 350 people [1].",
+      "text": "350 people fit in the wedding hall [1].",
       "sources": [
         "mine > ru-3",
         "mine > mix-3",
+        "spendwise > Connection Pool Sizing (Phase 1)",
         "mine > trick-1",
-        "mine > ru-2",
-        "spendwise > Money (Phase 1)"
+        "devjourney > PostgreSQL's 32,767 bind parameters"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "And how many people fit in it?",
         "How much is the wedding hall? 280,000. And how many people fit in it?"
       ],
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong or invented."
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 21,
-      "text": "Berlin wali company ne offline sync ke baare mein poocha [1]. Unhon ne salary par kuch nahi kaha [1].",
+      "text": "Unhon ne kuch nahi kaha [1].",
       "sources": [
         "mine > mix-4",
+        "mine > ru-3",
         "mine > ru-1",
         "mine > ru-5",
-        "mine > mix-1",
-        "spendwise > Server-Calculated Screens on a Phone (Phase 8B)"
+        "mine > mix-1"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "Aur unhon ne salary pe kya kaha?",
         "Berlin wali company ne kis cheez ke baare mein poocha? Offline sync ke baare mein. Aur unhon ne salary pe kya kaha?"
       ],
       "right": null,
@@ -72,37 +71,39 @@
     },
     {
       "number": 22,
-      "text": "No, a B-tree on the date is still faster than BRIN [1]. BRIN trades a little speed for 500 times less index size [1].",
+      "text": "No, BRIN trades a little speed for being 500 times smaller than a B-tree [2]. A B-tree on the date is still faster than BRIN [2].",
       "sources": [
+        "spendwise > One Query Instead of N (Phase 5)",
         "devjourney > BRIN",
         "devjourney > Indexes: measure, fairly",
-        "spendwise > Indexes (Phase 3)",
-        "devjourney > Partitioning",
-        "devjourney > A derived index kept in step"
+        "spendwise > Server-Calculated Screens on a Phone (Phase 8B)",
+        "spendwise > Indexes (Phase 3)"
       ],
       "found": true,
       "flags": [],
       "searched": [
+        "Is it also faster?",
         "Which index is much smaller than a B-tree for a table sorted by date? BRIN. Is it also faster?"
       ],
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong or invented."
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 31,
-      "text": "Harbour Foods ka launch pehle 10 March ko tha [1]. Lekin woh isay move karna chahte hain kyunki unki new packaging late hai [1].",
+      "text": "Harbour Foods ka launch pehle 10 March ko tha [2].",
       "sources": [
+        "mine > ru-3",
         "mine > en-1",
+        "mine > ru-2",
         "mine > mix-3",
-        "mine > mix-1",
-        "mine > ru-4",
-        "mine > ru-3"
+        "mine > ru-5"
       ],
       "found": true,
       "flags": [],
       "searched": [
+        "Aur pehle kab tha?",
         "Harbour Foods ka launch kab hai? 24 March. Aur pehle kab tha?"
       ],
       "right": null,
@@ -112,19 +113,18 @@
     },
     {
       "number": 32,
-      "text": "Zara will bring the cake [1]. There are 12 people coming [1].",
+      "text": "12 people are coming for Saturday dinner [1].",
       "sources": [
         "mine > mix-3",
         "mine > ru-3",
+        "devjourney > N+1",
         "mine > ru-2",
-        "mine > en-2",
-        "mine > ru-5"
+        "devjourney > Filling empty days"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "And how many people are coming?",
         "Who will bring the cake on Saturday? Zara. And how many people are coming?"
       ],
       "right": null,
@@ -134,82 +134,19 @@
     },
     {
       "number": 33,
-      "text": "Aap ke notes ke mutabiq, online wahi cheez 24,000 ki hai lekin no warranty [1].",
+      "text": "Online wahi cheez 24,000 ki hai lekin uski koi warranty nahi hai [2].",
       "sources": [
-        "mine > mix-5",
-        "mine > ru-3",
-        "mine > mix-4",
         "mine > ru-2",
-        "mine > mix-2"
+        "mine > mix-5",
+        "mine > ru-1",
+        "mine > ru-3",
+        "mine > ru-4"
       ],
       "found": true,
       "flags": [],
       "searched": [
+        "Aur online?",
         "Nayi laptop battery kitne ki hai? Service centre mein 32,000 ki. Aur online?"
-      ],
-      "right": null,
-      "skipped": false,
-      "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
-    },
-    {
-      "number": 34,
-      "text": "Yes, the SSL certificate renews automatically [1].",
-      "sources": [
-        "mine > mix-2",
-        "devjourney > Signed links",
-        "spendwise > Refresh Tokens and Rotation (Phase 8A)",
-        "devjourney > Containers",
-        "devjourney > HTTP caching"
-      ],
-      "found": true,
-      "flags": [],
-      "searched": [
-        "How long is the SSL certificate valid? 90 days. Does it renew by itself?"
-      ],
-      "right": null,
-      "skipped": false,
-      "grade": false,
-      "reason": "The assistant failed to mention that the user should check it once."
-    },
-    {
-      "number": 35,
-      "text": "Service centre mein nayi battery 32,000 ki hai aur online same cheez 24,000 ki hai lekin uski koi warranty nahi hai [1]. Bijli ke bill ki last date 18 tareekh hai [2].",
-      "sources": [
-        "mine > mix-5",
-        "mine > ru-2",
-        "mine > ru-3",
-        "mine > ru-5",
-        "mine > mix-3"
-      ],
-      "found": true,
-      "flags": [
-        "old answer"
-      ],
-      "searched": [
-        "Nayi laptop battery kitne ki hai? Service centre mein 32,000 ki. Bijli ke bill ki last date kya hai?"
-      ],
-      "right": null,
-      "skipped": false,
-      "grade": true,
-      "reason": "The assistant included extra information about the laptop battery which is not part of the right answer."
-    },
-    {
-      "number": 36,
-      "text": "The launch with Harbour Foods is on 24 March because their new packaging is late [1]. Tonight, you have to send a thank you email for the Berlin interview [2].",
-      "sources": [
-        "mine > en-1",
-        "mine > mix-4",
-        "mine > mix-3",
-        "mine > ru-5",
-        "mine > ru-2"
-      ],
-      "found": true,
-      "flags": [
-        "old answer"
-      ],
-      "searched": [
-        "When is the launch with Harbour Foods? 24 March. What do I have to do for the Berlin company tonight?"
       ],
       "right": null,
       "skipped": false,
@@ -217,18 +154,82 @@
       "reason": "Nothing is missing, wrong or invented."
     },
     {
-      "number": 37,
-      "text": "Aap ka passport 2029 tak theek hai [5].",
+      "number": 34,
+      "text": "Yes, the renewal is automatic [2]. You should still check it once [2].",
       "sources": [
+        "devjourney > Lazy rollover (no midnight job)",
         "mine > mix-2",
-        "mine > mix-5",
-        "mine > ru-5",
-        "mine > ru-1",
-        "mine > en-3"
+        "devjourney > Spaced repetition",
+        "devjourney > Signed links",
+        "devjourney > Calendar vs rolling windows"
       ],
       "found": true,
       "flags": [],
       "searched": [
+        "Does it renew by itself?",
+        "How long is the SSL certificate valid? 90 days. Does it renew by itself?"
+      ],
+      "right": null,
+      "skipped": false,
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
+    },
+    {
+      "number": 35,
+      "text": "Aap ke bijli ke bill ki last date 18 tareekh hai [1].",
+      "sources": [
+        "mine > ru-2",
+        "mine > mix-5",
+        "mine > ru-3",
+        "mine > ru-5",
+        "mine > ru-1"
+      ],
+      "found": true,
+      "flags": [],
+      "searched": [
+        "Bijli ke bill ki last date kya hai?",
+        "Nayi laptop battery kitne ki hai? Service centre mein 32,000 ki. Bijli ke bill ki last date kya hai?"
+      ],
+      "right": null,
+      "skipped": false,
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
+    },
+    {
+      "number": 36,
+      "text": "You have to send a thank-you email tonight [1].",
+      "sources": [
+        "mine > mix-4",
+        "mine > en-1",
+        "mine > ru-5",
+        "mine > ru-2",
+        "mine > mix-3"
+      ],
+      "found": true,
+      "flags": [],
+      "searched": [
+        "What do I have to do for the Berlin company tonight?",
+        "When is the launch with Harbour Foods? 24 March. What do I have to do for the Berlin company tonight?"
+      ],
+      "right": null,
+      "skipped": false,
+      "grade": true,
+      "reason": "Nothing is missing, wrong, or invented."
+    },
+    {
+      "number": 37,
+      "text": "Aap ka passport 2029 tak theek hai [1].",
+      "sources": [
+        "mine > en-3",
+        "mine > mix-2",
+        "mine > mix-5",
+        "mine > ru-2",
+        "mine > ru-5"
+      ],
+      "found": true,
+      "flags": [],
+      "searched": [
+        "Mera passport kab tak theek hai?",
         "How long is the SSL certificate valid? 90 days. Mera passport kab tak theek hai?"
       ],
       "right": null,
@@ -238,41 +239,39 @@
     },
     {
       "number": 19,
-      "text": "Bijli ka bill 8,450 aaya hai aur uski last date 18 tareekh hai [1].",
+      "text": "Uski last date 18 tareekh hai [1].",
       "sources": [
         "mine > ru-2",
-        "mine > mix-5",
         "mine > ru-3",
-        "mine > mix-3",
-        "mine > ru-1"
+        "mine > mix-5",
+        "mine > ru-5",
+        "mine > mix-3"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "Aur uski last date?",
         "Bijli ka bill kitna aaya? 8,450. Aur uski last date?"
       ],
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong or invented."
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 20,
-      "text": "The wedding hall rent is 280,000, and 350 people fit in it [1].",
+      "text": "350 people fit in the wedding hall [1].",
       "sources": [
         "mine > ru-3",
         "mine > mix-3",
+        "spendwise > Connection Pool Sizing (Phase 1)",
         "mine > trick-1",
-        "mine > ru-2",
-        "spendwise > Money (Phase 1)"
+        "devjourney > PostgreSQL's 32,767 bind parameters"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "And how many people fit in it?",
         "How much is the wedding hall? 280,000. And how many people fit in it?"
       ],
       "right": null,
@@ -282,81 +281,81 @@
     },
     {
       "number": 21,
-      "text": "Berlin wali company ne offline sync ke baare mein poocha [1]. Unhon ne salary par kuch nahi kaha [1].",
+      "text": "Unhon ne kuch nahi kaha [1].",
       "sources": [
         "mine > mix-4",
+        "mine > ru-3",
         "mine > ru-1",
         "mine > ru-5",
-        "mine > mix-1",
-        "spendwise > Server-Calculated Screens on a Phone (Phase 8B)"
+        "mine > mix-1"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "Aur unhon ne salary pe kya kaha?",
         "Berlin wali company ne kis cheez ke baare mein poocha? Offline sync ke baare mein. Aur unhon ne salary pe kya kaha?"
       ],
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong or invented."
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 22,
-      "text": "No, BRIN trades a little speed for 500 times less index [1].",
+      "text": "The notes do not say whether it is faster. They do say that a B-tree on the date is faster than both BRIN and no index, and that BRIN trades a little speed for 500x less index [2].",
       "sources": [
+        "spendwise > One Query Instead of N (Phase 5)",
         "devjourney > BRIN",
         "devjourney > Indexes: measure, fairly",
-        "spendwise > Indexes (Phase 3)",
-        "devjourney > Partitioning",
-        "devjourney > A derived index kept in step"
+        "spendwise > Server-Calculated Screens on a Phone (Phase 8B)",
+        "spendwise > Indexes (Phase 3)"
       ],
       "found": true,
       "flags": [],
       "searched": [
+        "Is it also faster?",
         "Which index is much smaller than a B-tree for a table sorted by date? BRIN. Is it also faster?"
       ],
       "right": null,
       "skipped": false,
       "grade": false,
-      "reason": "The answer says that BRIN trades a little speed, but misses that a B-tree is still a little faster."
+      "reason": "The assistant wrongly claims the notes do not say if it is faster while simultaneously quoting the fact that a B-tree is faster."
     },
     {
       "number": 31,
-      "text": "Harbour Foods ka launch pehle 10 March ko tha [1]. Lekin woh isay move karna chahte hain kyunki unki new packaging late hai [1].",
+      "text": "Harbour Foods ka launch pehle 10 March ko tha [2].",
       "sources": [
+        "mine > ru-3",
         "mine > en-1",
+        "mine > ru-2",
         "mine > mix-3",
-        "mine > mix-1",
-        "mine > ru-4",
-        "mine > ru-3"
+        "mine > ru-5"
       ],
       "found": true,
       "flags": [],
       "searched": [
+        "Aur pehle kab tha?",
         "Harbour Foods ka launch kab hai? 24 March. Aur pehle kab tha?"
       ],
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong or invented."
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 32,
-      "text": "Zara will bring the cake [1]. There are 12 people coming [1].",
+      "text": "12 people are coming for Saturday dinner [1].",
       "sources": [
         "mine > mix-3",
         "mine > ru-3",
+        "devjourney > N+1",
         "mine > ru-2",
-        "mine > en-2",
-        "mine > ru-5"
+        "devjourney > Filling empty days"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "And how many people are coming?",
         "Who will bring the cake on Saturday? Zara. And how many people are coming?"
       ],
       "right": null,
@@ -366,17 +365,18 @@
     },
     {
       "number": 33,
-      "text": "Online same cheez 24,000 ki hai lekin uski koi warranty nahi hai [1].",
+      "text": "Online wohi cheez 24,000 ki hai lekin uski koi warranty nahi hai [2].",
       "sources": [
-        "mine > mix-5",
-        "mine > ru-3",
-        "mine > mix-4",
         "mine > ru-2",
-        "mine > mix-2"
+        "mine > mix-5",
+        "mine > ru-1",
+        "mine > ru-3",
+        "mine > ru-4"
       ],
       "found": true,
       "flags": [],
       "searched": [
+        "Aur online?",
         "Nayi laptop battery kitne ki hai? Service centre mein 32,000 ki. Aur online?"
       ],
       "right": null,
@@ -386,63 +386,60 @@
     },
     {
       "number": 34,
-      "text": "Your SSL certificate is valid for 90 days, and it renews automatically [1]. You note that you should check it once [1].",
+      "text": "Yes, the SSL certificate renews automatically [2].",
       "sources": [
+        "devjourney > Lazy rollover (no midnight job)",
         "mine > mix-2",
+        "devjourney > Spaced repetition",
         "devjourney > Signed links",
-        "spendwise > Refresh Tokens and Rotation (Phase 8A)",
-        "devjourney > Containers",
-        "devjourney > HTTP caching"
+        "devjourney > Calendar vs rolling windows"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "Does it renew by itself?",
         "How long is the SSL certificate valid? 90 days. Does it renew by itself?"
       ],
       "right": null,
       "skipped": false,
-      "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
+      "grade": false,
+      "reason": "The answer misses that you should check it once."
     },
     {
       "number": 35,
-      "text": "Nayi laptop battery service centre mein 32,000 ki hai aur online 24,000 ki hai [1]. Bijli ke bill ki last date 18 tareekh hai [2].",
+      "text": "Bijli ke bill ki last date 18 tareekh hai [1].",
       "sources": [
-        "mine > mix-5",
         "mine > ru-2",
+        "mine > mix-5",
         "mine > ru-3",
         "mine > ru-5",
-        "mine > mix-3"
+        "mine > ru-1"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "Bijli ke bill ki last date kya hai?",
         "Nayi laptop battery kitne ki hai? Service centre mein 32,000 ki. Bijli ke bill ki last date kya hai?"
       ],
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
+      "reason": "Nothing is missing, wrong or invented."
     },
     {
       "number": 36,
-      "text": "The launch with Harbour Foods is moved to 24 March because their new packaging is late [1]. Tonight, you have to send a thank-you email for the Berlin interview [2].",
+      "text": "You have to send a thank-you email tonight [1].",
       "sources": [
-        "mine > en-1",
         "mine > mix-4",
-        "mine > mix-3",
+        "mine > en-1",
         "mine > ru-5",
-        "mine > ru-2"
+        "mine > ru-2",
+        "mine > mix-3"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "What do I have to do for the Berlin company tonight?",
         "When is the launch with Harbour Foods? 24 March. What do I have to do for the Berlin company tonight?"
       ],
       "right": null,
@@ -452,17 +449,18 @@
     },
     {
       "number": 37,
-      "text": "Aap ka passport 2029 tak theek hai [5].",
+      "text": "Aap ka passport 2029 tak theek hai [1].",
       "sources": [
+        "mine > en-3",
         "mine > mix-2",
         "mine > mix-5",
-        "mine > ru-5",
-        "mine > ru-1",
-        "mine > en-3"
+        "mine > ru-2",
+        "mine > ru-5"
       ],
       "found": true,
       "flags": [],
       "searched": [
+        "Mera passport kab tak theek hai?",
         "How long is the SSL certificate valid? 90 days. Mera passport kab tak theek hai?"
       ],
       "right": null,
@@ -472,42 +470,19 @@
     },
     {
       "number": 19,
-      "text": "Bijli ka bill 8,450 aaya hai aur iski last date 18 tareekh hai [1].",
+      "text": "Bijli ke bill ki last date 18 tareekh hai. [1]",
       "sources": [
         "mine > ru-2",
+        "mine > ru-3",
         "mine > mix-5",
-        "mine > ru-3",
-        "mine > mix-3",
-        "mine > ru-1"
+        "mine > ru-5",
+        "mine > mix-3"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "Aur uski last date?",
         "Bijli ka bill kitna aaya? 8,450. Aur uski last date?"
-      ],
-      "right": null,
-      "skipped": false,
-      "grade": true,
-      "reason": "Nothing is missing, wrong or invented."
-    },
-    {
-      "number": 20,
-      "text": "The rent for the wedding hall is 280,000, and it fits 350 people [1].",
-      "sources": [
-        "mine > ru-3",
-        "mine > mix-3",
-        "mine > trick-1",
-        "mine > ru-2",
-        "spendwise > Money (Phase 1)"
-      ],
-      "found": true,
-      "flags": [
-        "old answer"
-      ],
-      "searched": [
-        "How much is the wedding hall? 280,000. And how many people fit in it?"
       ],
       "right": null,
       "skipped": false,
@@ -515,20 +490,40 @@
       "reason": "Nothing is missing, wrong, or invented."
     },
     {
-      "number": 21,
-      "text": "Berlin wali company ne offline sync ke baare mein poocha [1]. Unhon ne salary par kuch nahi kaha [1].",
+      "number": 20,
+      "text": "350 people fit in the wedding hall [1].",
       "sources": [
-        "mine > mix-4",
-        "mine > ru-1",
-        "mine > ru-5",
-        "mine > mix-1",
-        "spendwise > Server-Calculated Screens on a Phone (Phase 8B)"
+        "mine > ru-3",
+        "mine > mix-3",
+        "spendwise > Connection Pool Sizing (Phase 1)",
+        "mine > trick-1",
+        "devjourney > PostgreSQL's 32,767 bind parameters"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "And how many people fit in it?",
+        "How much is the wedding hall? 280,000. And how many people fit in it?"
+      ],
+      "right": null,
+      "skipped": false,
+      "grade": true,
+      "reason": "Nothing is missing, wrong or invented."
+    },
+    {
+      "number": 21,
+      "text": "Unhon ne salary pe kuch nahi kaha [1].",
+      "sources": [
+        "mine > mix-4",
+        "mine > ru-3",
+        "mine > ru-1",
+        "mine > ru-5",
+        "mine > mix-1"
+      ],
+      "found": true,
+      "flags": [],
+      "searched": [
+        "Aur unhon ne salary pe kya kaha?",
         "Berlin wali company ne kis cheez ke baare mein poocha? Offline sync ke baare mein. Aur unhon ne salary pe kya kaha?"
       ],
       "right": null,
@@ -538,37 +533,39 @@
     },
     {
       "number": 22,
-      "text": "BRIN is not faster than a B-tree [1]. A B-tree on the date is still faster than BRIN, because BRIN trades a little speed for 500x less index size [1].",
+      "text": "The notes do not say whether it is faster. They do say that a B-tree on the date is faster than both BRIN and no index, and that BRIN trades a little speed for 500 times less index [2].",
       "sources": [
+        "spendwise > One Query Instead of N (Phase 5)",
         "devjourney > BRIN",
         "devjourney > Indexes: measure, fairly",
-        "spendwise > Indexes (Phase 3)",
-        "devjourney > Partitioning",
-        "devjourney > A derived index kept in step"
+        "spendwise > Server-Calculated Screens on a Phone (Phase 8B)",
+        "spendwise > Indexes (Phase 3)"
       ],
       "found": true,
       "flags": [],
       "searched": [
+        "Is it also faster?",
         "Which index is much smaller than a B-tree for a table sorted by date? BRIN. Is it also faster?"
       ],
       "right": null,
       "skipped": false,
-      "grade": true,
-      "reason": "Nothing is missing, wrong, or invented."
+      "grade": false,
+      "reason": "The assistant says the notes do not state if it is faster, whereas the right answer says a B-tree is still a little faster."
     },
     {
       "number": 31,
-      "text": "Harbour Foods ka launch pehle 10 March ko tha [1]. Lekin ab woh launch ko 24 March par move karna chahte hain kyunki unki new packaging late hai [1].",
+      "text": "Harbour Foods ka launch pehle 10 March ko tha [2].",
       "sources": [
+        "mine > ru-3",
         "mine > en-1",
+        "mine > ru-2",
         "mine > mix-3",
-        "mine > mix-1",
-        "mine > ru-4",
-        "mine > ru-3"
+        "mine > ru-5"
       ],
       "found": true,
       "flags": [],
       "searched": [
+        "Aur pehle kab tha?",
         "Harbour Foods ka launch kab hai? 24 March. Aur pehle kab tha?"
       ],
       "right": null,
@@ -578,19 +575,18 @@
     },
     {
       "number": 32,
-      "text": "Zara will bring the cake [1]. There are 12 people coming [1].",
+      "text": "12 people are coming for Saturday dinner [1].",
       "sources": [
         "mine > mix-3",
         "mine > ru-3",
+        "devjourney > N+1",
         "mine > ru-2",
-        "mine > en-2",
-        "mine > ru-5"
+        "devjourney > Filling empty days"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "And how many people are coming?",
         "Who will bring the cake on Saturday? Zara. And how many people are coming?"
       ],
       "right": null,
@@ -600,20 +596,18 @@
     },
     {
       "number": 33,
-      "text": "Online wahi cheez 24,000 ki hai lekin uski koi warranty nahi hai. Service centre mein nayi battery 32,000 ki hai aur uske sath 6 months warranty milti hai, lekin woh original nahi hai.",
+      "text": "Online same cheez 24,000 ki hai lekin uski koi warranty nahi hai [2].",
       "sources": [
-        "mine > mix-5",
-        "mine > ru-3",
-        "mine > mix-4",
         "mine > ru-2",
-        "mine > mix-2"
+        "mine > mix-5",
+        "mine > ru-1",
+        "mine > ru-3",
+        "mine > ru-4"
       ],
       "found": true,
-      "flags": [
-        "no source",
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "Aur online?",
         "Nayi laptop battery kitne ki hai? Service centre mein 32,000 ki. Aur online?"
       ],
       "right": null,
@@ -623,19 +617,18 @@
     },
     {
       "number": 34,
-      "text": "Your SSL certificate is valid for 90 days, and it renews automatically, but you should check it once [1].",
+      "text": "Yes, it is automatic [2]. You should still check it once [2].",
       "sources": [
+        "devjourney > Lazy rollover (no midnight job)",
         "mine > mix-2",
+        "devjourney > Spaced repetition",
         "devjourney > Signed links",
-        "spendwise > Refresh Tokens and Rotation (Phase 8A)",
-        "devjourney > Containers",
-        "devjourney > HTTP caching"
+        "devjourney > Calendar vs rolling windows"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "Does it renew by itself?",
         "How long is the SSL certificate valid? 90 days. Does it renew by itself?"
       ],
       "right": null,
@@ -645,41 +638,39 @@
     },
     {
       "number": 35,
-      "text": "Aapke service centre mein nayi battery 32,000 ki hai [1]. Bijli ke bill ki last date 18 tareekh hai [2].",
+      "text": "Bijli ke bill ki last date 18 tareekh hai [1].",
       "sources": [
-        "mine > mix-5",
         "mine > ru-2",
+        "mine > mix-5",
         "mine > ru-3",
         "mine > ru-5",
-        "mine > mix-3"
+        "mine > ru-1"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "Bijli ke bill ki last date kya hai?",
         "Nayi laptop battery kitne ki hai? Service centre mein 32,000 ki. Bijli ke bill ki last date kya hai?"
       ],
       "right": null,
       "skipped": false,
       "grade": true,
-      "reason": "Nothing is missing, wrong or invented."
+      "reason": "Nothing is missing, wrong, or invented."
     },
     {
       "number": 36,
-      "text": "You need to send a thank-you email tonight for the Berlin company [2]. The launch with Harbour Foods is moved to 24 March [1].",
+      "text": "You have to send a thank-you email tonight [1].",
       "sources": [
-        "mine > en-1",
         "mine > mix-4",
-        "mine > mix-3",
+        "mine > en-1",
         "mine > ru-5",
-        "mine > ru-2"
+        "mine > ru-2",
+        "mine > mix-3"
       ],
       "found": true,
-      "flags": [
-        "old answer"
-      ],
+      "flags": [],
       "searched": [
+        "What do I have to do for the Berlin company tonight?",
         "When is the launch with Harbour Foods? 24 March. What do I have to do for the Berlin company tonight?"
       ],
       "right": null,
@@ -689,17 +680,18 @@
     },
     {
       "number": 37,
-      "text": "Aap ka passport 2029 tak theek hai [5].",
+      "text": "Aap ka passport 2029 tak theek hai [1].",
       "sources": [
+        "mine > en-3",
         "mine > mix-2",
         "mine > mix-5",
-        "mine > ru-5",
-        "mine > ru-1",
-        "mine > en-3"
+        "mine > ru-2",
+        "mine > ru-5"
       ],
       "found": true,
       "flags": [],
       "searched": [
+        "Mera passport kab tak theek hai?",
         "How long is the SSL certificate valid? 90 days. Mera passport kab tak theek hai?"
       ],
       "right": null,

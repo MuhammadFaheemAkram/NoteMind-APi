@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.ask_notes import FoundPiece, stream_answer_from_notes
 from app.ai.client import AiClient, AiError
 from app.ai.full_question import FullQuestion, Turn, complete_question, without_ai
+from app.ai.ranking import combine_by_place, take_turns
 from app.ai.splitting import MOST_CHARS
 from app.core.sse import Event
 from app.models import Question
@@ -22,10 +23,13 @@ from app.schemas.search import Source
 from app.services.ai_service import stream_events
 from app.services.question_service import QuestionService
 from app.services.search_service import Hit, SearchService
+from app.services.second_try import with_second_try
 
 logger = logging.getLogger(__name__)
 
 PATIENCE = 5  # seconds, for making the question complete and for saving it
+# Making it complete takes about 1 second, but one call in seven needs over 2, and some hang.
+SECOND_TRY = 2
 NOTES = 5  # the search was scored on the first five
 
 
@@ -51,6 +55,7 @@ class AskService:
         return self._stream(
             sources,
             as_pieces(hits),
+            full,
             Question(
                 user_id=user_id,
                 device_id=device_ids[0],
@@ -64,7 +69,9 @@ class AskService:
         """When the AI fails here, the search still works, but finds less."""
         try:
             async with asyncio.timeout(PATIENCE):
-                return await complete_question(self._ai, question, history)
+                return await with_second_try(
+                    lambda: complete_question(self._ai, question, history), after=SECOND_TRY
+                )
         except (AiError, TimeoutError) as error:
             reason = error.problem if isinstance(error, AiError) else type(error).__name__
             logger.warning("Search with the plain question, because the AI failed: %s", reason)
@@ -73,21 +80,30 @@ class AskService:
     async def find(
         self, question: FullQuestion, device_ids: Collection[str], user_id: UUID | None = None
     ) -> list[Hit]:
-        """The notes that the AI gets."""
+        """
+        The notes that the AI gets. With a history, one search is only the new question, which
+        can mean nothing alone, and the other one has the old question in it.
+        """
         _, hits = await self._search.search(
             *question.searches,
             device_ids=device_ids,
             limit=NOTES,
             user_id=user_id,
+            combine=take_turns if question.history else combine_by_place,
         )
         return hits
 
     async def _stream(
-        self, sources: list[Source], pieces: list[FoundPiece], question: Question
+        self,
+        sources: list[Source],
+        pieces: list[FoundPiece],
+        full: FullQuestion,
+        question: Question,
     ) -> AsyncGenerator[Event]:
         yield {"sources": [source.model_dump() for source in sources]}
         answer = stream_events(
-            "ask_notes", lambda: stream_answer_from_notes(self._ai, pieces, question.full_question)
+            "ask_notes",
+            lambda: stream_answer_from_notes(self._ai, pieces, full.text, full.history),
         )
         text = ""
         async with aclosing(answer):

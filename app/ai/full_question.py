@@ -12,7 +12,7 @@ from pathlib import Path
 from pydantic import BaseModel, ValidationError
 
 from app.ai.client import AiClient, AiError, AiProblem
-from app.ai.language import Language, find_language
+from app.ai.language import Language, find_first_language, find_language
 
 PROMPTS = Path(__file__).parent / "prompts"
 PROMPT = (PROMPTS / "full_question.md").read_text(encoding="utf-8").strip()
@@ -31,6 +31,7 @@ class Turn:
 class FullQuestion:
     text: str  # for the AI that writes the answer
     searches: list[str]  # the same question in other words
+    history: Sequence[Turn] = ()  # only when the text still needs it
 
 
 class BothLanguages(BaseModel):
@@ -43,8 +44,7 @@ async def complete_question(
 ) -> FullQuestion:
     content = f"<question>\n{question}\n</question>"
     if history:
-        turns = "\n".join(f"Question: {turn.question}\nAnswer: {turn.answer}" for turn in history)
-        content = f"<conversation>\n{turns}\n</conversation>\n\n{content}"
+        content = f"{as_conversation(history)}\n\n{content}"
     answer = ai.stream(
         purpose="full_question",
         instructions=PROMPT + FOLLOW_UP if history else PROMPT,
@@ -62,7 +62,8 @@ async def complete_question(
         raise AiError(AiProblem.BAD_ANSWER, "The question is empty in one language")
 
     if history:  # my own words are not complete, so they would only find wrong notes
-        text = english if _language_of(question, history) is Language.ENGLISH else roman_urdu
+        language = find_first_language(question, *questions_before(history))
+        text = roman_urdu if language is Language.ROMAN_URDU else english
         return FullQuestion(text, list(dict.fromkeys([english, roman_urdu])))
     match find_language(question):
         case Language.ENGLISH:
@@ -75,16 +76,22 @@ async def complete_question(
 
 
 def without_ai(question: str, history: Sequence[Turn] = ()) -> FullQuestion:
-    """Not as good, but the words of the last question still lead to its notes."""
+    """
+    Not as good. The question stays alone, and the conversation goes along next to it: with both
+    in one text, the AI answered the old question again. Only the search gets them together too,
+    because the words of the last question lead to its notes.
+    """
     if not history:
         return FullQuestion(question, [question])
     together = f"{history[-1].question} {history[-1].answer} {question}"
-    return FullQuestion(together, [together])
+    return FullQuestion(question, [question, together], history)
 
 
-def _language_of(question: str, history: Sequence[Turn]) -> Language:
-    """ "Online?" alone has no language that code can see, but the question before it has one."""
-    for text in (question, *(turn.question for turn in reversed(history))):
-        if (language := find_language(text)) is not Language.UNKNOWN:
-            return language
-    return Language.ENGLISH
+def as_conversation(history: Sequence[Turn]) -> str:
+    turns = "\n".join(f"Question: {turn.question}\nAnswer: {turn.answer}" for turn in history)
+    return f"<conversation>\n{turns}\n</conversation>"
+
+
+def questions_before(history: Sequence[Turn]) -> list[str]:
+    """The last one first."""
+    return [turn.question for turn in reversed(history)]
