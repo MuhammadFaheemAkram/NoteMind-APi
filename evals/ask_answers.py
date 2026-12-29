@@ -5,6 +5,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 FILE = Path(__file__).parent / "answers" / "ask_notes.json"
+SLOW_FILE = FILE.with_name("ask_slow.json")  # python -m evals.run_ask --slow
 MARKED_FILE = FILE.with_name("ask_notes_marked.json")  # the first run, to check the grader
 
 # Chosen before the first run: some from each group, and mostly those where an AI can go wrong.

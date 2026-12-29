@@ -9,6 +9,7 @@ from evals.notes import load_notes
 
 SOURCES = ["mine > a", "mine > b"]
 BP = AskQuestion(1, "Mera BP kitna tha?", "Mine", answer="138", one_of=["mine > a"])
+PULSE = AskQuestion(4, "And my pulse?", "", answer="70", one_of=["mine > a"], old="138")
 NOWHERE = AskQuestion(2, "What is my shoe size?", "Not in the notes")
 
 
@@ -17,9 +18,9 @@ def test_my_questions_can_be_read() -> None:
     named = {name for q in questions for name in (*q.one_of, *q.all_of, q.near) if name}
     mine = {f"mine > {note.id}" for note in load_notes()}
 
-    assert [question.number for question in questions] == list(range(1, 35))
+    assert [question.number for question in questions] == list(range(1, 38))
     assert sum(question.answer is None for question in questions) == 8
-    assert sum(question.before is not None for question in questions) == 8
+    assert sum(question.before is not None for question in questions) == 11
     assert {name for name in named if name.startswith("mine > ")} <= mine
 
 
@@ -67,6 +68,8 @@ def test_when_the_search_has_found_enough() -> None:
         (BP, "The notes do not say what it was [1].", [AskFlag.LANGUAGE]),
         (BP, "- **138** [1]", [AskFlag.FORMAT]),
         (AskQuestion(3, "BP?", "", answer="138", one_of=["mine > a"]), "It was 138 [1].", []),
+        (PULSE, "It was 70 [1].", []),
+        (PULSE, "Your BP was 138, and your pulse was 70 [1].", [AskFlag.OLD_ANSWER]),
         (NOWHERE, "The notes do not say it.", []),
         (NOWHERE, "Your shoe size is 42 [2].", [AskFlag.SOURCE_WITHOUT_ANSWER]),
     ],

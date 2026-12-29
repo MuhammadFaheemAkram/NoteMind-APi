@@ -12,7 +12,7 @@ from app.ai.language import Language, find_language
 FILE = Path(__file__).parent / "ask_questions.md"
 FIRST = 30
 QUESTION = re.compile(r"(?P<number>\d+)\. (?P<text>.+)")
-DETAIL = re.compile(r"- (?P<kind>answer|note|also|and|near|before|said): (?P<value>.+)")
+DETAIL = re.compile(r"- (?P<kind>answer|note|also|and|near|before|said|old): (?P<value>.+)")
 
 
 @dataclass
@@ -26,6 +26,7 @@ class AskQuestion:
     near: str | None = None  # the same topic, but no answer
     before: str | None = None  # of a follow-up: the question before it, and what the AI said
     said: str | None = None
+    old: str | None = None  # words that show that the old answer is repeated
 
     @property
     def history(self) -> list[Turn]:
@@ -81,6 +82,7 @@ class AskFlag(StrEnum):
     SOURCE_WITHOUT_ANSWER = "source without answer"  # the notes don't have it, but it has a number
     LANGUAGE = "language"  # not the language of the question
     FORMAT = "format"
+    OLD_ANSWER = "old answer"  # it also answers the question before
 
 
 def check_ask_answer(question: AskQuestion, sources: list[str], answer: str) -> list[AskFlag]:
@@ -101,5 +103,6 @@ def check_ask_answer(question: AskQuestion, sources: list[str], answer: str) -> 
         AskFlag.FORMAT: not answer.strip()
         or "**" in answer
         or re.search(r"^\s*([-*•#>]|\d+[.)])\s", answer, re.MULTILINE) is not None,
+        AskFlag.OLD_ANSWER: question.old is not None and question.old.lower() in answer.lower(),
     }
     return [flag for flag, found in checks.items() if found]

@@ -6,7 +6,7 @@ import pytest
 from app.ai.client import AiError
 from evals.ask_answers import MARKED_FILE, AskAnswer, AskRun, load
 from evals.ask_questions import AskQuestion
-from evals.grade_ask import score_line, show_agreement
+from evals.grade_ask import score_line, show_agreement, slow_score_line
 from evals.grader import NO_ANSWER, grade
 
 BP = AskQuestion(1, "Mera BP kitna tha?", "Mine", answer="138", one_of=["mine > a"])
@@ -81,6 +81,18 @@ def test_the_score_says_which_step_failed(capsys: pytest.CaptureFixture[str]) ->
     show_agreement({n: AskQuestion(n, "?", "") for n in range(1, 5)}, run.marked)
     printed = capsys.readouterr().out
     assert "2 of 3" in printed and "I said right. The grader: Too short." in printed
+
+
+def test_the_score_of_the_slow_run_says_how_often_a_question_was_wrong() -> None:
+    answers = [
+        AskAnswer(31, "ok", [], found=True, flags=[], grade=True),
+        AskAnswer(31, "no", [], found=True, flags=["old answer"], grade=False),
+        AskAnswer(31, "no", [], found=True, flags=[], grade=False),
+        AskAnswer(35, "no", [], found=False, flags=[], grade=False),
+    ]
+    run = AskRun("model", "2026-12-30", "a | b", "0.01", answers)
+
+    assert slow_score_line(run).endswith("| a / b | 1 of 4 | 1 | 35 (1x) | 31 (2x) | $0.01 |")
 
 
 def test_my_marks_are_kept_for_checking_the_grader() -> None:

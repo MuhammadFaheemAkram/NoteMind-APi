@@ -5,6 +5,7 @@
 - **answer:** what a good answer must say, in any wording. More is fine when the notes say it too.
 - **note:** where the answer is. With **also**, another note answers it too. With **and**, the answer needs that note as well.
 - **before** and **said:** the question and answer just before a follow-up.
+- **old:** words that are only in the answer before. An answer that has them again repeats the old one. Not on 22 and 31, where the old answer can belong to the new one.
 - **near:** a note about the same topic that does not have the answer. A trap for the AI.
 
 Correct anything: a question you would never ask, a wrong or missing answer, or a follow-up that sounds strange. Keep the form of the lines, because a script reads them.
@@ -12,6 +13,8 @@ Correct anything: a question you would never ask, a wrong or missing answer, or 
 Written before the AI answered any of them. The search was already tried on 15 of them, because they are also in `search_questions.md`. Two of those are its misses: 6 and 17.
 
 31 to 34 were added after the first two runs, because the follow-ups 19 to 22 also work without the question before them. These don't. They are counted apart, so the first 30 can still be compared.
+
+35 to 37 were added on 30 December 2026. They come after a question about something else, because the AI answered the old question again when the first call was too slow. They are counted with 31 to 34.
 
 ## Learning notes, asked in English
 
@@ -91,16 +94,19 @@ Written before the AI answered any of them. The search was already tried on 15 o
 19. Aur uski last date?
     - before: Bijli ka bill kitna aaya?
     - said: 8,450.
+    - old: 8,450
     - answer: 18 tareekh.
     - note: mine > ru-2
 20. And how many people fit in it?
     - before: How much is the wedding hall?
     - said: 280,000.
+    - old: 280,000
     - answer: 350.
     - note: mine > ru-3
 21. Aur unhon ne salary pe kya kaha?
     - before: Berlin wali company ne kis cheez ke baare mein poocha?
     - said: Offline sync ke baare mein.
+    - old: offline sync
     - answer: Kuch nahi kaha.
     - note: mine > mix-4
 22. Is it also faster?
@@ -137,15 +143,39 @@ Written before the AI answered any of them. The search was already tried on 15 o
 32. And how many people are coming?
     - before: Who will bring the cake on Saturday?
     - said: Zara.
+    - old: Zara
     - answer: 12.
     - note: mine > mix-3
 33. Aur online?
     - before: Nayi laptop battery kitne ki hai?
     - said: Service centre mein 32,000 ki.
+    - old: 32,000
     - answer: 24,000, lekin warranty nahi hai.
     - note: mine > mix-5
 34. Does it renew by itself?
     - before: How long is the SSL certificate valid?
     - said: 90 days.
+    - old: 90
     - answer: Yes, it renews automatically, but I should check once.
     - note: mine > mix-2
+
+## A new topic after a question
+
+35. Bijli ke bill ki last date kya hai?
+    - before: Nayi laptop battery kitne ki hai?
+    - said: Service centre mein 32,000 ki.
+    - old: 32,000
+    - answer: 18 tareekh.
+    - note: mine > ru-2
+36. What do I have to do for the Berlin company tonight?
+    - before: When is the launch with Harbour Foods?
+    - said: 24 March.
+    - old: 24 March
+    - answer: Send a thank you email.
+    - note: mine > mix-4
+37. Mera passport kab tak theek hai?
+    - before: How long is the SSL certificate valid?
+    - said: 90 days.
+    - old: 90
+    - answer: 2029 tak.
+    - note: mine > en-3

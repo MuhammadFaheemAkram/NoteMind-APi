@@ -3,7 +3,7 @@
 30 questions from `ask_questions.md`, marked by a second AI call (`grader.md`). The goal: 26 of 30
 right, and at least 7 of the 8 that the notes can't answer. A wrong answer is the fault of the
 search when the needed notes were not among the five, and otherwise of the writing. The four harder
-follow-ups are not in the 30.
+follow-ups are not in the 30. Since 30 December they are seven, three of them about a new topic.
 
 | Date | Model | What changed | Right | Not in the notes | Search failed | Writing failed | Harder follow-ups | Cost |
 |---|---|---|---|---|---|---|---|---|
