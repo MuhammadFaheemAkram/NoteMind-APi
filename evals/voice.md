@@ -6,6 +6,8 @@ Save them as `evals/private/voice/voice-1.m4a` up to `voice-10.m4a` (`.mp3`, `.w
 
 Did you say a fact differently, or forget it? Then change or remove its line here, **before** the first run. After that, the list stays as it is.
 
+Corrected once, on 30 December 2026 after the first run: spellings that were missing, and three places where I had said something else (voice-9 and voice-10).
+
 The first spelling is the fact. The others, after each `|`, are the same words in other letters. A translation is not in the list, so it counts as wrong: the note must have your own words. `word` is an English word that must stay in there.
 
 ## voice-1: Supplier call (Urdu and English, 20 seconds)
@@ -50,7 +52,7 @@ Rabia looked at a hall in Gulberg. You say what it costs, how many people fit in
 
 **Say it like this:** Rabia, Gulberg, dhai lakh, saarhe teen sau log, 21 February
 
-- name: Rabia | رابعہ | राबिया
+- name: Rabia | رابعہ | رابیہ | राबिया | रबिया
 - name: Gulberg | گلبرگ | गुलबर्ग
 - number: dhai lakh | 250,000 | 2,50,000 | 2.5 lakh | ڈھائی لاکھ | 2.5 لاکھ | ढाई लाख | 2.5 लाख
 - number: 350 | saarhe teen sau | sarhe teen sau | ساڑھے تین سو | साढ़े तीन सौ
@@ -62,7 +64,7 @@ The electricity bill came. You say how much, the last day to pay, and that Kamra
 
 **Say it like this:** aath hazaar chaar sau pachaas, atharah tareekh, Kamran, saarhe teen baje
 
-- number: 8,450 | aath hazar chaar sau pachas | aath hazaar chaar sau pachaas | aath hazar char sau pachas | آٹھ ہزار چار سو پچاس | आठ हज़ार चार सौ पचास
+- number: 8,450 | chaurasi sau pachas | چوراسی سو پچاس | चौरासी सौ पचास | aath hazar chaar sau pachas | aath hazaar chaar sau pachaas | aath hazar char sau pachas | آٹھ ہزار چار سو پچاس | आठ हज़ार चार सौ पचास
 - date: 18 tareekh | atharah tareekh | athara tareekh | 18 tarikh | 18 تاریخ | اٹھارہ تاریخ | 18 तारीख | 18 तारीख़ | अठारह तारीख | अठारह तारीख़
 - name: Kamran | کامران | कामरान
 - number: saarhe teen | sarhe teen | 3:30 | 3.30 | ساڑھے تین | साढ़े तीन
@@ -75,7 +77,7 @@ The meeting with Nadia is on Tuesday. While you talk, you remember that it is an
 
 - name: Nadia | نادیہ | नादिया
 - date: Wednesday | وینزڈے | ویڈنسڈے | वेडनेसडे | वेन्सडे
-- number: 5 baje | paanch baje | panch baje | 5 بجے | پانچ بجے | 5 बजे | पाँच बजे | पांच बजे
+- number: 5 baje | 5:00 | 05:00 | paanch baje | panch baje | 5 بجے | پانچ بجے | 5 बजे | पाँच बजे | पांच बजे
 - word: office | آفس | ऑफिस | ऑफ़िस
 
 ## voice-7: Trip (only English, 20 seconds)
@@ -97,38 +99,36 @@ Omar ordered a table in Liberty. You say the order number, the size, and when it
 **Say it like this:** Omar, Liberty, order number 7316, 120 by 60, Monday
 
 - name: Omar | Umar | Umer | عمر | उमर
-- name: Liberty | لبرٹی | लिबर्टी
+- name: Liberty | لبرٹی | لیبرٹی | लिबर्टी
 - number: 7316 | 73 16 | seven three one six
-- number: 120 by 60 | 120 x 60 | 120x60 | 120 60 | 120 بائی 60 | 120 बाय 60
+- number: 120 by 60 | 120 x 60 | 120x60 | 120 60 | 120 بائی 60 | 120 بائے 60 | 120 बाय 60
 - date: Monday | منڈے | मंडे
 
 ## voice-9: Cake, in a noisy place (Urdu and English, 20 seconds)
 
 **Record this one with the TV, a fan or traffic in the background.** You order a cake for Zara: the weight, the price, the day and the time.
 
-**Say it like this:** Zara, chocolate cake, do kilo, saarhe chay hazaar, Saturday, chaar baje
+**Say it like this:** Zara, chocolate cake, two pound, saarhe chay hazaar, Saturday, chaar baje
 
 - name: Zara | زارا | زارہ | ज़ारा
 - word: chocolate | چاکلیٹ | चॉकलेट
-- number: do kilo | 2 kilo | 2 kg | دو کلو | 2 کلو | दो किलो | 2 किलो
+- number: 2 pound | two pound | do pound | 2 pounds | two pounds | ٹو پاؤنڈ | دو پاؤنڈ | 2 پاؤنڈ | टू पाउंड | दो पाउंड | 2 पाउंड
 - number: 6,500 | saarhe chay hazar | saarhe chay hazaar | sarhe che hazar | sarhe chay hazar | sarhe chay hazaar | ساڑھے چھ ہزار | साढ़े छह हज़ार | साढ़े छः हज़ार | साढ़े छे हज़ार
 - date: Saturday | سیٹرڈے | सैटरडे
-- number: 4 baje | chaar baje | char baje | 4 بجے | چار بجے | 4 बजे | चार बजे
+- number: 4 baje | 4:00 | 04:00 | chaar baje | char baje | 4 بجے | چار بجے | 4 बजे | चार बजे
 
 ## voice-10: Long call (Urdu and English, two minutes)
 
-A call with Harbour Foods, as if you tell it to a colleague. Talk freely about what they liked and what they didn't, and repeat yourself like people do. The launch moves, the price stays, and they want a stock report. Nadia checks the old export, and Omar looks for testers.
+A call with Harbour Foods, as if you tell it to a colleague. Talk freely about what they liked and what they didn't, and repeat yourself like people do. The launch moves, the price stays, and they want a stock option. Nadia checks the old export, and Omar looks for testers.
 
-**Say it like this:** Harbour Foods, launch, 24 March, 4,200 dollars, 15 percent discount, stock report, Nadia, export, Omar, teen testers, Friday tak
+**Say it like this:** Harbour Foods, launch, 4,200 dollars, 15 percent discount, stock option, Nadia, export, Omar, teen testers
 
 - name: Harbour Foods | Harbor Foods | ہاربر فوڈز | हार्बर फूड्स | हार्बर फ़ूड्स
 - word: launch | لانچ | लॉन्च | लांच
-- date: 24 March | March 24 | 24 مارچ | 24 मार्च
 - number: 4,200 | forty two hundred | 42 hundred
 - number: 15 percent | 15% | 15 per cent | 15 فیصد | 15 پرسنٹ | 15 प्रतिशत | 15 परसेंट
-- word: stock report | اسٹاک رپورٹ | سٹاک رپورٹ | स्टॉक रिपोर्ट
+- word: stock option | اسٹاک آپشن | سٹاک آپشن | اسٹاک اپشن | स्टॉक ऑप्शन
 - name: Nadia | نادیہ | नादिया
 - word: export | ایکسپورٹ | एक्सपोर्ट
 - name: Omar | Umar | Umer | عمر | उमर
 - number: teen testers | 3 testers | three testers | تین ٹیسٹرز | 3 ٹیسٹرز | तीन टेस्टर्स | 3 टेस्टर्स
-- date: Friday | فرائیڈے | फ्राइडे | फ़्राइडे
