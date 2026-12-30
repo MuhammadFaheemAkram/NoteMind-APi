@@ -119,13 +119,14 @@ async def test_no_connection() -> None:
         assert caught.value.problem == AiProblem.UNAVAILABLE
 
 
-async def test_silence_or_half_an_answer_is_an_error() -> None:
-    answers = [
+async def test_silence_is_empty_and_half_an_answer_is_an_error() -> None:
+    silent = [
         google(lambda _: httpx2.Response(200, json=google_answer("")), []),
-        google(lambda _: httpx2.Response(200, json=google_answer(WORDS, "incomplete")), []),
         elevenlabs(lambda _: httpx2.Response(200, json={"text": ""}), []),
     ]
-    for service in answers:
-        with pytest.raises(AiError) as caught:
-            await service.transcribe(RECORDING)
-        assert caught.value.problem == AiProblem.BAD_ANSWER
+    assert [await service.transcribe(RECORDING) for service in silent] == ["", ""]
+
+    cut_off = google(lambda _: httpx2.Response(200, json=google_answer(WORDS, "incomplete")), [])
+    with pytest.raises(AiError) as caught:
+        await cut_off.transcribe(RECORDING)
+    assert caught.value.problem == AiProblem.BAD_ANSWER

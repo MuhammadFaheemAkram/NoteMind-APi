@@ -8,7 +8,7 @@ import pytest
 
 from app.core.config import Settings
 from app.main import app
-from app.schemas import ai, notes, search
+from app.schemas import ai, notes, search, voice
 
 ROOT = Path(__file__).parent.parent
 CONTRACT = ROOT / "contract"
@@ -50,6 +50,7 @@ def test_every_error_is_explained() -> None:
 @pytest.mark.parametrize(
     ("row", "limit"),
     [
+        ("A recording for", voice.MAX_RECORDING_BYTES),
         ("Notes in one account", notes.MAX_NOTES_IN_ACCOUNT),
         ("Text of a note in the account", notes.MAX_NOTE_LENGTH),
         ("Text of a note for", 20_000),

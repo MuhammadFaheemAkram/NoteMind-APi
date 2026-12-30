@@ -30,20 +30,20 @@ class NoteService:
         """Add or replace. The last one wins."""
         if await self._notes.count_others(self._user_id, local_id) >= MAX_NOTES_IN_ACCOUNT:
             raise TooManyNotesError(f"An account can have {MAX_NOTES_IN_ACCOUNT:,} notes.")
-        await self._notes.save(
-            [
-                {
-                    "user_id": self._user_id,
-                    "device_id": ACCOUNT,
-                    "local_id": local_id,
-                    "title": note.title,
-                    "content": note.content,
-                    "content_hash": hash_text(note.title, note.content),
-                    "created_at": note.created_at,
-                    "updated_at": note.updated_at,
-                }
-            ]
-        )
+        values: dict[str, object] = {
+            "user_id": self._user_id,
+            "device_id": ACCOUNT,
+            "local_id": local_id,
+            "title": note.title,
+            "content": note.content,
+            "content_hash": hash_text(note.title, note.content),
+            "created_at": note.created_at,
+            "updated_at": note.updated_at,
+        }
+        # An app from before phase 12 doesn't know the field. Its edit must not delete the words.
+        if "transcript" in note.model_fields_set:
+            values["transcript"] = note.transcript
+        await self._notes.save([values])
         await self._db.commit()
         self._on_new_notes()
 

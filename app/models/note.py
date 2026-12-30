@@ -38,6 +38,8 @@ class Note(Base):
     local_id: Mapped[str] = mapped_column(String(64))
     title: Mapped[str] = mapped_column(Text)
     content: Mapped[str] = mapped_column(Text)
+    # What was said, word for word, when the note was spoken. Only to look at: no AI reads it.
+    transcript: Mapped[str | None] = mapped_column(Text)
     content_hash: Mapped[str] = mapped_column(String(64))
     # The phone's time, too. Empty for notes that are not saved in an account.
     created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -14,7 +14,7 @@ from collections.abc import AsyncGenerator, Awaitable, Callable, Iterator
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 from uuid import UUID
 
 import httpx2
@@ -28,6 +28,7 @@ from app.core.database import SessionLocal
 from app.core.exceptions import AppError
 from app.main import app
 from app.repositories.note_repository import NoteRepository
+from app.schemas.voice import MAX_RECORDING_BYTES
 from app.services.ai_service import ERROR_CODES
 from app.services.daily_budget import DailyBudget
 from app.services.library import import_project
@@ -65,6 +66,14 @@ TASKS = [
 TASKS[1]["due_date"] = None
 
 
+VOICE = {
+    "title": "Nadia ke saath meeting",
+    "content": "Nadia ke saath meeting Wednesday ko 5 baje office mein hai.",
+    "transcript": "نادیہ کے ساتھ meeting Tuesday ko hai, nahi nahi, "
+    "Wednesday ko, 5 baje office mein",
+}
+
+
 class Api:
     """What an app does: send a file from contract/requests."""
 
@@ -80,6 +89,10 @@ class Api:
     async def tool(self, request: str, *gemini: dict) -> Response:
         use_gemini(Events(*gemini).response())
         return await self.send("POST", "/api/v1/ai/stream", request)
+
+    async def record(self, audio: bytes, type: str = "audio/m4a") -> Response:
+        headers = {**self.headers, "Content-Type": type}
+        return await self.client.post("/api/v1/voice", headers=headers, content=audio)
 
     async def tasks(self, gemini: Response) -> Response:
         use_gemini(gemini)
@@ -238,6 +251,20 @@ async def no_tasks(api: Api) -> Response:
     return await api.tasks(Events(delta('{"tasks": []}'), completed()).response())
 
 
+@case("answers/voice.json")
+async def voice(api: Api, words: str = VOICE["transcript"]) -> Response:
+    note = {"title": VOICE["title"], "text": VOICE["content"]}
+    use_gemini(Events(delta(json.dumps(note)), completed()).response())
+    app.state.speech = Mock(transcribe=AsyncMock(return_value=words))
+    return await api.record(b"sound")
+
+
+@case("answers/spoken_note.json")
+async def spoken_note(api: Api) -> Response:
+    await api.send("PUT", "/api/v1/notes/c2d9", "save_spoken_note")
+    return await api.send("GET", "/api/v1/notes")
+
+
 @case("answers/notes.json")
 async def notes(api: Api) -> Response:
     await api.send("PUT", "/api/v1/notes/7f3a", "save_note")
@@ -331,6 +358,21 @@ async def unauthorized(api: Api) -> Response:
 @case("errors/404_NOT_FOUND.json")
 async def not_found(api: Api) -> Response:
     return await api.send("POST", f"/api/v1/ask/{UNKNOWN_ID}/rating", "rating")
+
+
+@case("errors/413_RECORDING_TOO_LARGE.json")
+async def recording_too_large(api: Api) -> Response:
+    return await api.record(b"x" * (MAX_RECORDING_BYTES + 1))
+
+
+@case("errors/415_UNSUPPORTED_RECORDING.json")
+async def unsupported_recording(api: Api) -> Response:
+    return await api.record(b"sound", "video/mp4")
+
+
+@case("errors/422_NO_SPEECH.json")
+async def no_speech(api: Api) -> Response:
+    return await voice(api, "")
 
 
 @case("errors/422_VALIDATION_ERROR.json")

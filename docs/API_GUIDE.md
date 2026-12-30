@@ -267,6 +267,30 @@ curl $SERVER/api/v1/ai/tasks \
 - **`quote`** is really in the note. When you look for tasks again, two quotes that overlap in the note are the same task. Don't compare titles: the AI words them differently every time.
 - **`due_text`** has the words of the note. **`due_date`** is only there when they mean one exact day.
 
+### `POST /api/v1/voice`
+
+A recording becomes a tidy note, with the original words next to it. The body is the file itself, not a form, and `Content-Type` says what it is.
+
+```bash
+curl $SERVER/api/v1/voice \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: audio/m4a" \
+  --data-binary @recording.m4a
+```
+
+```json
+{
+  "title": "Nadia ke saath meeting",
+  "content": "Nadia ke saath meeting Wednesday ko 5 baje office mein hai.",
+  "transcript": "نادیہ کے ساتھ meeting Tuesday ko hai, nahi nahi, Wednesday ko, 5 baje office mein"
+}
+```
+
+- **How to record:** AAC in an `.m4a` file, 44.1 kHz, mono, 32 kbit/s. Stop after three minutes: that is about 0.8 MB, and the server takes at most 1 MB. Also fine: `audio/mp4`, `audio/aac`, `audio/mpeg`, `audio/ogg` and `audio/wav`.
+- **Nothing is saved,** not the recording and not the note. Show the note and the words to the user, let them correct it, and save it with `PUT /notes/{local_id}`. An AI can hear a name wrong, and the note still reads well.
+- **`transcript`** can be in Urdu, Hindi and Latin letters. The note is always in Latin letters.
+- **Keep the recording on the phone until there is an answer,** so that "Try again" works. Usually it takes 2 to 8 seconds, and at most 60.
+- **Google hears the voice.** Say so before the first recording. There is no fallback on the phone.
+
 ## The notes in the account
 
 The server has the notes, and every phone of the user sees the same ones. No two-way sync is needed:
@@ -289,6 +313,7 @@ curl $SERVER/api/v1/notes -H "Authorization: Bearer $ACCESS_TOKEN"
     {
       "title": "Client call",
       "content": "Login ke liye OTP use karenge, password (پاس ورڈ) nahi. Friday tak API ready karni hai. Logo Bilal se lena hai.",
+      "transcript": null,
       "created_at": "2027-03-03T10:00:00Z",
       "updated_at": "2027-03-03T10:15:00Z",
       "local_id": "7f3a"
@@ -297,7 +322,7 @@ curl $SERVER/api/v1/notes -H "Authorization: Bearer $ACCESS_TOKEN"
 }
 ```
 
-All of them, the newest first. There are no pages, because an account has at most 1,000 notes.
+`transcript` has the original words of a spoken note, and is null for the others. All notes come at once, the newest first. There are no pages, because an account has at most 1,000 notes.
 
 ### `PUT /api/v1/notes/{local_id}`
 
@@ -319,6 +344,20 @@ curl -X PUT $SERVER/api/v1/notes/7f3a \
 ```
 
 `title` and `content` can be empty (`""`), but not null and not left out. An empty title comes back as an empty title in `sources` and in a search. A new note in a full account gives 409 with `TOO_MANY_NOTES`.
+
+A spoken note also has its original words:
+
+```json
+{
+  "title": "Nadia ke saath meeting",
+  "content": "Nadia ke saath meeting Wednesday ko 5 baje office mein hai.",
+  "transcript": "نادیہ کے ساتھ meeting Tuesday ko hai, nahi nahi, Wednesday ko, 5 baje office mein",
+  "created_at": "2027-03-02T09:00:00Z",
+  "updated_at": "2027-03-02T09:00:00Z"
+}
+```
+
+Leaving `transcript` out changes nothing, so an older app that saves an edit doesn't lose the words. Null deletes them. No AI reads this field, and the search doesn't either.
 
 ### `DELETE /api/v1/notes/{local_id}`
 
@@ -451,7 +490,7 @@ curl $SERVER/health
 ```json
 {
   "status": "ok",
-  "version": "0.9.7"
+  "version": "0.12.0"
 }
 ```
 
@@ -483,6 +522,9 @@ Every error before a stream starts has the same shape. Use `code` in the app. `d
 | 404 | `NOT_FOUND` | It is gone |
 | 409 | `TOO_MANY_NOTES` | The account is full. The user has to delete a note first |
 | 409 | `EMAIL_TAKEN` | Offer to log in instead |
+| 413 | `RECORDING_TOO_LARGE` | The recording is too long. On the internet, nginx can give a 413 without this body |
+| 415 | `UNSUPPORTED_RECORDING` | A mistake in the app: a wrong `Content-Type` |
+| 422 | `NO_SPEECH` | Nobody speaks in the recording. Offer to record again |
 | 422 | `WRONG_INVITE_CODE` | Only at the sign up. Ask for the code again |
 | 422 | `WRONG_PASSWORD` | Only when deleting the account. Ask again |
 | 422 | `VALIDATION_ERROR` | A mistake in the app, or a text that is too long |
@@ -495,21 +537,22 @@ Every error before a stream starts has the same shape. Use `code` in the app. `d
 | 503 | `AI_UNAVAILABLE` | This server has no AI. Use the engine on the phone |
 | 503 | `UNAVAILABLE` | The server has no database. Try again later |
 
-The 502 errors only come from `/ai/tasks`. In a stream, the same codes come in the `error` event. Without a connection, use the engine on the phone.
+The 502 errors only come from `/ai/tasks` and `/voice`. In a stream, the same codes come in the `error` event. Without a connection, use the engine on the phone.
 
 ## Limits
 
 | What | Limit |
 |---|---|
 | Text of a note for `/ai/stream` and `/ai/tasks` | 20,000 characters |
+| A recording for `/voice` | 1,000,000 bytes, about three minutes |
 | Notes in one account | 1,000 |
 | Text of a note in the account | 100,000 characters, and 1,000 for the title |
 | A question | 500 characters |
 | A search | 1,000 characters |
 | Questions before this one, in `history` | 3, with answers of at most 10,000 characters |
-| Requests to `/ai/stream`, `/ai/tasks` and `/ask` | 15 in one minute, for all phones together |
+| Requests to `/ai/stream`, `/ai/tasks`, `/voice` and `/ask` | 15 in one minute, for all phones together |
 | Tries to log in | 5 in one minute for one email, and 20 for one address |
-| AI answers for one user | 50 a day, from `/ai/stream`, `/ai/tasks` and `/ask` together. After that: `DAILY_LIMIT_REACHED` |
+| AI answers for one user | 50 a day, from `/ai/stream`, `/ai/tasks`, `/voice` and `/ask` together. After that: `DAILY_LIMIT_REACHED` |
 | AI cost | $0.25 a day. A new day starts at midnight UTC, 05:00 in Pakistan |
 
 A character is one Unicode code point. In Kotlin, `length` is the same or more, so it is safe. In Swift, use `unicodeScalars.count`, because `count` can be less.

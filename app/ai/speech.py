@@ -1,7 +1,8 @@
 """
 The only file that turns speech into text. A recording goes in, and the words come out.
 
-There are three ways, until evals/run_voice.py has shown which one is best with my recordings.
+The app uses GOOGLE_SPEECH. The other two ways are only here for evals/run_voice.py, which showed
+that it hears the names best (evals/VOICE_SCORES.md).
 """
 
 import asyncio
@@ -16,7 +17,6 @@ from typing import Any, Protocol
 
 import httpx2
 from google import genai
-from google.genai import interactions
 from google.genai._interactions import APIError
 
 from app.ai.client import (
@@ -26,7 +26,6 @@ from app.ai.client import (
     AiProblem,
     CallEnd,
     calculate_cost,
-    check_finished,
     explain_error,
     explain_status,
 )
@@ -63,7 +62,7 @@ class Transcriber(Protocol):
     model: str
 
     async def transcribe(self, recording: Recording) -> str:
-        """Everything that was said, in one text. Raises AiError."""
+        """Everything that was said, in one text. Empty for silence. Raises AiError."""
         ...
 
 
@@ -122,9 +121,9 @@ class GeminiTranscriber:
                 result.usage.total_thought_tokens or 0
             )
             usage.cost_usd = calculate_cost(self.model, usage.input_tokens, usage.output_tokens)
-        text = _text_of(result)
-        check_finished(result.status, len(text))
-        return text
+        if result.status != "completed":  # such as "incomplete", when it was cut off
+            raise AiError(AiProblem.BAD_ANSWER, f"The answer was {result.status}")
+        return (result.output_text or "").strip()
 
 
 class ElevenLabsTranscriber:
@@ -157,9 +156,7 @@ class ElevenLabsTranscriber:
         answer = response.json()
         seconds = Decimal(str(answer.get("audio_duration_secs") or 0))
         usage.cost_usd = seconds * ELEVENLABS_USD_PER_HOUR / 3600
-        text = str(answer.get("text") or "").strip()
-        check_finished("completed", len(text))
-        return text
+        return str(answer.get("text") or "").strip()
 
 
 async def _logged(
@@ -190,7 +187,3 @@ async def _logged(
                 duration_ms=round((time.perf_counter() - started) * 1000),
             )
         )
-
-
-def _text_of(result: interactions.Interaction) -> str:
-    return (result.output_text or "").strip()

@@ -146,7 +146,7 @@ class GeminiClient:
                             yield text
                         case interactions.InteractionCompletedEvent(interaction=result):
                             usage = result.usage
-                            check_finished(result.status, output_chars)
+                            _check_finished(result.status, output_chars)
                             end = CallEnd.DONE
                         case interactions.ErrorEvent():
                             raise AiError(AiProblem.UNAVAILABLE, "Gemini sent an error half-way")
@@ -243,7 +243,7 @@ def _ms_since(started: float) -> int:
     return round((time.perf_counter() - started) * 1000)
 
 
-def check_finished(status: str, output_chars: int) -> None:
+def _check_finished(status: str, output_chars: int) -> None:
     if status != "completed":  # such as "incomplete", when it was cut off
         raise AiError(AiProblem.BAD_ANSWER, f"The answer was {status}")
     if output_chars == 0:

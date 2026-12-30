@@ -20,6 +20,12 @@ LocalId = Annotated[
 class NoteToSave(BaseModel):
     title: Text = Field(max_length=1_000)
     content: Text = Field(max_length=MAX_NOTE_LENGTH)
+    transcript: Text | None = Field(
+        default=None,
+        max_length=MAX_NOTE_LENGTH,
+        description="Only for a spoken note: the words from `/voice`. Leaving it out changes "
+        "nothing, and null deletes it.",
+    )
     created_at: AwareDatetime
     updated_at: AwareDatetime
 

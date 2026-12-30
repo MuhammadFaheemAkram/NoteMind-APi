@@ -532,7 +532,7 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 **Repos:** NoteMind-APi, Android, iOS. **You learn:** speech to text, choosing a service with your own data.
 
 - [ ] Compare two speech services on 10 of your own recordings, before any app work
-- [ ] `POST /api/v1/voice` turns a recording into a tidy note, and keeps the original transcript next to it
+- [x] `POST /api/v1/voice` turns a recording into a tidy note, and keeps the original transcript next to it
 - [ ] Score names, numbers and dates, because those mistakes matter most
 - [ ] Record button on Android, then iOS, with a length limit and a clear microphone permission message
 

@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     """Each attribute is read from the env variable with the same (upper-case) name."""
 
     app_name: str = "NoteMind API"
-    app_version: str = "0.9.7"  # the phase, shown in /docs and /health
+    app_version: str = "0.12.0"  # the phase, shown in /docs and /health
 
     # All business endpoints live under this prefix.
     api_v1_prefix: str = "/api/v1"
@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     # Optional until the first AI call. Without a key, everything else still works.
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
-    # Only for evals/run_voice.py, which compares two speech services.
+    # Only for evals/run_voice.py, which compared two speech services. The app uses Google.
     elevenlabs_api_key: SecretStr | None = None
     # New AI calls stop for the day (UTC) after this much. About 1,300 short summaries.
     daily_limit_usd: Decimal = Field(default=Decimal("0.25"), ge=0)

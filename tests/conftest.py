@@ -96,7 +96,7 @@ def new_state() -> None:
     As when the server starts, but all tests run in the same minute, so the limit is high. Not
     with monkeypatch: it deletes from app.state what it should put back.
     """
-    app.state.ai = app.state.embedder = app.state.indexer = None
+    app.state.ai = app.state.speech = app.state.embedder = app.state.indexer = None
     app.state.budget = DailyBudget(Decimal(1))
     app.state.user_limit = DailyUserLimit(1_000)
     app.state.rate_limit = RateLimit(1_000)

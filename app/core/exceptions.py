@@ -66,6 +66,21 @@ class NotFoundError(AppError):
     code = "NOT_FOUND"
 
 
+class RecordingTooLargeError(AppError):
+    status_code = status.HTTP_413_CONTENT_TOO_LARGE
+    code = "RECORDING_TOO_LARGE"
+
+
+class UnsupportedRecordingError(AppError):
+    status_code = status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
+    code = "UNSUPPORTED_RECORDING"
+
+
+class NoSpeechError(AppError):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    code = "NO_SPEECH"
+
+
 class AiUnavailableError(AppError):
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     code = "AI_UNAVAILABLE"

@@ -73,9 +73,10 @@ class NoteRepository:
     async def save(self, notes: list[dict[str, object]]) -> None:
         """
         Add or replace. When only the time has changed, `indexed_at` stays, so the note is not
-        indexed again for nothing.
+        indexed again for nothing. Without a `transcript`, the old one stays too.
         """
         new = insert(Note).values(notes)
+        transcript = {"transcript": new.excluded.transcript} if "transcript" in notes[0] else {}
         same_text = Note.content_hash == new.excluded.content_hash
         await self._db.execute(
             new.on_conflict_do_update(
@@ -87,6 +88,7 @@ class NoteRepository:
                     "created_at": new.excluded.created_at,
                     "updated_at": new.excluded.updated_at,
                     "indexed_at": case((same_text, Note.indexed_at), else_=None),
+                    **transcript,
                 },
             )
         )

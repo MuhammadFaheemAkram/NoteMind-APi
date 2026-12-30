@@ -94,6 +94,7 @@ async def test_a_new_phone_gets_everything_back(sara: Account) -> None:
         "local_id": "1",
         "title": "Zara",
         "content": "cake",
+        "transcript": None,
         "created_at": MONDAY,
         "updated_at": MONDAY,
     }
@@ -281,3 +282,29 @@ async def test_a_deleted_note_takes_its_answers_along(sara: Account, db: AsyncSe
     await sara.delete("/1")
 
     assert await count(db, Question) == 0
+
+
+async def test_the_spoken_words_stay_until_they_are_deleted(
+    sara: Account, client: AsyncClient
+) -> None:
+    async def save(**change: str | None) -> str | None:
+        note = {"title": "Zara", "content": "cake", "created_at": MONDAY, "updated_at": MONDAY}
+        body = note | change
+        response = await client.put(f"{NOTES}/voice", headers=sara.auth, json=body)
+        assert response.status_code == 204
+        return (await sara.fetch())[0]["transcript"]
+
+    assert await save(transcript="زارا کا کیک") == "زارا کا کیک"
+    # An app from before phase 12 leaves the field out when it saves an edit.
+    assert await save(content="big cake") == "زارا کا کیک"
+    assert await save(transcript=None) is None
+
+
+async def test_the_spoken_words_are_not_searched(sara: Account, client: AsyncClient) -> None:
+    app.state.embedder = None  # by words
+    await sara.switch(True)
+    note = {"title": "Zara", "content": "Bank", "created_at": MONDAY, "updated_at": MONDAY}
+    body = {**note, "transcript": "cake"}
+    await client.put(f"{NOTES}/voice", headers=sara.auth, json=body)
+
+    assert await sara.search() == []

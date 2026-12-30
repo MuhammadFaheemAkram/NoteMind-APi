@@ -17,6 +17,7 @@ from fastapi import FastAPI
 from app.ai.call_log import log_call
 from app.ai.client import AiCall, GeminiClient, connect_to_gemini
 from app.ai.embeddings import GeminiEmbedder
+from app.ai.speech import GOOGLE_SPEECH, GeminiTranscriber
 from app.api.router import api_router
 from app.api.routes import health
 from app.core.config import settings
@@ -69,10 +70,11 @@ async def connected_ai(api: FastAPI) -> AsyncIterator[None]:
     async with running(calls.run()):
         async with running(indexer.run()):
             api.state.ai = GeminiClient(gemini, model=settings.gemini_model, record=record)
+            api.state.speech = GeminiTranscriber(gemini, model=GOOGLE_SPEECH, record=record)
             api.state.embedder = embedder
             api.state.indexer = indexer
             yield
-            api.state.ai = api.state.embedder = api.state.indexer = None
+            api.state.ai = api.state.speech = api.state.embedder = api.state.indexer = None
         await calls.finish()
     await gemini.aio.aclose()
 
@@ -92,7 +94,7 @@ app = FastAPI(
     description="The AI assistant behind the NoteMind apps.",
 )
 # Set at startup, when there is a key.
-app.state.ai = app.state.embedder = app.state.indexer = None
+app.state.ai = app.state.speech = app.state.embedder = app.state.indexer = None
 app.state.budget = DailyBudget(settings.daily_limit_usd)
 app.state.user_limit = DailyUserLimit(settings.ai_requests_per_user_per_day)
 app.state.rate_limit = RateLimit(settings.ai_requests_per_minute)
