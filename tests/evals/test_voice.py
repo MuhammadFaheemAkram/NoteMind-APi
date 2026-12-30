@@ -2,8 +2,15 @@ from pathlib import Path
 
 import pytest
 
-from app.ai.client import AiCall, CallEnd
-from evals.run_voice import Transcript, describe, load_recordings, score_line
+from evals.run_voice import (
+    Run,
+    Transcript,
+    describe,
+    load_recordings,
+    load_runs,
+    save_runs,
+    score_line,
+)
 from evals.voice_facts import Fact, Kind, latin_share, load_facts, split_words
 
 FACTS = load_facts()
@@ -98,15 +105,24 @@ def test_finds_the_recordings(tmp_path: Path) -> None:
         load_recordings(["voice-1"], tmp_path)
 
 
-def test_the_score_and_what_was_missed() -> None:
+def test_the_score_and_what_was_missed(tmp_path: Path) -> None:
     facts = {"a": [Fact(Kind.NAME, ("Bilal", "بلال")), Fact(Kind.NUMBER, ("45,000",))]}
     transcripts = [Transcript("a", "Bilal 45000"), Transcript("a", "Bilal 4,500")]
-    call = AiCall(
-        purpose="voice", model="m", end=CallEnd.DONE, input_chars=0, output_chars=1,
-        input_tokens=None, output_tokens=None, cost_usd=None, first_piece_ms=None, duration_ms=1500,
-    )  # fmt: skip
+    run = Run(times=2, transcripts=transcripts, seconds=1.5, cost_usd=0.01)
 
-    line = score_line("m", "first", 2, facts, transcripts, [call, call])
+    line = score_line("m", "first", facts, run)
 
-    assert "| 2 of 2 (100%) | 1 of 2 (50%) | - | - | 3 of 4 (75%) | 100% | 1.5 | $0.0000 |" in line
-    assert "missed in 1 of 2: number 45,000" in describe(facts, {"m": transcripts})
+    assert "| 2 of 2 (100%) | 1 of 2 (50%) | - | - | 3 of 4 (75%) | 100% | 1.5 | $0.0100 |" in line
+    assert "missed in 1 of 2: number 45,000" in describe(facts, {"m": run})
+
+
+def test_another_way_does_not_replace_the_saved_words(tmp_path: Path) -> None:
+    file = tmp_path / "saved.json"
+    one, two = (Run(1, [Transcript("a", text)], 1.0, 0.0) for text in ("بلال", "Bilal"))
+    assert load_runs(file) == {}
+
+    save_runs({"one": one}, file)
+    save_runs({"two": two}, file)
+    save_runs({"one": two}, file)
+
+    assert load_runs(file) == {"one": two, "two": two}

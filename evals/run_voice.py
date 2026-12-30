@@ -3,6 +3,7 @@ Turn my recordings into text in three ways, and count the facts of voice.md that
 
     python -m evals.run_voice --note "first run"
     python -m evals.run_voice --note "with languages" --only scribe_v3
+    python -m evals.run_voice --note "list corrected" --again    # the saved words, no AI calls
 
 The recordings and the transcripts stay in evals/private/voice, which is never committed. Read
 transcripts.md too: code only looks at the facts.
@@ -10,9 +11,10 @@ transcripts.md too: code only looks at the facts.
 
 import argparse
 import asyncio
+import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date
 from functools import partial
 from pathlib import Path
@@ -36,7 +38,11 @@ from evals.voice_facts import Fact, Kind, latin_share, load_facts
 
 FOLDER = Path(__file__).parent / "private" / "voice"
 TRANSCRIPTS = FOLDER / "transcripts.md"
+SAVED = FOLDER / "transcripts.json"  # all runs of the last time, for --again
 SCORES = Path(__file__).parent / "VOICE_SCORES.md"
+# Seconds between two calls. The free tier takes 30 a minute for the speech model, and 15 for chat.
+PAUSES = {GOOGLE_SPEECH: 2.1, ELEVENLABS_SPEECH: 2.1}
+USUAL_PAUSE = 4.2
 TYPES = {
     ".m4a": "audio/m4a",
     ".mp3": "audio/mp3",
@@ -59,6 +65,31 @@ is how much of the text is written like my notes, and not in Urdu or Hindi lette
 class Transcript:
     id: str
     text: str
+
+
+@dataclass(frozen=True)
+class Run:
+    """All transcripts of one way, and what they took."""
+
+    times: int
+    transcripts: list[Transcript]
+    seconds: float  # the usual call
+    cost_usd: float
+
+
+def save_runs(runs: dict[str, Run], file: Path) -> None:
+    """Next to the other ways that are already there."""
+    saved = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+    saved |= {model: asdict(run) for model, run in runs.items()}
+    file.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def load_runs(file: Path) -> dict[str, Run]:
+    saved = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+    return {
+        model: Run(**run | {"transcripts": [Transcript(**one) for one in run["transcripts"]]})
+        for model, run in saved.items()
+    }
 
 
 def load_recordings(ids: list[str], folder: Path = FOLDER) -> dict[str, Recording]:
@@ -104,38 +135,30 @@ async def listen(way: Transcriber, id: str, recording: Recording) -> Transcript:
     return Transcript(id, text)
 
 
-def score_line(
-    model: str,
-    what_changed: str,
-    times: int,
-    facts: dict[str, list[Fact]],
-    transcripts: list[Transcript],
-    calls: list[AiCall],
-) -> str:
-    checked = [(fact.kind, fact.is_in(t.text)) for t in transcripts for fact in facts[t.id]]
+def score_line(model: str, what_changed: str, facts: dict[str, list[Fact]], run: Run) -> str:
+    checked = [(fact.kind, fact.is_in(t.text)) for t in run.transcripts for fact in facts[t.id]]
 
     def count(*kinds: Kind) -> str:
         right = [ok for kind, ok in checked if kind in kinds]
         return share(sum(right), len(right))
 
-    seconds = sorted(call.duration_ms / 1000 for call in calls)
     return (
-        f"| {date.today()} | {model} | {what_changed.replace('|', '/')} | {times} "
+        f"| {date.today()} | {model} | {what_changed.replace('|', '/')} | {run.times} "
         f"| {count(Kind.NAME)} | {count(Kind.NUMBER)} | {count(Kind.DATE)} | {count(Kind.WORD)} "
-        f"| {count(*Kind)} | {latin_share(' '.join(t.text for t in transcripts)):.0%} "
-        f"| {seconds[len(seconds) // 2]:.1f} | ${sum(call.cost_usd or 0 for call in calls):.4f} |"
+        f"| {count(*Kind)} | {latin_share(' '.join(t.text for t in run.transcripts)):.0%} "
+        f"| {run.seconds:.1f} | ${run.cost_usd:.4f} |"
     )
 
 
-def describe(facts: dict[str, list[Fact]], by_model: dict[str, list[Transcript]]) -> str:
+def describe(facts: dict[str, list[Fact]], runs: dict[str, Run]) -> str:
     """The first transcript of each way under each other, and the facts that were missed."""
     lines = ["# Transcripts", ""]
     for id, expected in facts.items():
-        if not any(t.id == id for transcripts in by_model.values() for t in transcripts):
+        if not any(t.id == id for run in runs.values() for t in run.transcripts):
             continue
         lines += [f"## {id}", ""]
-        for model, transcripts in by_model.items():
-            texts = [t.text for t in transcripts if t.id == id]
+        for model, run in runs.items():
+            texts = [t.text for t in run.transcripts if t.id == id]
             if not texts:
                 continue
             lines += [f"**{model}:** {texts[0]}", ""]
@@ -150,10 +173,11 @@ def describe(facts: dict[str, list[Fact]], by_model: dict[str, list[Transcript]]
 
 
 async def run_way(
-    way: Transcriber, recordings: dict[str, Recording], times: int, pause: float
-) -> list[Transcript] | str:
+    way: Transcriber, recordings: dict[str, Recording], times: int, calls: list[AiCall]
+) -> Run | str:
     """The transcripts, or why there are none: half a run gives no score."""
     todo = [(id, recording) for _ in range(times) for id, recording in recordings.items()]
+    pause = PAUSES.get(way.model, USUAL_PAUSE)
     try:
         answers = await one_by_one([partial(listen, way, *one) for one in todo], pause)
     except NothingLeftToday as error:
@@ -165,15 +189,18 @@ async def run_way(
     ]
     if failed:
         return "\n  ".join(["These failed:", *failed])
-    return [answer for answer in answers if isinstance(answer, Transcript)]
+    transcripts = [answer for answer in answers if isinstance(answer, Transcript)]
+    own = [call for call in calls if call.model == way.model]
+    seconds = sorted(call.duration_ms / 1000 for call in own)[len(own) // 2]
+    return Run(times, transcripts, seconds, float(sum(call.cost_usd or 0 for call in own)))
 
 
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--note", required=True, help="what you changed since the last run")
     parser.add_argument("--times", type=int, default=3, help="runs for each recording")
-    parser.add_argument("--pause", type=float, default=4.2, help="seconds between two calls")
     parser.add_argument("--only", help="one model, such as scribe_v3")
+    parser.add_argument("--again", action="store_true", help="score the saved words again")
     options = parser.parse_args()
 
     facts = load_facts()
@@ -182,31 +209,32 @@ async def main() -> None:
         parser.exit(1, f"No recordings in {FOLDER}. See evals/voice.md.\n")
     missing = [id for id in facts if id not in recordings]
 
-    calls: list[AiCall] = []
-    async with three_ways(calls) as ways:
-        used = [way for way in ways if options.only in (None, way.model)]
-        if not used:
-            parser.exit(1, "No key for this model in .env, or a wrong name.\n")
-        results = await asyncio.gather(
-            *(run_way(way, recordings, options.times, options.pause) for way in used)
-        )
+    if options.again:
+        saved = load_runs(SAVED)
+        runs = {model: run for model, run in saved.items() if options.only in (None, model)}
+    else:
+        runs = {}
+        calls: list[AiCall] = []
+        async with three_ways(calls) as ways:
+            used = [way for way in ways if options.only in (None, way.model)]
+            if not used:
+                parser.exit(1, "No key for this model in .env, or a wrong name.\n")
+            results = await asyncio.gather(
+                *(run_way(way, recordings, options.times, calls) for way in used)
+            )
+        for way, result in zip(used, results, strict=True):
+            if isinstance(result, str):
+                print(f"\n{way.model}: no score. {result}")
+            else:
+                runs[way.model] = result
+        save_runs(runs, SAVED)
+    if not runs:
+        parser.exit(1, "Nothing to score.\n")
 
-    by_model: dict[str, list[Transcript]] = {}
-    lines: list[str] = []
-    for way, result in zip(used, results, strict=True):
-        if isinstance(result, str):
-            print(f"\n{way.model}: no score. {result}")
-            continue
-        by_model[way.model] = result
-        own_calls = [call for call in calls if call.model == way.model]
-        lines.append(score_line(way.model, options.note, options.times, facts, result, own_calls))
-    if not lines:
-        parser.exit(1, "Nothing saved.\n")
-    TRANSCRIPTS.write_text(describe(facts, by_model), encoding="utf-8")
+    lines = [score_line(model, options.note, facts, run) for model, run in runs.items()]
+    TRANSCRIPTS.write_text(describe(facts, load_runs(SAVED)), encoding="utf-8")
     print("\n" + "\n".join(lines))
     print(f"\nThe words are in {TRANSCRIPTS}")
-    if ELEVENLABS_SPEECH not in by_model and options.only is None:
-        print("Without ElevenLabs: add ELEVENLABS_API_KEY to .env.")
     if missing:
         print(f"Not saved as a score, because these are not recorded yet: {', '.join(missing)}")
         return
