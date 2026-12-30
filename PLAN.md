@@ -561,8 +561,8 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 
 **Repo:** NoteMind-APi. **You learn:** MCP, a standard way to give AI tools access to data.
 
-- [ ] A small MCP server with two read-only tools: search notes and read a note
-- [ ] Connect it to Claude Code
+- [x] A small MCP server with two read-only tools: search notes and read a note
+- [x] Connect it to Claude Code
 
 **Done when:** you can ask Claude Code "what did I learn about refresh tokens?" and it answers from your notes.
 
