@@ -1,5 +1,5 @@
-# Needed for tests and linting, on top of the app itself
--r requirements.txt
+# Needed for tests and linting, on top of the app itself and mcp_server/
+-r requirements-mcp.txt
 # Sends requests straight into the app, without a server
 httpx2==2.18.1
 pytest==9.2.0

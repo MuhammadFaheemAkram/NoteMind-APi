@@ -59,6 +59,12 @@ class NoteRepository:
         mine = select(Note).where(_of(user_id, ACCOUNT))
         return list(await self._db.scalars(mine.order_by(Note.updated_at.desc(), Note.id)))
 
+    async def get_readable(self, user_id: UUID, local_id: str) -> Note | None:
+        """One note of the account, when its user lets an AI read the notes."""
+        return await self._db.scalar(
+            select(Note).where(_readable(user_id, [ACCOUNT]), Note.local_id == local_id)
+        )
+
     async def count_others(self, user_id: UUID, local_id: str) -> int:
         """How many notes the account has, without this one."""
         others = select(func.count()).where(_of(user_id, ACCOUNT), Note.local_id != local_id)

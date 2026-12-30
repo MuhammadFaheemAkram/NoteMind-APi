@@ -11,6 +11,7 @@ import logging
 import sys
 from contextvars import ContextVar
 from datetime import UTC, datetime
+from typing import TextIO
 
 # "-" when there is no request, for example at startup.
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
@@ -50,9 +51,11 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(entry, default=str)
 
 
-def setup_logging(level: str = "INFO", json_format: bool = False) -> None:
+def setup_logging(
+    level: str = "INFO", json_format: bool = False, stream: TextIO | None = None
+) -> None:
     """Configure the root logger once; every `logging.getLogger(__name__)` uses it."""
-    handler = logging.StreamHandler(sys.stdout)
+    handler = logging.StreamHandler(stream or sys.stdout)
     handler.addFilter(RequestIdFilter())
     if json_format:
         handler.setFormatter(JsonFormatter())

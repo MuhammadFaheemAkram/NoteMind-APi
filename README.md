@@ -121,6 +121,20 @@ A saved answer has the text of notes in it. So it is deleted when one of its not
 
 `python -m scripts.ask "Mera BP kitna tha?"` does the same without a server, on the notes of the evals. With `--talk`, each question follows the last one.
 
+## Use the notes in Claude Code
+
+`mcp_server/` lets Claude Code search and read the notes, with MCP. It runs on your own computer, and needs the database and the demo user (`python -m scripts.seed_demo_user`), but not the API.
+
+```bash
+pip install -r requirements-mcp.txt
+```
+
+Then open Claude Code in this folder, and allow the server `notemind` when it asks. `.mcp.json` tells it how to start the server. Ask something like "What did I learn about refresh tokens?".
+
+- There are two tools, `search_notes` and `read_note`. Both only read, and the database refuses to write for them.
+- It shows the notes of `MCP_USER_EMAIL`, normally the demo user, and only when "Ask all my notes" is on for that user. **What Claude reads goes to Anthropic, and the question goes to Google.** The notes of the demo user are all made up or public.
+- After a change in `mcp_server/`, open a new session: Claude Code starts the server only once.
+
 ## Score the AI
 
 The AI is scored on the made-up notes in `evals/notes.md`.

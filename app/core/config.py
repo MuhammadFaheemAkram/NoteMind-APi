@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     # For scripts/seed_demo_user.py only.
     demo_user_password: SecretStr | None = None
 
+    # Whose notes mcp_server/ shows to Claude Code. What it reads goes to Anthropic, and the
+    # question goes to Google. The notes of the demo user are all made up or public.
+    mcp_user_email: str = "demo@notemind.app"
+
     # Your own computer needs no password. Tables: `alembic upgrade head`.
     database_url: str = "postgresql+asyncpg://localhost:5432/notemind_db"
 

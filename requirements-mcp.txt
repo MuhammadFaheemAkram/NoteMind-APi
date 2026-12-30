@@ -1,0 +1,4 @@
+# Only for mcp_server/, which runs on your own computer. The server online doesn't need it.
+-r requirements.txt
+# The official SDK of MCP, the standard that lets an AI tool such as Claude Code use our functions
+mcp==2.4.1
