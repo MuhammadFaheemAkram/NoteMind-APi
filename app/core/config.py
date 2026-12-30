@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     # Optional until the first AI call. Without a key, everything else still works.
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
+    # Only for evals/run_voice.py, which compares two speech services.
+    elevenlabs_api_key: SecretStr | None = None
     # New AI calls stop for the day (UTC) after this much. About 1,300 short summaries.
     daily_limit_usd: Decimal = Field(default=Decimal("0.25"), ge=0)
 

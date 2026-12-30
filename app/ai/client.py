@@ -30,6 +30,7 @@ MAX_OUTPUT_TOKENS = 2000  # stops an answer that never ends, for all tools with 
 PRICES = {
     "gemini-3.5-flash-lite": (Decimal("0.30"), Decimal("2.50")),
     "gemini-3.1-flash-lite": (Decimal("0.25"), Decimal("1.50")),
+    "gemini-transcribe-1": (Decimal("1.25"), Decimal("7.50")),  # see speech.py
     "gemini-embedding-2": (Decimal("0.20"), Decimal("0")),  # see embeddings.py
     "gemini-embedding-001": (Decimal("0.15"), Decimal("0")),  # only for evals/compare_models.py
 }
@@ -145,14 +146,14 @@ class GeminiClient:
                             yield text
                         case interactions.InteractionCompletedEvent(interaction=result):
                             usage = result.usage
-                            _check_finished(result.status, output_chars)
+                            check_finished(result.status, output_chars)
                             end = CallEnd.DONE
                         case interactions.ErrorEvent():
                             raise AiError(AiProblem.UNAVAILABLE, "Gemini sent an error half-way")
             if end is not CallEnd.DONE:
                 raise AiError(AiProblem.UNAVAILABLE, "The stream ended without a last event")
         except APIError as error:
-            raise _explain(error) from error
+            raise explain_error(error) from error
         except (GeneratorExit, asyncio.CancelledError):  # the two ways a caller can leave
             if end is not CallEnd.DONE:
                 end = CallEnd.STOPPED
@@ -242,14 +243,14 @@ def _ms_since(started: float) -> int:
     return round((time.perf_counter() - started) * 1000)
 
 
-def _check_finished(status: str, output_chars: int) -> None:
+def check_finished(status: str, output_chars: int) -> None:
     if status != "completed":  # such as "incomplete", when it was cut off
         raise AiError(AiProblem.BAD_ANSWER, f"The answer was {status}")
     if output_chars == 0:
         raise AiError(AiProblem.BAD_ANSWER, "The answer was empty")
 
 
-def _explain(error: APIError) -> AiError:
+def explain_error(error: APIError) -> AiError:
     status = error.status_code
     if status is not None and status < 400:
         return AiError(AiProblem.BAD_ANSWER, "Gemini's reply could not be read")

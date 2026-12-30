@@ -536,7 +536,7 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 - [ ] Score names, numbers and dates, because those mistakes matter most
 - [ ] Record button on Android, then iOS, with a length limit and a clear microphone permission message
 
-**Start with** `gemini-3.5-transcribe`, Google's speech-to-text model, and ElevenLabs Scribe. Gemini uses the SDK and key you already have. One Urdu study found that Whisper large-v3 often translated the English words or wrote them in Urdu script.
+**Start with** `gemini-transcribe-1`, Google's speech-to-text model, and ElevenLabs `scribe_v3` (both newer than when this plan was written). A third way costs nothing extra: `gemini-3.5-flash-lite`, the chat model, also takes sound, and a prompt can ask it for Roman Urdu. Google's list of languages has Hindi but not Urdu. Gemini uses the SDK and key you already have. One Urdu study found that Whisper large-v3 often translated the English words or wrote them in Urdu script.
 
 **Done when:** you have chosen one with numbers, and a two-minute mixed-language recording becomes a note you would keep.
 

@@ -161,6 +161,12 @@ python -m evals.run_ask --slow --note "what changed"  # follow-ups when the firs
 python -m evals.grade_ask --slow
 ```
 
+Speech to text is compared on ten recordings of my own voice, which stay in `evals/private/voice`. What to say is in `evals/voice.md`:
+
+```bash
+python -m evals.run_voice --note "what changed"     # saved in evals/VOICE_SCORES.md
+```
+
 ## Good to know
 
 - Every endpoint under `/api/v1` needs `Authorization: Bearer <access_token>`, except `/auth/...`. `/health` doesn't.
