@@ -19,6 +19,10 @@ from tests.ai.fake_gemini import Events, completed, connect, delta
 URL = "/api/v1/voice"
 SPOKEN = "عمر نے table order کیا ہے"
 NOTE = {"title": "Table order", "text": "Omar ne table order kiya hai."}
+ANSWER = {
+    "paragraphs": [[{"language": "Roman Urdu", "text": NOTE["text"]}]],
+    "title": NOTE["title"],
+}
 
 
 class FakeSpeech:
@@ -37,7 +41,7 @@ class FakeSpeech:
 
 @pytest.fixture
 def speech() -> FakeSpeech:
-    use_gemini(lambda: Events(delta(json.dumps(NOTE)), completed()).response())
+    use_gemini(lambda: Events(delta(json.dumps(ANSWER)), completed()).response())
     app.state.speech = FakeSpeech()
     return app.state.speech
 
@@ -139,7 +143,7 @@ async def test_a_failure_while_listening(
 async def test_a_failure_while_tidying(
     client: AsyncClient, auth: dict[str, str], speech: FakeSpeech
 ) -> None:
-    use_gemini(lambda: Events(delta('{"title": '), completed()).response())
+    use_gemini(lambda: Events(delta('{"paragraphs": '), completed()).response())
     response = await send(client, auth)
     assert (response.status_code, response.json()["code"]) == (502, "AI_BAD_ANSWER")
 

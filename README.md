@@ -165,7 +165,7 @@ Speech to text is compared on ten recordings of my own voice, which stay in `eva
 
 ```bash
 python -m evals.run_voice --note "what changed"     # saved in evals/VOICE_SCORES.md
-python -m evals.run_tidy --note "what changed"      # the tidy notes from those words, two minutes
+python -m evals.run_tidy --note "what changed"      # the tidy notes from those words, three minutes
 ```
 
 ## Good to know

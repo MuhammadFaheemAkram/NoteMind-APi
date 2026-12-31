@@ -253,7 +253,8 @@ async def no_tasks(api: Api) -> Response:
 
 @case("answers/voice.json")
 async def voice(api: Api, words: str = VOICE["transcript"]) -> Response:
-    note = {"title": VOICE["title"], "text": VOICE["content"]}
+    sentence = {"language": "Roman Urdu", "text": VOICE["content"]}
+    note = {"paragraphs": [[sentence]], "title": VOICE["title"]}
     use_gemini(Events(delta(json.dumps(note)), completed()).response())
     app.state.speech = Mock(transcribe=AsyncMock(return_value=words))
     return await api.record(b"sound")
