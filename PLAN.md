@@ -232,7 +232,7 @@ Use the same Gemini model as OrderDesk. Paid prices per million tokens, checked 
 - **Assumptions:** a summary is 1,500 tokens in and 300 out, a question is 3,000 in and 400 out, and an answer test is 30 questions plus grading. Thinking tokens count as output, so real costs can be higher.
 - **Price change:** until 31 December 2026, `gemini-3.8-flash` costs half of the price shown.
 - **Embeddings:** `gemini-embedding-2` is $0.20 per million tokens. Indexing 500 notes costs about 3 cents.
-- **Speech to text** is not included. Check its price in Phase 12.
+- **Speech to text** is not included. Phase 12 measured it: about $0.006 for a recording of two minutes, with the tidy note.
 
 **The chat and embedding models above have a free tier, with two catches:**
 
@@ -531,10 +531,10 @@ The server has the notes. The phone keeps a copy, so that they can be read witho
 
 **Repos:** NoteMind-APi, Android, iOS. **You learn:** speech to text, choosing a service with your own data.
 
-- [ ] Compare two speech services on 10 of your own recordings, before any app work
+- [x] Compare two speech services on 10 of your own recordings, before any app work
 - [x] `POST /api/v1/voice` turns a recording into a tidy note, and keeps the original transcript next to it
-- [ ] Score names, numbers and dates, because those mistakes matter most
-- [ ] Record button on Android, then iOS, with a length limit and a clear microphone permission message
+- [x] Score names, numbers and dates, because those mistakes matter most
+- [x] Record button on Android, then iOS, with a length limit and a clear microphone permission message
 
 **Start with** `gemini-transcribe-1`, Google's speech-to-text model, and ElevenLabs `scribe_v3` (both newer than when this plan was written). A third way costs nothing extra: `gemini-3.5-flash-lite`, the chat model, also takes sound, and a prompt can ask it for Roman Urdu. Google's list of languages has Hindi but not Urdu. Gemini uses the SDK and key you already have. One Urdu study found that Whisper large-v3 often translated the English words or wrote them in Urdu script.
 
