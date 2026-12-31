@@ -14,7 +14,7 @@ from app.main import app
 from app.schemas.voice import MAX_RECORDING_BYTES
 from app.services import voice_service
 from app.services.daily_budget import DailyUserLimit
-from tests.ai.fake_gemini import Events, completed, connect, delta
+from tests.ai.fake_gemini import ERROR, Events, completed, connect, delta
 
 URL = "/api/v1/voice"
 SPOKEN = "عمر نے table order کیا ہے"
@@ -146,6 +146,20 @@ async def test_a_failure_while_tidying(
     use_gemini(lambda: Events(delta('{"paragraphs": '), completed()).response())
     response = await send(client, auth)
     assert (response.status_code, response.json()["code"]) == (502, "AI_BAD_ANSWER")
+
+
+@pytest.mark.parametrize(("broken", "status"), [(1, 200), (2, 502)])
+async def test_a_tidy_step_that_breaks_off_is_asked_once_more(
+    client: AsyncClient, auth: dict[str, str], speech: FakeSpeech, broken: int, status: int
+) -> None:
+    good = Events(delta(json.dumps(ANSWER)), completed())
+    waiting = [Events(delta("{"), ERROR)] * broken + [good]
+    use_gemini(lambda: waiting.pop(0).response())
+
+    response = await send(client, auth)
+
+    assert (response.status_code, len(speech.heard)) == (status, 1)
+    assert len(waiting) == (0 if status == 200 else 1)  # never a third time
 
 
 async def test_too_slow(

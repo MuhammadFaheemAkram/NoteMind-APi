@@ -3,9 +3,9 @@
 import asyncio
 import logging
 
-from app.ai.client import AiClient, AiError
+from app.ai.client import AiClient, AiError, AiProblem
 from app.ai.speech import Recording, Transcriber
-from app.ai.tidy_note import tidy_up
+from app.ai.tidy_note import TidyNote, tidy_up
 from app.core.exceptions import AiFailedError, NoSpeechError
 from app.schemas.voice import VoiceNote
 from app.services.ai_service import ERROR_CODES
@@ -24,7 +24,7 @@ async def write_down(speech: Transcriber, ai: AiClient, recording: Recording) ->
             spoken = await speech.transcribe(recording)
             if not any(c.isalnum() for c in spoken):
                 raise NoSpeechError("There was nothing to hear in this recording.")
-            note = await with_second_try(lambda: tidy_up(ai, spoken), after=SECOND_TRY)
+            note = await with_second_try(lambda: tidy_or_again(ai, spoken), after=SECOND_TRY)
     except AiError as error:
         logger.warning("The voice note failed: %s. %s", error.problem, error)
         raise AiFailedError(ERROR_CODES[error.problem]) from error
@@ -33,3 +33,14 @@ async def write_down(speech: Transcriber, ai: AiClient, recording: Recording) ->
         raise AiFailedError("AI_UNAVAILABLE") from error
     logger.info("A voice note: %d bytes, %d letters", len(recording.audio), len(spoken))
     return VoiceNote(title=note.title, content=note.text, transcript=spoken)
+
+
+async def tidy_or_again(ai: AiClient, spoken: str) -> TidyNote:
+    """Google breaks off about 1 call in 15 half-way. Nobody has seen any text yet, so ask again."""
+    try:
+        return await tidy_up(ai, spoken)
+    except AiError as error:
+        if error.problem != AiProblem.UNAVAILABLE:
+            raise
+        logger.info("The tidy note broke off, asking once more. %s", error)
+        return await tidy_up(ai, spoken)
