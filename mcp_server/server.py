@@ -94,7 +94,7 @@ async def connected_embedder(budget: DailyBudget) -> AsyncIterator[Embedder | No
     finally:
         await calls.finish()
         saving.cancel()
-        await gemini.aio.aclose()
+        await gemini.aclose()
 
 
 @asynccontextmanager

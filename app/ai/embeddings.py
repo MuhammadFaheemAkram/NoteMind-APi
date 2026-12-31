@@ -13,10 +13,10 @@ from dataclasses import dataclass
 from typing import Protocol
 
 import httpx2
-from google import genai
 from google.genai import errors, types
 
 from app.ai.client import AiCall, AiError, AiProblem, CallEnd, calculate_cost, explain_status
+from app.ai.gemini_keys import GeminiKeys
 
 MODEL = "gemini-embedding-2"
 DIMENSIONS = 768  # Google's smallest recommended size. pgvector can index up to 2,000
@@ -44,7 +44,7 @@ class Embedder(Protocol):
 class GeminiEmbedder:
     model = MODEL  # evals/compare_models.py tries another one
 
-    def __init__(self, gemini: genai.Client, *, record: Callable[[AiCall], None]) -> None:
+    def __init__(self, gemini: GeminiKeys, *, record: Callable[[AiCall], None]) -> None:
         self._gemini = gemini
         self._record = record
 
@@ -68,13 +68,13 @@ class GeminiEmbedder:
         end = CallEnd.FAILED
         tokens: int | None = None
         try:
-            response = await self._gemini.aio.models.embed_content(
-                model=self.model,
-                # A plain list of strings would give one embedding for all of them together.
-                contents=[types.Content(parts=[types.Part.from_text(text=text)]) for text in texts],
-                config=types.EmbedContentConfig(
-                    output_dimensionality=DIMENSIONS, task_type=task_type
-                ),
+            # A plain list of strings would give one embedding for all of them together.
+            contents = [types.Content(parts=[types.Part.from_text(text=text)]) for text in texts]
+            config = types.EmbedContentConfig(output_dimensionality=DIMENSIONS, task_type=task_type)
+            response = await self._gemini.call(
+                lambda gemini: gemini.aio.models.embed_content(
+                    model=self.model, contents=contents, config=config
+                )
             )
             if response.usage_metadata is not None:
                 tokens = response.usage_metadata.prompt_token_count

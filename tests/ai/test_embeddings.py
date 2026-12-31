@@ -8,6 +8,7 @@ from google.genai import types
 
 from app.ai.client import AiCall, AiError, AiProblem, CallEnd
 from app.ai.embeddings import DIMENSIONS, MODEL, GeminiEmbedder, Piece
+from app.ai.gemini_keys import GeminiKeys
 from tests.ai.fake_gemini import Handler
 
 
@@ -17,7 +18,7 @@ def connect(handler: Handler, calls: list[AiCall]) -> GeminiEmbedder:
         httpx_async_client=httpx2.AsyncClient(transport=httpx2.MockTransport(handler)),
     )
     return GeminiEmbedder(
-        genai.Client(api_key="test-key", http_options=options), record=calls.append
+        GeminiKeys([genai.Client(api_key="test-key", http_options=options)]), record=calls.append
     )
 
 

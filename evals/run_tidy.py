@@ -123,7 +123,7 @@ async def main() -> None:
     except NothingLeftToday as error:
         parser.exit(1, f"Nothing saved: the calls of today are used up. {error}.\n")
     finally:
-        await gemini.aio.aclose()
+        await gemini.aclose()
 
     failed: list[str] = []
     notes: list[tuple[str, TidyNote]] = []

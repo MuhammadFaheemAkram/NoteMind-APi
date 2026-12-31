@@ -16,7 +16,6 @@ from pathlib import Path
 from typing import Any, Protocol
 
 import httpx2
-from google import genai
 from google.genai._interactions import APIError
 
 from app.ai.client import (
@@ -29,6 +28,7 @@ from app.ai.client import (
     explain_error,
     explain_status,
 )
+from app.ai.gemini_keys import GeminiKeys
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +74,7 @@ class GeminiTranscriber:
 
     def __init__(
         self,
-        gemini: genai.Client,
+        gemini: GeminiKeys,
         *,
         model: str,
         record: Callable[[AiCall], None],
@@ -106,12 +106,14 @@ class GeminiTranscriber:
             }
         audio = base64.b64encode(recording.audio).decode()
         try:
-            result = await self._gemini.aio.interactions.create(
-                model=self.model,
-                input=[{"type": "audio", "data": audio, "mime_type": recording.mime_type}],
-                store=False,  # Google should not keep the recording for later calls
-                timeout=TIMEOUT_SECONDS,
-                **options,
+            result = await self._gemini.call(
+                lambda gemini: gemini.aio.interactions.create(
+                    model=self.model,
+                    input=[{"type": "audio", "data": audio, "mime_type": recording.mime_type}],
+                    store=False,  # Google should not keep the recording for later calls
+                    timeout=TIMEOUT_SECONDS,
+                    **options,
+                )
             )
         except APIError as error:
             raise explain_error(error) from error

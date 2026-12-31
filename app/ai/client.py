@@ -16,6 +16,8 @@ from google.genai import interactions, types
 # tests/ai/test_client.py fails if an update moves them.
 from google.genai._interactions import APIError
 
+from app.ai.gemini_keys import GeminiKeys, split_keys
+
 logger = logging.getLogger(__name__)
 
 TIMEOUT_SECONDS = 20  # the longest silence we accept, not the length of the whole answer
@@ -105,14 +107,15 @@ def http_options() -> types.HttpOptions:
     )
 
 
-def connect_to_gemini(api_key: str) -> genai.Client:
-    return genai.Client(api_key=api_key, http_options=http_options())
+def connect_to_gemini(api_keys: str) -> GeminiKeys:
+    """`api_keys` is GEMINI_API_KEY: one key, or more with commas between them."""
+    return GeminiKeys(
+        [genai.Client(api_key=key, http_options=http_options()) for key in split_keys(api_keys)]
+    )
 
 
 class GeminiClient:
-    def __init__(
-        self, gemini: genai.Client, *, model: str, record: Callable[[AiCall], None]
-    ) -> None:
+    def __init__(self, gemini: GeminiKeys, *, model: str, record: Callable[[AiCall], None]) -> None:
         if model not in PRICES:  # without a price, the daily limit would not work
             raise ValueError(f"Add the price of {model} to PRICES first")
         self._gemini = gemini
@@ -183,17 +186,19 @@ class GeminiClient:
                 "mime_type": "application/json",
                 "schema": json_schema,
             }
-        return await self._gemini.aio.interactions.create(
-            model=self._model,
-            system_instruction=instructions,
-            input=content,
-            generation_config={
-                "max_output_tokens": max_output_tokens,
-                "thinking_level": "minimal",  # thinking comes first, so it delays the first piece
-            },
-            store=False,  # Google should not keep the note for later calls
-            stream=True,
-            **shape,
+        return await self._gemini.call(
+            lambda gemini: gemini.aio.interactions.create(
+                model=self._model,
+                system_instruction=instructions,
+                input=content,
+                generation_config={
+                    "max_output_tokens": max_output_tokens,
+                    "thinking_level": "minimal",  # thinking first would delay the first piece
+                },
+                store=False,  # Google should not keep the note for later calls
+                stream=True,
+                **shape,
+            )
         )
 
     def _log(

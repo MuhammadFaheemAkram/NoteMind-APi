@@ -43,7 +43,7 @@ sudo nano /etc/notemind/notemind.env
 |---|---|
 | `DATABASE_URL` | The string from Neon, with `postgresql+asyncpg://` at the start and without everything from the `?` on. `PGSSLMODE=require` stays, so the connection is encrypted |
 | `JWT_SECRET_KEY` | A new one, not the one from the Mac |
-| `GEMINI_API_KEY` | From Google AI Studio |
+| `GEMINI_API_KEY` | From Google AI Studio. More than one is possible, with commas and no spaces: when Google refuses one, the next one takes over |
 | `DAILY_LIMIT_USD` | 10 while the key is free. **0.25 when the key can cost money** |
 | `SIGNUP_CODE` | The code that friends need to sign up |
 | `DEMO_USER_PASSWORD` | For the demo user |
@@ -85,6 +85,8 @@ A change in a `.service`, `.timer` or Nginx file needs `setup_server.sh` again, 
 | The log | `sudo journalctl -u notemind-api -f` |
 | Which migration | `sudo bash /opt/notemind/notemind-api/deploy/ec2/run.sh alembic current` |
 | A friend forgot the password | `sudo bash /opt/notemind/notemind-api/deploy/ec2/run.sh scripts.set_password friend@example.com` |
+| Another Gemini key | `sudo nano /etc/notemind/notemind.env`, then `sudo systemctl restart notemind-api` |
+| Is a key used up? | `sudo journalctl -u notemind-api --since today \| grep "Gemini key"` (only the position, never the key) |
 | Demo notes back to the start | `sudo bash /opt/notemind/notemind-api/deploy/ec2/run.sh scripts.seed_demo_user --reset` |
 | Memory with all APIs | `free -h` |
 

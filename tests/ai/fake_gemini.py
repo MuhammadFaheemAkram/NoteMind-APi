@@ -9,6 +9,7 @@ from google import genai
 from google.genai import types
 
 from app.ai.client import AiCall, GeminiClient
+from app.ai.gemini_keys import GeminiKeys
 
 MODEL = "gemini-3.5-flash-lite"
 PRIVATE = "Private text"
@@ -58,5 +59,5 @@ def connect(
 ) -> GeminiClient:
     options = options or types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1))
     options.httpx_async_client = httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
-    gemini = genai.Client(api_key="test-key", http_options=options)
+    gemini = GeminiKeys([genai.Client(api_key="test-key", http_options=options)])
     return GeminiClient(gemini, model=MODEL, record=record)

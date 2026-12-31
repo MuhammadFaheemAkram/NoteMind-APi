@@ -47,7 +47,7 @@ async def main() -> None:
     except AiError as error:
         print(f"Failed: {error.problem}. {error}")
     finally:
-        await gemini.aio.aclose()
+        await gemini.aclose()
 
 
 if __name__ == "__main__":

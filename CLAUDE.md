@@ -20,6 +20,7 @@ The backend that gives the NoteMind apps a real AI assistant. Order of work: bac
 - **Open:** is the moved design review (`en-2`) a task? The AI says yes, my list doesn't have it.
 - **Known limits:** the summary still makes up a reason sometimes (`ru-3`). Next week's call (`ru-1`) is never found. A few calls take 20 to 35 seconds, probably a stuck first try.
 - **Decisions:** the app sends the day the note was written, not today, and matches old tasks by overlapping quotes. No exact day, no date. Ask answers in the language of the question. A flag from code means "look at this", not "wrong".
+- **More than one Gemini key (after phase 12, not deployed yet):** `GEMINI_API_KEY` takes several keys with commas, my wish for testing. On 400 (wrong key), 401, 402, 403 or 429 the same call goes to the next key, and stays there (`app/ai/gemini_keys.py`). Google counts per project, and its terms say not to get around the limits: I was told. Not seen yet: the switch at a real daily limit.
 - **Free tier:** 500 calls a day for this model, probably shared with OrderDesk. New ones at 13:00 in Pakistan. `DAILY_LIMIT_USD` is 10 in my `.env` while the key is free, because Google blocks by itself (`AI_BUSY`). **Remove that line before the key can cost money**: then it is 0.25 again. Only made-up and public notes.
 - **To learn:** eight topics are in "Come back to this" (`docs/LEARNING_NOTES.md`).
 

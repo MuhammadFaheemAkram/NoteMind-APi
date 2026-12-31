@@ -9,6 +9,7 @@ from google import genai
 from google.genai import types
 
 from app.ai.client import AiCall, AiError, AiProblem, CallEnd
+from app.ai.gemini_keys import GeminiKeys
 from app.ai.speech import (
     GOOGLE_SPEECH,
     ElevenLabsTranscriber,
@@ -26,7 +27,7 @@ def google(
 ) -> GeminiTranscriber:
     options = types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1))
     options.httpx_async_client = httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
-    gemini = genai.Client(api_key="test-key", http_options=options)
+    gemini = GeminiKeys([genai.Client(api_key="test-key", http_options=options)])
     model = "gemini-3.5-flash-lite" if instructions else GOOGLE_SPEECH
     return GeminiTranscriber(gemini, model=model, record=calls.append, instructions=instructions)
 

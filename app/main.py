@@ -76,7 +76,7 @@ async def connected_ai(api: FastAPI) -> AsyncIterator[None]:
             yield
             api.state.ai = api.state.speech = api.state.embedder = api.state.indexer = None
         await calls.finish()
-    await gemini.aio.aclose()
+    await gemini.aclose()
 
 
 @asynccontextmanager

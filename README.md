@@ -56,7 +56,7 @@ Tests never call a real AI service, and they don't need a `.env`. They do need a
 
 ## Try the AI
 
-Add `GEMINI_API_KEY` to `.env` and start the server. Make an account, and put the `access_token` of the answer in `ACCESS_TOKEN`. It works for an hour, then log in again with `/auth/login`:
+Add `GEMINI_API_KEY` to `.env` and start the server. It can have more than one key, with commas between them: when Google refuses one, the same call goes out again with the next (`app/ai/gemini_keys.py`). Make an account, and put the `access_token` of the answer in `ACCESS_TOKEN`. It works for an hour, then log in again with `/auth/login`:
 
 ```bash
 curl http://127.0.0.1:8018/api/v1/auth/register -H "Content-Type: application/json" \

@@ -103,7 +103,7 @@ async def main() -> None:
     except NothingLeftToday as error:
         parser.exit(1, f"Nothing saved: the calls of today are used up. {error}.\n")
     finally:
-        await gemini.aio.aclose()
+        await gemini.aclose()
     failed = [
         f"{note.id}: {answer.problem}. {answer}"
         for note, answer in zip(todo, answers, strict=True)

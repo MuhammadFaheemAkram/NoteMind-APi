@@ -16,6 +16,7 @@ from app.ai.client import (
     calculate_cost,
     http_options,
 )
+from app.ai.gemini_keys import GeminiKeys
 from tests.ai.fake_gemini import ERROR, MODEL, PRIVATE, Events, completed, connect, delta
 
 
@@ -211,7 +212,9 @@ async def test_a_broken_log_does_not_lose_the_answer() -> None:
 
 def test_refuses_a_model_without_a_price() -> None:
     with pytest.raises(ValueError, match="another-model"):
-        GeminiClient(genai.Client(api_key="test-key"), model="another-model", record=print)
+        GeminiClient(
+            GeminiKeys([genai.Client(api_key="test-key")]), model="another-model", record=print
+        )
 
 
 def test_cost_is_unknown_without_a_price_or_tokens() -> None:

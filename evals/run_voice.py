@@ -127,7 +127,7 @@ async def three_ways(calls: list[AiCall]) -> AsyncIterator[list[Transcriber]]:
             yield ways
         finally:
             if gemini:
-                await gemini.aio.aclose()
+                await gemini.aclose()
 
 
 async def listen(way: Transcriber, id: str, recording: Recording) -> Transcript:
